@@ -245,6 +245,32 @@
       .win{ color:var(--accent); } .lose{ color:var(--ink-dim); }
       .hidden{ display:none !important; }
       .log-sheet #log{ max-height:56vh; }
+
+      /* ログボタン（右下に常駐・ケイオスマジック式）。未読件数バッジ付き */
+      .log-fab{
+        position:absolute; right:10px; bottom:118px; z-index:46;
+        display:flex; align-items:center; gap:5px;
+        appearance:none; border:2px solid var(--accent2); background:var(--panel); color:var(--ink);
+        border-radius:999px; padding:9px 14px; font:inherit; font-weight:900; font-size:.85rem;
+        cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.35);
+      }
+      .log-fab:active{ transform:translateY(1px); }
+      .log-fab .log-badge{
+        background:var(--bad); color:#fff; font-size:.62rem; font-weight:900;
+        min-width:18px; height:18px; border-radius:999px; padding:0 5px;
+        display:inline-flex; align-items:center; justify-content:center;
+      }
+      .log-fab .log-badge.zero{ display:none; }
+      /* ログドロワー：画面いっぱいに近く広げ、過去ログを一度に見られるようにする */
+      .log-sheet{ max-width:min(880px,97%); width:97%; }
+      .log-sheet #log{ max-height:66dvh; font-size:.86rem; line-height:1.55; }
+      #log > div{ padding:5px 6px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:7px; }
+      #log .log-turn{ flex:none; font-size:.62rem; font-weight:900; color:var(--ink-dim); border:1px solid var(--line); border-radius:999px; padding:1px 7px; }
+      #log .log-msg{ flex:1; min-width:0; }
+      #log .log-card{ background:rgba(127,127,200,.10); border-radius:8px; font-weight:700; }
+      #log .log-card.foe{ background:rgba(200,80,80,.10); }
+      #log .log-thumb{ flex:none; width:34px; height:34px; object-fit:cover; border-radius:6px; }
+      .recent-log > div{ display:flex; align-items:center; gap:6px; }
       /* 手札サムネイル（共通） */
       .hand-area{ flex:none; }
       .card{ touch-action:none; user-select:none; -webkit-user-select:none; }
@@ -491,7 +517,7 @@
         }
         /* オーバーレイのシートはステージの高さ（＝画面の短辺）基準に収める */
         .sheet{ max-height:94dvw; }
-        .log-sheet #log{ max-height:52dvw; }
+        .log-sheet #log{ max-height:66dvw; }
       }
       /* ===== 縦長ポートレート式神パネル（将来の立ち絵実装に向けた再設計） =====
          待機・戦場の式神は縦長タイルにし、上部を立ち絵エリア（現在は色＋漢字の仮置き）、
@@ -842,7 +868,9 @@
       </div>
     </div>
 
-    <!-- 相手が使ったカードの通知（操作を妨げない・自動で消える） -->
+    <button class="log-fab" id="logFab" type="button" aria-label="戦況ログを開く">📋 ログ<span class="log-badge zero" id="logBadge">0</span></button>
+
+      <!-- 相手が使ったカードの通知（操作を妨げない・自動で消える） -->
     <div id="foeCardToast" class="foe-toast hidden" aria-live="polite"></div>
 
     <!-- 遊び方 -->
@@ -1063,6 +1091,7 @@
     var hitMap = {};      // 今回描画で被弾表示する式神/本体
     var healSource = null; // 回復の発生源の式神id（ハーゼルの回復時能力の判定用。resolveCard等が設定する）
     var logs = [];
+    var logSeenCount = 0; // ログ画面で確認済みの件数（未読バッジ用）
     var busy = false;     // AIターン中など操作ロック
     var gameSeq = 0;      // 対戦ごとの通し番号（AIターンの非同期処理が、再戦後の新しい対戦に割り込まないための照合用）
     var lastFoeCard = null; // 相手が直近に使ったカード {def, turn}（操作パネルの常設表示用）
@@ -1162,11 +1191,30 @@
     /* cardId を渡すと、その記録に「詳細」ボタンが付き、後からカード効果を確認できる。
        履歴は戦況ログで全件スクロールして遡れるよう、十分な件数を保持する */
     function log(msg, cls, cardId){
-      logs.push({ msg:msg, cls:cls||"", cardId:cardId||null });
-      if(logs.length>400) logs.shift();
+      logs.push({ msg:msg, cls:cls||"", cardId:cardId||null, turn:(typeof S!=="undefined" && S && S.turn) ? S.turn : null });
+      if(logs.length>400){ logs.shift(); if(logSeenCount>0) logSeenCount--; }
+      updateLogBadge();
+    }
+    function updateLogBadge(){
+      var b = document.getElementById("logBadge"); if(!b) return;
+      var unread = Math.max(0, logs.length - logSeenCount);
+      b.textContent = unread>99 ? "99+" : String(unread);
+      b.classList.toggle("zero", unread===0);
+    }
+    function openLog(){
+      document.getElementById("logOverlay").classList.remove("hidden");
+      var lg = document.getElementById("log");
+      lg.scrollTop = lg.scrollHeight;
+      logSeenCount = logs.length;
+      updateLogBadge();
     }
     function logEntryHtml(l){
-      return '<div class="'+l.cls+'">'+esc(l.msg)+(l.cardId ? ' <button type="button" class="log-detail-btn" onclick="showCardInfoById(\''+l.cardId+'\')">カード詳細</button>' : '')+'</div>';
+      var sideCls = l.msg.indexOf("相手")===0 ? " foe" : (l.msg.indexOf("あなた")===0 ? " mine" : "");
+      var card = l.cardId ? CARD_MAP[l.cardId] : null;
+      var thumb = (card && card.img) ? '<img class="log-thumb" src="'+card.img+'" alt="">' : '';
+      var turn = l.turn ? '<span class="log-turn">第'+l.turn+'T</span>' : '';
+      return '<div class="'+l.cls+(l.cardId ? " log-card" : "")+sideCls+'">'+turn+thumb+'<span class="log-msg">'+esc(l.msg)+'</span>'+
+        (l.cardId ? ' <button type="button" class="log-detail-btn" onclick="showCardInfoById(\''+l.cardId+'\')">カード詳細</button>' : '')+'</div>';
     }
     function banner(msg){ var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
 
@@ -1217,7 +1265,6 @@
       var useBtn = document.getElementById("cardDetailUseBtn");
       useBtn.style.display = "none";
       detailOpenedAt = Date.now();
-      var lo = document.getElementById("logOverlay"); if(lo) lo.classList.add("hidden");
       document.getElementById("cardDetailOverlay").classList.remove("hidden");
     }
 
@@ -1257,7 +1304,7 @@
       }
     }
     function newGame(){
-      uidSeq = 1; logs = []; selected = null; pendingTarget = null; detailUid = null; busy = false;
+      uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false;
       lastFoeCard = null; hideFoeToast();
       var cdo=document.getElementById("cardDetailOverlay"); if(cdo) cdo.classList.add("hidden");
       var playerFirst = Math.random() < 0.5;
@@ -2081,8 +2128,13 @@
       }
       // ログ（全履歴をスクロールで遡れる。カード使用の記録には詳細ボタンが付く）
       var lg = document.getElementById("log");
+      var logOpen = !document.getElementById("logOverlay").classList.contains("hidden");
+      var nearBottom = lg.scrollHeight - lg.scrollTop - lg.clientHeight < 60;
+      var keepTop = lg.scrollTop;
       lg.innerHTML = logs.map(logEntryHtml).join("");
-      lg.scrollTop = lg.scrollHeight;
+      lg.scrollTop = (!logOpen || nearBottom) ? lg.scrollHeight : keepTop;
+      if(logOpen){ logSeenCount = logs.length; }
+      updateLogBadge();
       // 手札ラベルに使用可能枚数を出す
       var hl = document.querySelector(".hand-label span");
       if(hl){
@@ -2461,11 +2513,8 @@
     document.getElementById("howtoCloseBtn").addEventListener("click", function(){
       document.getElementById("howtoOverlay").classList.add("hidden");
     });
-    document.getElementById("logBtn").addEventListener("click", function(){
-      document.getElementById("logOverlay").classList.remove("hidden");
-      var lg = document.getElementById("log");
-      lg.scrollTop = lg.scrollHeight;
-    });
+    document.getElementById("logBtn").addEventListener("click", openLog);
+    document.getElementById("logFab").addEventListener("click", openLog);
     document.getElementById("logCloseBtn").addEventListener("click", function(){
       document.getElementById("logOverlay").classList.add("hidden");
     });
