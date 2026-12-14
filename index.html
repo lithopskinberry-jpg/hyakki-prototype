@@ -2578,7 +2578,7 @@
         var m = mode, upDy = dy, wasConsumed = consumed;
         var dist = Math.max(Math.abs(dx), Math.abs(dy));
         resetDrag(); consumed = false;
-        if(wasConsumed) return; // 長押しで詳細を開いた直後の離し操作では何もしない
+        if(wasConsumed){ e.preventDefault(); return; } // 長押しで詳細を開いた直後の離し操作では何もしない（互換クリックが詳細シートのボタンに当たるのも防ぐ）
         if(m==="drag" && upDy < -36){
           var inst = findHandInst(uid);
           if(inst && S.phase==="main" && !busy && canPlay("player", inst).ok){
@@ -2592,7 +2592,7 @@
           }
           return;
         }
-        if(dist < 14) openCardDetail(uid); // シングルタップ＝詳細（多少の指ブレや斜め移動でも確実に開く）
+        if(dist < 14){ e.preventDefault(); openCardDetail(uid); } // シングルタップ＝詳細（互換クリック抑止で、開いた直後に「使う」へ当たって即使用・即閉じしない）
         // 横スクロールや、途中で戻したドラッグでは何も起きない（鬼火も消費しない）
       });
       el.addEventListener("pointercancel", resetDrag);
@@ -2663,8 +2663,8 @@
     document.getElementById("logOverlay").addEventListener("click", function(e){
       if(e.target===this) this.classList.add("hidden");
     });
-    document.getElementById("cardDetailCloseBtn").addEventListener("click", closeCardDetail);
-    document.getElementById("cardDetailUseBtn").addEventListener("click", function(){ if(detailUid!=null) attemptUseCard(detailUid); });
+    document.getElementById("cardDetailCloseBtn").addEventListener("click", function(){ if(Date.now()-detailOpenedAt>500) closeCardDetail(); });
+    document.getElementById("cardDetailUseBtn").addEventListener("click", function(){ if(detailUid!=null && Date.now()-detailOpenedAt>500) attemptUseCard(detailUid); });
     document.getElementById("cardDetailOverlay").addEventListener("click", function(e){
       if(e.target===this && Date.now()-detailOpenedAt>400) closeCardDetail();
     });
