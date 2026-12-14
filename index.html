@@ -908,6 +908,49 @@
         .has-form .p-art::after, .has-awk .p-art::after,
         .aura-cutin, .aura-cutin .cutin-art{ animation:none !important; }
       }
+
+      /* ===== 手札カードの形：種類で見分ける =====
+         法術・覚醒は四角のまま。戦闘は上を尖らせた家型、形態は上を丸めたアーチ型。
+         形は絵（.art）側に付け、枠線の代わりに drop-shadow で輪郭を出す。
+         Lv・所有者バッジは切れないよう下側へ移す。詳細表示は従来どおり。 */
+      .hand-grid .card.shape-battle, .hand-grid .card.shape-form{
+        background:transparent; border-color:transparent; box-shadow:none; overflow:visible;
+        filter:drop-shadow(0 0 1.6px var(--line)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.shape-battle .art, .hand-grid .card.shape-form .art{
+        position:absolute; inset:0; height:auto; padding:0;
+      }
+      .hand-grid .card.shape-battle .art{
+        clip-path:polygon(50% 0%, 100% 26%, 100% 100%, 0% 100%, 0% 26%);
+        border-radius:0;
+      }
+      .hand-grid .card.shape-form .art{
+        border-radius:999px 999px 8px 8px;
+      }
+      .hand-grid .card.shape-battle .lv-badge, .hand-grid .card.shape-form .lv-badge{
+        top:auto; bottom:3px; left:3px;
+      }
+      .hand-grid .card.shape-battle .owner-badge, .hand-grid .card.shape-form .owner-badge{
+        top:auto; bottom:3px; right:3px;
+      }
+      .hand-grid .card.shape-battle.off, .hand-grid .card.shape-form.off{
+        filter:grayscale(.4) drop-shadow(0 0 1.6px var(--line)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.shape-battle.usable, .hand-grid .card.shape-form.usable{
+        filter:drop-shadow(0 0 3px var(--good)) drop-shadow(0 0 1.6px var(--good)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.shape-battle.owner-match, .hand-grid .card.shape-form.owner-match,
+      .hand-grid .card.shape-battle.sel, .hand-grid .card.shape-form.sel{
+        filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 1.6px var(--gold)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.shape-battle.drop-ready, .hand-grid .card.shape-form.drop-ready{
+        outline:none;
+        filter:drop-shadow(0 0 5px var(--good)) drop-shadow(0 0 2px var(--good));
+      }
+      .hand-grid .card.shape-battle:focus-visible, .hand-grid .card.shape-form:focus-visible{
+        outline:none;
+        filter:drop-shadow(0 0 4px var(--accent2)) drop-shadow(0 0 1.6px var(--accent2));
+      }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -2259,7 +2302,7 @@
           var c = inst.def; var od = SHIKI_MAP[c.owner];
           var reason = cardReason("player", inst);
           var usable = S.phase==="main" && !busy && canPlay("player", inst).ok;
-          var cls = "card" + (reason?" off":"") + (usable?" usable":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"");
+          var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : "")) + (reason?" off":"") + (usable?" usable":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"");
           if(selected && selected.kind==="shiki" && selected.side==="player") cls += (c.owner===selected.id ? " owner-match" : " owner-dim");
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
