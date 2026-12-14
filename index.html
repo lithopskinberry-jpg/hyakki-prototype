@@ -801,6 +801,113 @@
         .slot .p-art.slot-art-main .p-kanji{ font-size:1.9rem; }
       }
       @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+
+      /* ===== 形態・覚醒アニメーション =====
+         形態中は絵がゆっくり浮き、光の粒が周りを漂う。覚醒後は発光と呼吸のような拡縮。
+         どちらも transform / filter / box-shadow 中心で、レイアウトは動かさない。
+         色は --aura（キャラごと）を JS 側で差し込む。 */
+      .p-art{ position:relative; }
+      .has-form .p-art, .has-awk .p-art{ overflow:hidden; }
+      .has-form .p-art::before, .has-awk .p-art::before{
+        content:""; position:absolute; inset:-18%; z-index:2; pointer-events:none;
+        background:
+          radial-gradient(circle at 22% 78%, var(--aura,#e0b34e) 0 2px, transparent 3.5px),
+          radial-gradient(circle at 78% 68%, var(--aura,#e0b34e) 0 1.6px, transparent 3px),
+          radial-gradient(circle at 62% 88%, var(--aura,#e0b34e) 0 2.2px, transparent 4px),
+          radial-gradient(circle at 38% 58%, var(--aura,#e0b34e) 0 1.4px, transparent 2.8px),
+          radial-gradient(circle at 86% 34%, var(--aura,#e0b34e) 0 1.8px, transparent 3.4px);
+        opacity:.0; animation:auraSpark 3.6s ease-in-out infinite;
+      }
+      .has-form .p-art::after, .has-awk .p-art::after{
+        content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+        background:radial-gradient(ellipse at 50% 88%, var(--aura,#e0b34e) 0%, transparent 62%);
+        opacity:.28; animation:auraGlow 3.2s ease-in-out infinite;
+      }
+      .has-awk .p-art::after{ opacity:.42; }
+      .has-form.has-awk .p-art::after{ opacity:.55; }
+      .has-form .p-img, .has-form .p-kanji{ animation:formFloat 3.4s ease-in-out infinite; will-change:transform; }
+      .has-awk .p-img, .has-awk .p-kanji{
+        animation:awkBreath 4.2s ease-in-out infinite; will-change:transform, filter;
+        filter:drop-shadow(0 0 7px var(--aura,#e0b34e));
+      }
+      .has-form.has-awk .p-img, .has-form.has-awk .p-kanji{
+        animation:formAwk 3.8s ease-in-out infinite;
+        filter:drop-shadow(0 0 10px var(--aura,#e0b34e));
+      }
+      .has-form{ box-shadow:0 0 0 2px var(--aura,#e0b34e), 0 0 14px var(--aura,#e0b34e); }
+      .has-awk{ box-shadow:0 0 0 2px var(--aura,#e0b34e), 0 0 20px var(--aura,#e0b34e); }
+      .has-form.has-awk{ box-shadow:0 0 0 2px var(--aura,#e0b34e), 0 0 26px var(--aura,#e0b34e); }
+      .shiki.downed .p-img, .shiki.downed .p-kanji{ animation:none !important; filter:none; }
+      .shiki.downed .p-art::before, .shiki.downed .p-art::after{ animation:none !important; opacity:0 !important; }
+      .shiki.downed.has-awk{ box-shadow:var(--shadow); }
+      @keyframes formFloat{
+        0%,100%{ transform:translateY(1.5px); }
+        50%{ transform:translateY(-2.5px); }
+      }
+      @keyframes awkBreath{
+        0%,100%{ transform:scale(1); filter:drop-shadow(0 0 5px var(--aura,#e0b34e)) brightness(1); }
+        50%{ transform:scale(1.025); filter:drop-shadow(0 0 12px var(--aura,#e0b34e)) brightness(1.07); }
+      }
+      @keyframes formAwk{
+        0%,100%{ transform:translateY(1.5px) scale(1); filter:drop-shadow(0 0 8px var(--aura,#e0b34e)) brightness(1); }
+        50%{ transform:translateY(-2.5px) scale(1.025); filter:drop-shadow(0 0 16px var(--aura,#e0b34e)) brightness(1.09); }
+      }
+      @keyframes auraSpark{
+        0%,100%{ opacity:.15; transform:translateY(3px); }
+        50%{ opacity:.85; transform:translateY(-4px); }
+      }
+      @keyframes auraGlow{
+        0%,100%{ transform:scale(1); }
+        50%{ transform:scale(1.12); }
+      }
+      /* 形態・覚醒を使った瞬間のカットイン：操作は止めず、約1.4秒で消える */
+      .aura-cutin{
+        position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+        pointer-events:none; overflow:hidden;
+        background:radial-gradient(ellipse at center, transparent 30%, rgba(8,8,20,.45) 100%);
+        animation:cutinFade 1.45s ease-out forwards;
+      }
+      .aura-cutin.hidden{ display:none; }
+      .aura-cutin .cutin-art{
+        position:relative; height:min(72%, 340px); aspect-ratio:1; max-width:72%;
+        display:flex; align-items:center; justify-content:center;
+        animation:cutinPop 1.45s cubic-bezier(.2,.9,.3,1) forwards;
+      }
+      .aura-cutin .cutin-art::before{
+        content:""; position:absolute; inset:-14%; border-radius:50%;
+        background:radial-gradient(circle, var(--aura,#e0b34e) 0%, transparent 65%);
+        opacity:.55; animation:auraGlow 1.45s ease-out forwards;
+      }
+      .aura-cutin img{
+        position:relative; height:100%; width:100%; object-fit:contain; display:block;
+        filter:drop-shadow(0 0 22px var(--aura,#e0b34e)) brightness(1.1);
+      }
+      .aura-cutin .cutin-kanji{
+        position:relative; font-family:"Shippori Mincho B1",serif; font-weight:800; font-size:7rem; color:#fff;
+        text-shadow:0 0 26px var(--aura,#e0b34e);
+      }
+      .aura-cutin .cutin-label{
+        position:absolute; left:50%; bottom:9%; transform:translateX(-50%);
+        white-space:nowrap; color:#fff; font-weight:900; font-size:1.05rem; letter-spacing:.06em;
+        background:rgba(10,10,24,.72); border:2px solid var(--aura,#e0b34e); border-radius:99px; padding:5px 18px;
+        box-shadow:0 0 18px var(--aura,#e0b34e);
+      }
+      @keyframes cutinPop{
+        0%{ transform:scale(.72) translateY(14px); opacity:0; }
+        18%{ transform:scale(1.04) translateY(0); opacity:1; }
+        30%{ transform:scale(1); }
+        78%{ transform:scale(1.015); opacity:1; }
+        100%{ transform:scale(1.05); opacity:0; }
+      }
+      @keyframes cutinFade{
+        0%{ opacity:0; } 14%{ opacity:1; } 80%{ opacity:1; } 100%{ opacity:0; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .has-form .p-img, .has-form .p-kanji, .has-awk .p-img, .has-awk .p-kanji,
+        .has-form .p-art::before, .has-awk .p-art::before,
+        .has-form .p-art::after, .has-awk .p-art::after,
+        .aura-cutin, .aura-cutin .cutin-art{ animation:none !important; }
+      }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -872,6 +979,7 @@
 
       <!-- 相手が使ったカードの通知（操作を妨げない・自動で消える） -->
     <div id="foeCardToast" class="foe-toast hidden" aria-live="polite"></div>
+    <div id="auraCutin" class="aura-cutin hidden" aria-hidden="true"></div>
 
     <!-- 遊び方 -->
     <div class="overlay hidden" id="howtoOverlay">
@@ -1139,6 +1247,36 @@
         if(fc && fc.img) return fc.img;
       }
       return (shiki.awakened && d.imgAwk) ? d.imgAwk : (d.img || null);
+    }
+    /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
+    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e" };
+    function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
+    function auraCls(shiki){
+      var c = "";
+      if(shiki.form && !shiki.downed) c += " has-form";
+      if(shiki.awakened) c += " has-awk";
+      return c;
+    }
+    function auraStyle(shiki){ return "--aura:" + auraColorOf(shiki) + ";"; }
+    /* 形態・覚醒を使った瞬間のカットイン（操作は止めない） */
+    var auraCutinTimer = null;
+    function showAuraCutin(card, owner){
+      var el = document.getElementById("auraCutin");
+      if(!el) return;
+      var d = defOf(owner);
+      var art = card.img || artOf(owner);
+      var kind = card.type === "覚醒" ? "覚醒" : "形態";
+      el.style.setProperty("--aura", auraColorOf(owner));
+      el.innerHTML = '<div class="cutin-art">' +
+        (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>') +
+        '</div><div class="cutin-label">' + d.name + " ― " + kind + "「" + card.name + "」</div>";
+      el.classList.remove("hidden");
+      /* 再表示でもアニメーションを最初から流す */
+      el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+      var artEl = el.querySelector(".cutin-art");
+      if(artEl){ artEl.style.animation = "none"; void artEl.offsetWidth; artEl.style.animation = ""; }
+      if(auraCutinTimer) clearTimeout(auraCutinTimer);
+      auraCutinTimer = setTimeout(function(){ el.classList.add("hidden"); el.innerHTML = ""; }, 1500);
     }
     /* 攻撃低下の付与（次の相手ターン終了まで。endTurnCleanupで所有側のターン終了時に解ける） */
     function applyAtkDown(target, amount){
@@ -1740,11 +1878,13 @@
       if(fx.form){
         owner.form = card.id;
         owner.cur = effMaxHp(owner);
+        showAuraCutin(card, owner);
         log(defOf(owner).name+"は「"+card.name+"」を身にまとった。", "good");
       }
       // 覚醒：永続強化（気絶しても残る）。立ち絵も覚醒絵に置き換わる
       if(fx.awaken){
         owner.awakened = true;
+        showAuraCutin(card, owner);
         owner.permAtk += (fx.awaken.atk||0);
         owner.permHp += (fx.awaken.hp||0);
         owner.cur = Math.min(effMaxHp(owner), owner.cur + (fx.awaken.hp||0));
@@ -1985,7 +2125,7 @@
     function shikiTileHtml(sideKey, s){
       var d = defOf(s);
       var isBattle = S[sideKey].battle===s.id;
-      var cls = "shiki" + (s.downed?" downed":"") + (isBattle?" inbattle":"");
+      var cls = "shiki" + (s.downed?" downed":"") + (isBattle?" inbattle":"") + auraCls(s);
       if(selected && selected.kind==="shiki" && selected.side===sideKey && selected.id===s.id) cls += " sel";
       if(sideKey==="player" && S.phase==="main" && !busy && canSortie("player", s.id).ok) cls += " sortie-ready";
       var isLvupReady = false, isLvupRec = false;
@@ -2013,7 +2153,7 @@
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt="">' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="'+cls+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+'">' +
+      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+'">' +
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (isLvupRec ? '<span class="rec-badge-tile">おすすめ</span>' : '') +
         '<span class="lv'+(s.lv<1?" none":"")+'">'+(s.lv>0 ? "Lv"+s.lv : "Lv-")+'</span>' +
@@ -2035,7 +2175,7 @@
       var artInner = art ? '<img class="p-img" src="'+art+'" alt="">' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
       return (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         '<span class="tag">'+(sideKey==="enemy"?"相手の戦場":"あなたの戦場")+'</span>' +
-        '<div class="p-art slot-art-main" style="'+artStyle+'">'+artInner+
+        '<div class="p-art slot-art-main'+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
           '<div class="slot-name-overlay"><span class="slot-name">'+d.name+'</span><span class="slot-lv">'+lvText(s)+'</span></div>'+
           '<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
@@ -2095,9 +2235,11 @@
         });
       });
       var eb = document.getElementById("enemyBattle"); eb.innerHTML = slotHtml("enemy");
-      var ebs = battleShiki(S.enemy); eb.className = "slot enemy" + (ebs ? " filled " + hpCls(ebs.cur, effMaxHp(ebs)) : "");
+      var ebs = battleShiki(S.enemy); eb.className = "slot enemy" + (ebs ? " filled " + hpCls(ebs.cur, effMaxHp(ebs)) + auraCls(ebs) : "");
+      if(ebs) eb.style.setProperty("--aura", auraColorOf(ebs));
       var pb = document.getElementById("playerBattle"); pb.innerHTML = slotHtml("player");
-      var pbs = battleShiki(S.player); pb.className = "slot" + (pbs ? " filled " + hpCls(pbs.cur, effMaxHp(pbs)) : "");
+      var pbs = battleShiki(S.player); pb.className = "slot" + (pbs ? " filled " + hpCls(pbs.cur, effMaxHp(pbs)) + auraCls(pbs) : "");
+      if(pbs) pb.style.setProperty("--aura", auraColorOf(pbs));
       // 攻撃先の予告：出撃できる自軍式神を選んでいる間、攻撃が届く先を赤枠で示す
       var es = document.getElementById("enemyStatus");
       es.classList.remove("target-threat");
