@@ -840,6 +840,22 @@
       .shiki.downed .p-img, .shiki.downed .p-kanji{ animation:none !important; filter:none; }
       .shiki.downed .p-art::before, .shiki.downed .p-art::after{ animation:none !important; opacity:0 !important; }
       .shiki.downed.has-awk{ box-shadow:var(--shadow); }
+      /* 気絶中：大きな砂時計＋復帰までの残りターン数（数字は max(1, stun)） */
+      .shiki.downed{ opacity:1; filter:none; }
+      .shiki.downed .p-art img.p-img, .shiki.downed .p-art .p-kanji{ filter:grayscale(.75) brightness(.5); }
+      .shiki.downed .nm, .shiki.downed .p-stats{ opacity:.55; }
+      .stun-overlay{
+        position:absolute; inset:0; z-index:5; pointer-events:none;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .stun-overlay svg{ height:82%; max-height:92px; width:auto; filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)); }
+      .stun-num{
+        position:absolute; left:50%; top:50%; transform:translate(-50%,-54%);
+        font-size:1.9rem; font-weight:900; line-height:1; color:#fff;
+        text-shadow:0 0 4px #000, 0 2px 3px #000, 2px 0 3px #000, -2px 0 3px #000, 0 -2px 3px #000;
+      }
+      .slot .stun-overlay svg{ max-height:120px; }
+      .slot .stun-num{ font-size:2.3rem; }
       @keyframes formFloat{
         0%,100%{ transform:translateY(1.5px); }
         50%{ transform:translateY(-2.5px); }
@@ -2270,8 +2286,21 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.atkDebuff>0) h += '<span class="chip dz">攻-'+s.atkDebuff+'</span>';
       if(s.form) h += '<span class="chip bf">形態</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
-      if(s.downed) h += '<span class="chip st">気絶 あと'+Math.max(1,s.stun)+'T</span>';
       return h;
+    }
+    /* 気絶オーバーレイ：砂時計の上に復帰までの残りターン数。
+       数字は max(1, stun)。stunは自軍ターン終了ごとに1減り、0になった次の自軍ターン開始時に復帰する
+       （stun=0 のときは次の自ターンで復帰するため1と表示）。 */
+    function stunOverlayHtml(s){
+      if(!s.downed) return "";
+      var n = Math.max(1, s.stun);
+      return '<div class="stun-overlay" aria-hidden="true">' +
+        '<svg viewBox="0 0 48 64" fill="none" aria-hidden="true">' +
+        '<path d="M8 4h32M8 60h32" stroke="#e8c15a" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M13 6c0 14 11 17 11 26 0 9-11 12-11 26M35 6c0 14-11 17-11 26 0 9 11 12 11 26" stroke="#f4e3b2" stroke-width="3.5" fill="rgba(20,16,40,.45)"/>' +
+        '<path d="M17 12h14c-1 7-5 10-7 12-2-2-6-5-7-12z" fill="#e8a91c"/>' +
+        '<path d="M17 54h14c-1-6-5-9-7-11-2 2-6 5-7 11z" fill="#e8a91c"/>' +
+        '</svg><span class="stun-num">'+n+'</span></div>';
     }
     function shikiTileHtml(sideKey, s){
       var d = defOf(s);
@@ -2305,11 +2334,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt="">' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+'">' +
+      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.downed ? ' 気絶中 あと'+Math.max(1,s.stun)+'ターンで復帰' : '')+'">' +
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (isLvupRec ? '<span class="rec-badge-tile">おすすめ</span>' : '') +
         '<span class="lv'+(s.lv<1?" none":"")+'">'+(s.lv>0 ? "Lv"+s.lv : "Lv-")+'</span>' +
-        '<div class="p-art" style="'+artStyle+'">'+artInner+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
+        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
         '<div class="nm">'+d.name+'</div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div></div>';
@@ -2329,7 +2358,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<span class="tag">'+(sideKey==="enemy"?"相手の戦場":"あなたの戦場")+'</span>' +
         '<div class="p-art slot-art-main'+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
           '<div class="slot-name-overlay"><span class="slot-name">'+d.name+'</span><span class="slot-lv">'+lvText(s)+'</span></div>'+
-          '<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
+          stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div>';
     }
