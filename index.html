@@ -951,6 +951,25 @@
         outline:none;
         filter:drop-shadow(0 0 4px var(--accent2)) drop-shadow(0 0 1.6px var(--accent2));
       }
+
+      /* ===== 戦闘カードの戦闘修正（左下=剣：攻撃修正／右下=盾：盾修正） =====
+         数字はマークの上に重ねる。修正0の側は出さない。
+         条件付き（傷ついた敵への+）は、条件を満たしていない間は薄く表示する。 */
+      .bmod{ position:absolute; bottom:2px; width:30px; height:30px; z-index:3; pointer-events:none;
+        filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+      .bmod-atk{ left:2px; } .bmod-shd{ right:2px; }
+      .bmod svg{ width:100%; height:100%; display:block; }
+      .bmod b{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        color:#fff; font-size:.95rem; font-weight:900; line-height:1;
+        text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 4px rgba(0,0,0,.6); }
+      .bmod.cond-off{ opacity:.45; filter:grayscale(.6) drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+      /* 戦闘カードは下隅を修正アイコンに譲り、Lv・所有者バッジはその上へ */
+      .hand-grid .card.shape-battle .lv-badge{ bottom:33px; }
+      .hand-grid .card.shape-battle .owner-badge{ bottom:33px; }
+      .detail-art{ position:relative; }
+      .detail-art .bmod{ width:38px; height:38px; bottom:4px; }
+      .detail-art .bmod-atk{ left:4px; } .detail-art .bmod-shd{ right:4px; }
+      .detail-art .bmod b{ font-size:1.15rem; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1407,6 +1426,32 @@
       return '<div class="'+l.cls+(l.cardId ? " log-card" : "")+sideCls+'">'+turn+thumb+'<span class="log-msg">'+esc(l.msg)+'</span>'+
         (l.cardId ? ' <button type="button" class="log-detail-btn" onclick="showCardInfoById(\''+l.cardId+'\')">カード詳細</button>' : '')+'</div>';
     }
+
+    /* 戦闘カードの戦闘修正アイコン（左下=剣：攻撃修正／右下=盾：盾修正、数字はマークの上）。
+       修正0の側は表示しない。灼翼は使った「炎の羽」の枚数が現在の攻撃修正。
+       条件付き（傷ついた敵への+）は、相手戦場の式神が傷ついている時だけ通常表示、
+       そうでなければ薄く表示して「条件を満たせばこの値」と分かる形にする。 */
+    var BMOD_SWORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 L15.8 8.2 L13.4 5.8 L2.1 17.1 Z" fill="#dfe6f2" stroke="#5a6478" stroke-width="1"/><path d="M15.8 8.2 L20.6 3.4 L21.4 4.2 L16.6 9 Z" fill="#f4f7fc" stroke="#5a6478" stroke-width="1"/><path d="M3.2 14.8 L9.2 20.8 L7.6 22.4 L1.6 16.4 Z" fill="#c9a24d" stroke="#7a5c1e" stroke-width="1"/><path d="M2.6 21.4 a1.7 1.7 0 1 0 .01 0" fill="#8a6a2a"/></svg>';
+    var BMOD_SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 L20 5 V11 C20 16.6 16.6 20.2 12 22 C7.4 20.2 4 16.6 4 11 V5 Z" fill="#7fa8d9" stroke="#3d5a80" stroke-width="1.4"/><path d="M12 4.4 L17.8 6.4 V11 C17.8 15.2 15.3 18.1 12 19.6 C8.7 18.1 6.2 15.2 6.2 11 V6.4 Z" fill="#a9c6e8"/></svg>';
+    function battleModHtml(c){
+      if(!c || c.type!=="戦闘" || !c.fx) return "";
+      var bb = c.fx.battleBuff || {};
+      var atk = (bb.atk||0) + (bb.atkPerHane ? ((S && S.player) ? (S.player.haneUsedTotal||0) : 0) : 0);
+      var condAtk = bb.woundedAtk||0;
+      var shd = (bb.shield||0) + ((c.fx.buffSelf && c.fx.buffSelf.shield) || 0);
+      var html = "";
+      if(atk>0){
+        html += '<span class="bmod bmod-atk" title="攻撃修正 +'+atk+'">'+BMOD_SWORD+'<b>'+atk+'</b></span>';
+      } else if(condAtk>0){
+        var def = (S && S.enemy) ? battleShiki(S.enemy) : null;
+        var met = !!(def && def.cur < effMaxHp(def));
+        html += '<span class="bmod bmod-atk'+(met?"":" cond-off")+'" title="傷ついた敵への攻撃修正 +'+condAtk+(met?"（条件を満たしています）":"（条件を満たしていません）")+'">'+BMOD_SWORD+'<b>'+condAtk+'</b></span>';
+      }
+      if(shd>0){
+        html += '<span class="bmod bmod-shd" title="盾修正 +'+shd+'">'+BMOD_SHIELD+'<b>'+shd+'</b></span>';
+      }
+      return html;
+    }
     function displayText(card){ if(card && card.id==="pyr7"){ var n=(typeof S!=="undefined" && S && S.player) ? (S.player.haneUsedTotal||0) : 0; return card.text+"（現在「炎の羽」"+n+"枚使用：合計"+(5+n)+"ダメージ）"; } return card ? card.text : ""; }
 function banner(msg){ var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
 
@@ -1447,7 +1492,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(c.haste?"・瞬発":"")+' ／ 鬼火1</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -2362,7 +2407,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
-            '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span></div>';
+            '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) + '</div>';
         }).join("");
         hand.querySelectorAll(".card").forEach(function(el){ attachCardPointer(el); });
       }
@@ -2582,7 +2627,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var r = canPlay("player", inst);
       var canUse = S.phase==="main" && !busy && r.ok;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(c.haste?"・瞬発":"")+' ／ '+"鬼火1"+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+'（'+lvText(getShiki(S.player,c.owner))+'）'+(c.type==="戦闘"?' ／ 使うと所有式神が戦場に出てそのまま攻撃します（出撃権は消費しません）':'')+'</p></div></div>';
