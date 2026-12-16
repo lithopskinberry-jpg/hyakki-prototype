@@ -166,7 +166,7 @@
       /* 相手が使ったカードのトースト：盤面上部に重ねて出すが、操作は一切妨げない（pointer-events:none）。
          次の相手アクションで差し替わり、一定時間で自動的に消える */
       .foe-toast{
-        position:absolute; top:46px; left:50%; transform:translateX(-50%); z-index:45;
+        position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); z-index:45;
         display:flex; gap:8px; align-items:center; width:max-content; max-width:min(600px,94%);
         background:var(--panel); color:var(--ink); border:2px solid var(--accent2); border-radius:12px;
         padding:5px 10px 5px 6px; box-shadow:0 4px 18px rgba(0,0,0,.35); pointer-events:none;
@@ -988,6 +988,26 @@
       .detail-art .bmod{ width:38px; height:38px; bottom:4px; }
       .detail-art .bmod-atk{ left:4px; } .detail-art .bmod-shd{ right:4px; }
       .detail-art .bmod b{ font-size:1.15rem; }
+      /* ===== 鬼火：大きな炎アイコン×個数＋数字で一目で分かるように ===== */
+      .onibi-row{ display:flex; align-items:center; gap:3px; margin-top:2px;
+        background:rgba(232,169,28,.14); border:2px solid var(--gold); border-radius:10px;
+        padding:2px 8px; line-height:1; }
+      .onibi-label{ font-size:.72rem; font-weight:900; color:var(--ink); letter-spacing:.08em; }
+      .onibi-flame{ font-size:1.55rem; line-height:1; filter:drop-shadow(0 0 5px rgba(255,140,0,.85)); }
+      .onibi-flame.off{ opacity:.22; filter:grayscale(1); }
+      .onibi-num{ font-size:1.5rem; font-weight:900; color:var(--ink); line-height:1; margin-left:2px; }
+      .onibi-num small{ font-size:.8rem; font-weight:900; color:var(--ink-dim); }
+      @media (orientation: landscape) and (max-height: 480px), (orientation: portrait) and (max-width: 480px){
+        .onibi-flame{ font-size:1.3rem; } .onibi-num{ font-size:1.25rem; }
+        .onibi-row{ padding:1px 6px; }
+      }
+      /* ログボタンは上部バーで目立たせる（常駐ボタン廃止の代わり） */
+      .log-top-btn{ border-color:var(--accent2) !important; font-weight:900; }
+      /* ===== ユニットを上ドラッグで出撃 ===== */
+      .shiki{ touch-action:none; user-select:none; -webkit-user-select:none; }
+      .shiki.dragging{ opacity:.88; z-index:30; position:relative;
+        box-shadow:0 10px 24px rgba(0,0,0,.4); }
+      .shiki.drop-ready{ outline:3px solid var(--good); outline-offset:1px; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1003,7 +1023,7 @@
       <div class="topbar">
         <div class="turn-ind"><span id="turnLabel">第1ターン</span><small id="phaseLabel">レベルアップを選んでください</small></div>
         <div class="topbtns">
-          <button class="btn small" id="logBtn" type="button">戦況ログ</button>
+          <button class="btn small log-top-btn" id="logBtn" type="button">📋 戦況ログ</button>
           <button class="btn small" id="howtoBtn" type="button">遊び方</button>
           <button class="btn small" id="restartBtn" type="button">最初から</button>
           <button class="btn small" id="fsBtn" type="button">全画面</button>
@@ -1055,7 +1075,7 @@
       </div>
     </div>
 
-    <button class="log-fab" id="logFab" type="button" aria-label="戦況ログを開く">📋 ログ<span class="log-badge zero" id="logBadge">0</span></button>
+    <!-- ログは上部バーの「戦況ログ」ボタンに集約（常駐ボタンがHP欄に被るため廃止・未読バッジなし） -->
 
       <!-- 相手が使ったカードの通知（操作を妨げない・自動で消える） -->
     <div id="foeCardToast" class="foe-toast hidden" aria-live="polite"></div>
@@ -1418,17 +1438,38 @@
 
     /* cardId を渡すと、その記録に「詳細」ボタンが付き、後からカード効果を確認できる。
        履歴は戦況ログで全件スクロールして遡れるよう、十分な件数を保持する */
+    /* ログ簡易化：主要な出来事（カード使用・出撃・気絶・復帰・レベルアップ・大きなダメージ等）に絞る。
+       ルール説明文と、細かい結果の羅列（シールド吸収・能力の微小誘発・注記等）は記録しない。 */
+    var LOG_SKIP = [
+      /両陣営とも、ランダムな式神/, /先攻初手の補正/, /追加レベルアップ：/,
+      /開始時Lv1でも生成カード/, /レベルアップを2回できる/,
+      /戦場から待機エリアに戻った/, /シールド（\d+）はターン開始で消えた/,
+      /先攻補正シールドは/, /攻撃低下が解けた/,
+      /瞬発：このターンの最初の瞬発カードは鬼火を消費しない/,
+      /使用済みのため鬼火を消費しない/,
+      /相手は出撃を見送った/, /あなたのターン終了/,
+      /生成カード「(鴉羽|炎の羽)」を\d+枚手札に加えた/,
+      /能力：レベルアップで生成カード/, /ターン開始時、生成カード「炎の羽」を加える/,
+      /のシールドが\d+ダメージを防いだ/, /本体はシールドで守られた/,
+      /の本体シールドが\d+ダメージを防いだ/,
+      /の戦闘カード：(傷ついた敵への)?攻撃\+/,
+      /の反撃！/, /の直接攻撃！$/, /が.+に攻撃！$/,
+      /の形態が解除された/, /目眩の相手に追加ダメージ/,
+      /「炎の羽」の使用：この対局で/, /枚分、攻撃\+/,
+      /のカード「.+」を引いた/, /敵を気絶させ、カードを\d+枚引いた/,
+      /は攻撃\+\d+を得た/, /はこのターン攻撃\+\d+を得た/, /味方全員が攻撃\+\d+を得た/,
+      /の能力：シールド\+2/, /の能力：攻撃\+1（現在/, /の能力：.+の攻撃\+1。$/,
+      /を\d+回復する（\d+回目）/, /山札が尽きた/, /手札が上限のため/
+    ];
     function log(msg, cls, cardId){
+      if(!cardId){
+        for(var i=0;i<LOG_SKIP.length;i++){ if(LOG_SKIP[i].test(msg)) return; }
+      }
       logs.push({ msg:msg, cls:cls||"", cardId:cardId||null, turn:(typeof S!=="undefined" && S && S.turn) ? S.turn : null });
       if(logs.length>400){ logs.shift(); if(logSeenCount>0) logSeenCount--; }
       updateLogBadge();
     }
-    function updateLogBadge(){
-      var b = document.getElementById("logBadge"); if(!b) return;
-      var unread = Math.max(0, logs.length - logSeenCount);
-      b.textContent = unread>99 ? "99+" : String(unread);
-      b.classList.toggle("zero", unread===0);
-    }
+    function updateLogBadge(){ /* 未読件数バッジは廃止（数字を表示しない） */ }
     function openLog(){
       document.getElementById("logOverlay").classList.remove("hidden");
       var lg = document.getElementById("log");
@@ -2367,12 +2408,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var pct = Math.max(0, Math.round(side.hp/side.maxHp*100));
       var pips = "";
       var maxO = side.maxOnibi || 2;
-      if(key==="player"){ for(var i=0;i<maxO;i++) pips += '<span class="pip'+(i<side.onibi?" on":"")+'"></span>'; }
+      if(key==="player"){ for(var i=0;i<maxO;i++) pips += '<span class="onibi-flame'+(i<side.onibi?" on":" off")+'" aria-hidden="true">🔥</span>'; }
       var shieldHtml = side.playerShield>0 ? '<span class="player-shield" title="本体シールド">本体盾 '+side.playerShield+'</span>' : '';
       return '<span class="who">'+(key==="enemy"?"相手":"あなた")+'<span class="mini">（'+(S.firstKey===key?"先手":"後手")+'）</span></span>' +
         '<div class="hpbar"><div class="track"><div class="fill" style="width:'+pct+'%"></div></div></div>' +
         '<span class="hpnum">HP '+side.hp+'</span>' + shieldHtml +
-        (key==="player" ? '<span class="pips" title="鬼火">'+pips+'</span><span class="mini">鬼火 '+side.onibi+'/'+maxO+'</span>'
+        (key==="player" ? '<span class="onibi-row" title="鬼火" aria-label="鬼火 残り'+side.onibi+'個"><span class="onibi-label">鬼火</span>'+pips+'<span class="onibi-num">'+side.onibi+'<small>/'+maxO+'</small></span></span>'
                         : '<span class="hand-count" aria-label="相手の手札 '+side.hand.length+'枚">手札 '+side.hand.length+'枚</span>');
     }
     function cardReason(key, inst){
@@ -2414,6 +2455,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         el.addEventListener("keydown", function(e){
           if(e.key==="Enter" || e.key===" "){ e.preventDefault(); var p = el.getAttribute("data-sk").split(":"); onShikiTap(p[0], p[1]); }
         });
+        attachShikiDrag(el);
       });
       var eb = document.getElementById("enemyBattle"); eb.innerHTML = slotHtml("enemy");
       var ebs = battleShiki(S.enemy); eb.className = "slot enemy" + (ebs ? " filled " + hpCls(ebs.cur, effMaxHp(ebs)) + auraCls(ebs) : "");
@@ -2562,7 +2604,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(S.phase!=="main" || busy){
         hint = "相手のターンです。相手の出撃とカード使用が終わるまでお待ちください。";
       } else if(!S.player.sortied && S.player.onibi>0){
-        hint = "まず緑枠＋「出撃可」の式神をタップし、攻撃の予告を確認してから出撃しましょう（鬼火1・そのまま攻撃）。手札はタップで詳細、上へドラッグで使用できます。";
+        hint = "緑枠＋「出撃可」の式神は、上へドラッグでそのまま出撃（攻撃）できます。タップで選んで攻撃先を確認してから出撃もできます（鬼火1）。手札はタップで詳細、上へドラッグで使用できます。";
       } else if(S.player.hand.some(function(c){ return canPlay("player", c).ok; })){
         hint = "使えるカードは緑枠で明るく、使えないカードは暗く表示されます（カード右上の名前が所有式神です）。タップで詳細、上へドラッグで使用。式神をタップすると、その式神の手札が金枠で光ります。";
       } else if(S.player.onibi<=0){
@@ -2719,6 +2761,63 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
        回転ステージ（縦向き）ではポインタ座標をゲーム内座標へ変換してから判定する。
        ダブルタップは一切使わない。カードには touch-action:none を指定し、
        ブラウザのスクロール奪取（pointercancel）を防ぐ。長押しの contextmenu も抑止する。 */
+    /* 自軍ユニットを上（戦場方向）へドラッグして離すと出撃（＝攻撃）。
+       タップは従来どおり onShikiTap（選択／レベルアップ／対象選択）に任せ、
+       ドラッグ量が閾値を超えた場合だけ出撃を試みる。回転ステージの座標変換は手札と同じ。
+       レベルアップ選択中・対象選択中はドラッグ出撃を無効にし、タップ判定と競合させない。 */
+    function attachShikiDrag(el){
+      var parts = el.getAttribute("data-sk").split(":");
+      if(parts[0]!=="player") return;
+      var id = parts[1];
+      el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      var pid=null, startX=0, startY=0, dx=0, dy=0, dragging=false;
+      function toGame(sdx, sdy){
+        if(window.matchMedia("(orientation: portrait)").matches) return { x:sdy, y:-sdx };
+        return { x:sdx, y:sdy };
+      }
+      function reset(){
+        pid=null; dragging=false;
+        el.classList.remove("dragging","drop-ready"); el.style.transform="";
+      }
+      el.addEventListener("pointerdown", function(e){
+        pid=e.pointerId; startX=e.clientX; startY=e.clientY; dx=0; dy=0; dragging=false;
+        try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      el.addEventListener("pointermove", function(e){
+        if(pid===null || e.pointerId!==pid) return;
+        var g = toGame(e.clientX-startX, e.clientY-startY);
+        dx=g.x; dy=g.y;
+        if(!dragging && dy < -14 && -dy >= Math.abs(dx)*0.6) dragging=true;
+        if(dragging){
+          el.classList.add("dragging");
+          el.style.transform = "translate("+dx+"px,"+dy+"px)";
+          el.classList.toggle("drop-ready", dy < -36);
+        }
+      });
+      el.addEventListener("pointerup", function(e){
+        if(pid===null || e.pointerId!==pid) return;
+        var wasDragging = dragging, upDy = dy;
+        reset();
+        if(!wasDragging) return; // タップは onclick（onShikiTap）に任せる
+        e.preventDefault();
+        // ドラッグ直後の互換clickでタップ処理（選択・レベルアップ等）が走らないよう1回だけ抑止
+        el.addEventListener("click", function suppress(ev){
+          ev.stopPropagation(); ev.preventDefault();
+          el.removeEventListener("click", suppress, true);
+        }, true);
+        if(upDy >= -36) return; // 途中で戻したら何もしない
+        if(S.phase==="levelup"){ banner("まずレベルアップする式神をタップしてください"); return; }
+        if(pendingTarget){ banner("まず対象を選んでください（出撃は対象選択の後で）"); return; }
+        if(S.phase!=="main" || busy){ banner("今はあなたのターンではありません"); return; }
+        var r = canSortie("player", id);
+        if(!r.ok){
+          banner(defOf(getShiki(S.player,id)).name+"は出撃できません："+r.reason);
+          return;
+        }
+        onSortie(id);
+      });
+      el.addEventListener("pointercancel", reset);
+    }
     function attachCardPointer(el){
       var uid = parseInt(el.getAttribute("data-uid"),10);
       el.tabIndex = 0;
@@ -2861,7 +2960,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       document.getElementById("howtoOverlay").classList.add("hidden");
     });
     document.getElementById("logBtn").addEventListener("click", openLog);
-    document.getElementById("logFab").addEventListener("click", openLog);
+    /* ログボタンは上部バーに集約済み */
     document.getElementById("logCloseBtn").addEventListener("click", function(){
       document.getElementById("logOverlay").classList.add("hidden");
     });
