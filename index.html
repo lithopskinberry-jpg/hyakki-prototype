@@ -1013,6 +1013,91 @@
       .shiki.dragging{ opacity:.88; z-index:30; position:relative;
         box-shadow:0 10px 24px rgba(0,0,0,.4); }
       .shiki.drop-ready{ outline:3px solid var(--good); outline-offset:1px; }
+      /* ===== スマホ横持ち圧縮対策（実機スクリーンショット対応） =====
+         横画面の高さが520px以下（縦向き回転時はステージ高さ＝画面短辺が520px以下）では、
+         上部バーと手札を薄くして待機タイルとステータス欄に高さを回す。
+         ステータス欄はグリッド化し、HP・本体盾・山札／手札・鬼火が欄の外へ押し出されないようにする。 */
+      @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 520px){
+        .wrap{ grid-template-rows:34px minmax(0,1fr) 92px; gap:3px; padding:3px 5px; }
+        .turn-ind{ font-size:.92rem; line-height:1.05; }
+        .turn-ind small{ font-size:.62rem; line-height:1.1; }
+        .topbtns{ gap:4px; }
+        .topbtns .btn, .btn.small{ min-height:32px; height:32px; padding:2px 10px; font-size:.78rem; }
+        .board{ gap:3px; }
+        .enemy-col, .player-col{ flex:1.05 1 0; row-gap:1px; column-gap:5px; }
+        .center-col{ flex:1.1 1 0; gap:5px; }
+        .enemy-col{ grid-template-columns:134px minmax(0,1fr); }
+        .player-col{ grid-template-columns:minmax(0,1fr) 158px; }
+        .sec-label{ font-size:.62rem; line-height:1.15; }
+        .sec-label > span:last-child{ white-space:nowrap; }
+        /* ステータス欄：誰／盾・手札／HP の行、HPバー、鬼火 の3段グリッドで必ず収める */
+        .statusbar{
+          display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+          align-items:center; align-content:center; gap:2px 6px;
+          padding:4px 7px; overflow:hidden; height:100%;
+        }
+        .statusbar .who{ grid-row:1; grid-column:1; font-size:.8rem; line-height:1.15; }
+        .statusbar .who .mini{ font-size:.6rem; }
+        .statusbar .player-shield, .statusbar .hand-count{ grid-row:1; grid-column:2; justify-self:start; font-size:.62rem; padding:1px 6px; }
+        .statusbar .hpnum{ grid-row:1; grid-column:3; justify-self:end; font-size:.9rem; line-height:1.15; }
+        .statusbar .hpbar{ grid-row:2; grid-column:1 / -1; width:100%; }
+        .hpbar .track{ height:7px; }
+        .statusbar .onibi-row{ grid-row:3; grid-column:1 / -1; justify-content:center; margin-top:1px; padding:2px 6px; }
+        .onibi-label{ font-size:.7rem; }
+        .onibi-flame{ font-size:1.25rem; }
+        .onibi-num{ font-size:1.3rem; }
+        .onibi-num small{ font-size:.72rem; }
+        /* 待機タイル：名前・攻HP・HPバーが切れない行配分 */
+        .shiki{ padding:2px 4px 2px 2px; column-gap:4px; grid-template-rows:auto auto 4px; align-content:center; }
+        .p-art{ min-width:40px; }
+        .p-art img.p-img{ max-width:50px; }
+        .shiki .p-art .p-kanji{ font-size:1.15rem; }
+        .shiki .nm{ font-size:.76rem; line-height:1.12; align-self:center; padding-right:32px; }
+        .shiki .lv{ top:2px; right:2px; font-size:.56rem; padding:0 4px; line-height:1.5; }
+        .p-stats{ gap:8px; align-self:center; }
+        .p-stats i{ font-size:.52rem; }
+        .p-stats b{ font-size:1rem; line-height:1.12; }
+        .p-stats .p-hp small{ font-size:.58rem; }
+        .shiki .shp{ height:4px; }
+        .shiki .p-chips .chip{ font-size:.5rem; }
+        /* 中央：説明文を圧縮し、直近ログの常時表示は畳む（戦況ログボタンで見られる） */
+        .center-col .field{ flex:1.2 1 0; }
+        .action-panel{ padding:4px 7px; }
+        .action-panel h3{ font-size:.84rem; }
+        .action-panel p{ font-size:.7rem; line-height:1.38; margin-bottom:3px; }
+        .now-status{ font-size:.68rem; padding:2px 6px; margin-bottom:3px; }
+        .recent-log{ display:none; }
+        .foe-last{ margin-bottom:3px; padding:3px 5px; }
+        .slot .tag{ font-size:.58rem; padding-top:1px; }
+        .slot .empty{ font-size:.66rem; line-height:1.35; }
+        .slot-name{ font-size:.84rem; }
+        .slot .p-stats b{ font-size:1.05rem; }
+        #playerActions{ flex-basis:78px; }
+        #playerActions .btn{ font-size:.84rem; }
+        /* 手札帯を薄くする */
+        .hand-area{ gap:2px; }
+        .hand-label{ font-size:.62rem; }
+        .hand-grid{ gap:5px; padding-bottom:2px; }
+        .hand-grid .card{ flex-basis:88px; min-width:88px; max-width:88px; }
+        .bmod{ width:28px; height:28px; }
+        .bmod b{ font-size:1.02rem; }
+        .hand-grid .card.shape-battle .lv-badge, .hand-grid .card.shape-battle .owner-badge,
+        .hand-grid .card.shape-form .lv-badge, .hand-grid .card.shape-form .owner-badge{ bottom:31px; }
+      }
+      @media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px){
+        .wrap{ grid-template-rows:32px minmax(0,1fr) 84px; }
+        .topbtns .btn, .btn.small{ min-height:30px; height:30px; padding:2px 8px; font-size:.74rem; }
+        .enemy-col{ grid-template-columns:126px minmax(0,1fr); }
+        .player-col{ grid-template-columns:minmax(0,1fr) 150px; }
+        .onibi-flame{ font-size:1.1rem; }
+        .onibi-num{ font-size:1.15rem; }
+        .shiki .nm{ font-size:.72rem; }
+        .p-stats b{ font-size:.92rem; }
+        .p-art{ min-width:36px; }
+        .p-art img.p-img{ max-width:44px; }
+        .hand-grid .card{ flex-basis:82px; min-width:82px; max-width:82px; }
+        #playerActions{ flex-basis:72px; }
+      }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
