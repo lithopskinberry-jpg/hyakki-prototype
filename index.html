@@ -6,6 +6,31 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>百鬼式最小試作</title>
+    <script>
+      /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
+      window.GAME_VERSION = "Ver. 2026.12.17a";
+      /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
+         横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
+         これで全画面・横持ちでも手札・鬼火が切れない。 */
+      window.__stageScale = 1;
+      (function(){
+        var STAGE_W = 1080, STAGE_H = 540;
+        function fitStage(){
+          var vw = window.innerWidth || STAGE_W, vh = window.innerHeight || STAGE_H;
+          var portrait = vh > vw;
+          var sc = portrait ? Math.min(vh/STAGE_W, vw/STAGE_H)
+                            : Math.min(vw/STAGE_W, vh/STAGE_H);
+          window.__stageScale = sc;
+          document.documentElement.style.setProperty("--stage-scale", sc);
+        }
+        window.__fitStage = fitStage;
+        fitStage();
+        window.addEventListener("resize", fitStage);
+        window.addEventListener("orientationchange", fitStage);
+        if(window.visualViewport) window.visualViewport.addEventListener("resize", fitStage);
+        document.addEventListener("fullscreenchange", fitStage);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -1098,6 +1123,37 @@
         .hand-grid .card{ flex-basis:82px; min-width:82px; max-width:82px; }
         #playerActions{ flex-basis:72px; }
       }
+
+      /* ===== 固定アスペクト・ステージ（1080x540を等倍スケールして必ず1画面に収める） ===== */
+      html,body{ height:100%; overflow:hidden; }
+      body{ padding-bottom:0; }
+      #stage{ position:fixed; inset:0; width:auto; height:auto; min-height:0; overflow:hidden; background:var(--frame); }
+      #scaler{
+        position:absolute; left:50%; top:50%; width:1080px; height:540px;
+        transform:translate(-50%,-50%) scale(var(--stage-scale,1));
+        transform-origin:center center; overflow:hidden;
+        background:linear-gradient(180deg,var(--bg),var(--bg2));
+      }
+      @media (orientation: portrait){
+        #scaler{ transform:translate(-50%,-50%) rotate(90deg) scale(var(--stage-scale,1)); }
+      }
+      .wrap{
+        width:1080px; height:540px; max-width:none; margin:0;
+        grid-template-rows:40px minmax(0,1fr) 118px; gap:4px; padding:5px 7px;
+      }
+      /* オーバーレイはステージ基準（vh基準だとスケールとずれるため） */
+      .overlay{ position:absolute; inset:0; }
+      .sheet{ max-height:508px; }
+      .log-sheet #log{ max-height:350px; }
+      .detail-art img{ max-width:340px; }
+      /* ===== タイトル画面 ===== */
+      .title-overlay{ background:linear-gradient(180deg,var(--bg),var(--bg2)); z-index:80; }
+      .title-box{ text-align:center; padding:24px 40px; }
+      .title-box h1{ margin:0 0 6px; font-size:3.2rem; letter-spacing:.08em; }
+      .title-sub{ margin:0 0 14px; color:var(--ink-dim); font-weight:700; font-size:1rem; }
+      .title-version{ margin:0 0 26px; font-weight:900; font-size:1.15rem; color:var(--accent); letter-spacing:.06em; }
+      .title-btns{ display:flex; gap:12px; justify-content:center; }
+      .title-btns .btn{ min-height:52px; padding:10px 34px; font-size:1.1rem; border-radius:12px; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1109,6 +1165,7 @@
   </head>
   <body>
     <div id="stage">
+    <div id="scaler">
     <div class="wrap">
       <div class="topbar">
         <div class="turn-ind"><span id="turnLabel">第1ターン</span><small id="phaseLabel">レベルアップを選んでください</small></div>
@@ -1220,6 +1277,20 @@
         <button class="btn primary" id="overRestartBtn" type="button" style="width:100%;">もう一度遊ぶ</button>
       </div>
     </div>
+
+    <!-- タイトル画面（バージョン表示） -->
+    <div class="overlay title-overlay" id="titleOverlay">
+      <div class="title-box">
+        <h1>百鬼式最小試作</h1>
+        <p class="title-sub">式神4体・鬼火2個の最小対戦</p>
+        <p class="title-version" id="titleVersion"></p>
+        <div class="title-btns">
+          <button class="btn primary" id="startBtn" type="button">対戦開始</button>
+          <button class="btn" id="titleFsBtn" type="button">全画面</button>
+        </div>
+      </div>
+    </div>
+    </div><!-- /#scaler -->
     </div><!-- /#stage -->
 
     <script>
@@ -2925,6 +2996,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
       var pid=null, startX=0, startY=0, dx=0, dy=0, dragging=false;
       function toGame(sdx, sdy){
+        var sc = window.__stageScale || 1;
+        sdx /= sc; sdy /= sc;
         if(window.matchMedia("(orientation: portrait)").matches) return { x:sdy, y:-sdx };
         return { x:sdx, y:sdy };
       }
@@ -2979,6 +3052,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var pid=null, startX=0, startY=0, dx=0, dy=0, lastDx=0, mode=null, consumed=false, lpTimer=null; // mode: null | "drag" | "scroll"
       function setDropHint(on){ var dh = document.getElementById("dropHint"); if(dh) dh.classList.toggle("show", !!on); }
       function toGame(sdx, sdy){
+        var sc = window.__stageScale || 1;
+        sdx /= sc; sdy /= sc;
         if(window.matchMedia("(orientation: portrait)").matches) return { x:sdy, y:-sdx };
         return { x:sdx, y:sdy };
       }
@@ -3142,7 +3217,18 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       });
       ul.innerHTML = html;
     })();
-    newGame();
+    /* タイトル画面：バージョンを表示し、「対戦開始」で初めて対戦を始める
+       （相手先手でもタイトル表示中にAIターンが進まない） */
+    document.getElementById("titleVersion").textContent = window.GAME_VERSION;
+    document.getElementById("startBtn").addEventListener("click", function(){
+      document.getElementById("titleOverlay").classList.add("hidden");
+      if(window.__fitStage) window.__fitStage();
+      newGame();
+    });
+    document.getElementById("titleFsBtn").addEventListener("click", function(){
+      document.getElementById("fsBtn").click();
+    });
+    if(window.__fitStage) window.__fitStage();
     </script>
       <script>
       if ("serviceWorker" in navigator) {
