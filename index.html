@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.18b";
+      window.GAME_VERSION = "Ver. 2026.12.18c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1180,6 +1180,41 @@
       .sheet{ max-height:508px; }
       .log-sheet #log{ max-height:350px; }
       .detail-art img{ max-width:340px; }
+
+      /* ===== デッキ構築画面（固定ステージ1080x540内に収める） ===== */
+      #cardDetailOverlay{ z-index:90; }
+      .deck-overlay{ z-index:70; background:linear-gradient(180deg,var(--bg),var(--bg2)); }
+      .deck-sheet{ width:1052px; max-width:1052px; max-height:528px; padding:10px 14px; overflow:hidden; }
+      .deck-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .deck-head h2{ margin:0; font-size:1.25rem; }
+      .deck-slots{ display:flex; gap:6px; flex-wrap:wrap; }
+      .deck-slot-btn{ min-height:34px; padding:4px 12px; border-radius:9px; font-weight:800; }
+      .deck-slot-btn.editing{ outline:3px solid var(--gold); outline-offset:1px; }
+      .deck-slot-btn .active-mark{ color:var(--accent); font-size:.72rem; margin-left:5px; }
+      .deck-name-row{ display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap; }
+      .deck-name-row input{ font:inherit; font-weight:800; padding:5px 9px; border-radius:8px; border:2px solid var(--line, #555); background:rgba(0,0,0,.25); color:inherit; width:210px; }
+      .deck-status{ font-weight:900; font-size:.92rem; }
+      .deck-status .ok{ color:var(--good); }
+      .deck-status .ng{ color:var(--bad); }
+      .deck-actions{ margin-left:auto; display:flex; gap:7px; flex-wrap:wrap; }
+      .deck-actions .btn{ min-height:36px; padding:5px 14px; border-radius:9px; font-weight:900; }
+      .deck-actions .btn:disabled{ opacity:.42; }
+      .deck-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:8px; max-height:392px; overflow-y:auto; padding-right:2px; }
+      .deck-col h3{ margin:0 0 5px; font-size:1rem; display:flex; justify-content:space-between; align-items:baseline; }
+      .deck-col h3 .col-count.ok{ color:var(--good); }
+      .deck-col h3 .col-count.ng{ color:var(--bad); }
+      .deck-row{ display:flex; align-items:center; gap:7px; padding:2.5px 5px; border-radius:9px; cursor:pointer; }
+      .deck-row:nth-child(even){ background:rgba(255,255,255,.045); }
+      .deck-row.zero{ opacity:.45; }
+      .deck-row img{ width:42px; height:42px; object-fit:cover; border-radius:7px; flex:0 0 auto; background:rgba(0,0,0,.3); }
+      .deck-row .dr-texts{ flex:1 1 auto; min-width:0; line-height:1.18; }
+      .deck-row .dr-name{ font-weight:900; font-size:.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .deck-row .dr-sub{ font-size:.7rem; color:var(--ink-dim); font-weight:700; }
+      .deck-row .dr-ctrl{ display:flex; align-items:center; gap:4px; flex:0 0 auto; }
+      .deck-row .dr-btn{ width:30px; height:30px; border-radius:8px; font-size:1.05rem; font-weight:900; line-height:1; padding:0; }
+      .deck-row .dr-btn:disabled{ opacity:.35; }
+      .deck-row .dr-num{ width:20px; text-align:center; font-weight:900; font-size:1.02rem; }
+      .title-deck{ margin:-14px 0 18px; font-weight:800; color:var(--ink-dim); }
       /* ===== タイトル画面 ===== */
       .title-overlay{ background:linear-gradient(180deg,var(--bg),var(--bg2)); z-index:80; }
       .title-box{ text-align:center; padding:24px 40px; }
@@ -1286,7 +1321,7 @@
         <ul>
           <li><b>目的：</b>相手プレイヤーのHP（25）を0にすれば勝ち。</li>
           <li><b>マリガン：</b>対戦開始時、手札を見て1枚ずつ最大3回まで引き直せます。デッキから先に1枚引いてから選んだカードをデッキに戻すので、同じカードは引き直しません。途中で確定して開始もできます。</li>
-          <li><b>式神：</b>各4体が最初から待機エリアにいます。対戦開始時にランダムな1体がすでにLv1で、残りはレベルなしで開始します。デッキは各式神8枚ずつ、計32枚の固定デッキです。</li>
+          <li><b>式神：</b>各4体が最初から待機エリアにいます。対戦開始時にランダムな1体がすでにLv1で、残りはレベルなしで開始します。デッキは各式神8枚ずつ、計32枚です。タイトル画面の「デッキ構築」で、各カード最大2枚まで・キャラごとに8枚になるよう組めます（スロット5つ、名前付け・保存・切り替え可能）。</li>
           <li><b>戦場：</b>各陣営1枠だけ。戦場の式神は本体を守り、攻撃はまず戦場の式神が受けます。空なら本体へ直接攻撃できます。出撃した式神は相手のターンの間も戦場に残って守りますが、自分の次のターン開始時に自動で待機エリアへ戻ります（戻ったターンは再び出撃して攻撃できます）。</li>
           <li><b>鬼火：</b>通常は毎ターン2個。カード使用と出撃が各1個消費します。ただし先手の最初のターンだけは鬼火1個（1/1表示）です。先手・後手は対戦開始時にランダムに決まります（あなたが後手になることもあります）。ステータス欄の名前の横と画面上部で、先手・後手と各自のターン数が分かります。</li>
           <li><b>先攻補正シールド：</b>後攻は、先攻の最初のターンの間だけ本体シールド5を持ちます。本体へのダメージはHPより先にシールドが受け、残りはそのターン終了時に消えます。</li>
@@ -1330,14 +1365,39 @@
       </div>
     </div>
 
+
+    <!-- デッキ構築（スロット5つ・各カード最大2枚・キャラごと8枚） -->
+    <div class="overlay deck-overlay hidden" id="deckOverlay">
+      <div class="sheet deck-sheet">
+        <div class="deck-head">
+          <h2>デッキ構築</h2>
+          <div class="deck-slots" id="deckSlots"></div>
+        </div>
+        <div class="deck-name-row">
+          <label for="deckNameInput" style="font-weight:900;">デッキ名</label>
+          <input id="deckNameInput" type="text" maxlength="16" />
+          <span class="deck-status" id="deckStatus"></span>
+          <div class="deck-actions">
+            <button class="btn" id="deckResetBtn" type="button">初期に戻す</button>
+            <button class="btn" id="deckBackBtn" type="button">保存せず戻る</button>
+            <button class="btn" id="deckSaveBtn" type="button">保存して使用中にする</button>
+            <button class="btn primary" id="deckStartBtn" type="button">保存して対戦開始</button>
+          </div>
+        </div>
+        <div class="deck-grid" id="deckGrid"></div>
+      </div>
+    </div>
+
     <!-- タイトル画面（バージョン表示） -->
     <div class="overlay title-overlay" id="titleOverlay">
       <div class="title-box">
         <h1>百鬼式最小試作</h1>
         <p class="title-sub">式神4体・鬼火2個の最小対戦</p>
         <p class="title-version" id="titleVersion"></p>
+        <p class="title-deck" id="titleDeckName"></p>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
+          <button class="btn" id="deckBtn" type="button">デッキ構築</button>
           <button class="btn" id="titleFsBtn" type="button">全画面</button>
         </div>
       </div>
@@ -1504,6 +1564,181 @@
     var SHIKI_MAP = {};
     Object.keys(SHIKI_DEF).forEach(function(k){ SHIKI_DEF[k].forEach(function(s){ SHIKI_MAP[s.id] = s; }); });
 
+
+    /* ============ デッキ構築（スロット5つ・localStorage保存） ============
+       各スロット: { name, counts:{カードid:0〜2} }。キャラごとに合計8枚で有効。
+       初期状態は全スロット「全カード1枚ずつ」。生成カード（炎の羽・鴉羽）は対象外。
+       AI側デッキは従来どおり（CARD_DEFS の count）。 */
+    var DECK_SLOT_COUNT = 5;
+    var DECK_STORAGE_KEY = "hyakkiDeckSlotsV1";
+    function playerBuildableCards(){
+      var owners = {}; SHIKI_DEF.player.forEach(function(s){ owners[s.id]=true; });
+      return CARD_DEFS.filter(function(c){ return owners[c.owner] && !c.token; });
+    }
+    function defaultDeckCounts(){
+      var counts = {};
+      playerBuildableCards().forEach(function(c){ counts[c.id] = 1; });
+      return counts;
+    }
+    function sanitizeDeckCounts(raw){
+      var counts = defaultDeckCounts();
+      if(!raw || typeof raw !== "object") return counts;
+      var ok = true;
+      playerBuildableCards().forEach(function(c){
+        var n = raw[c.id];
+        if(typeof n !== "number" || n < 0 || n > 2 || Math.floor(n) !== n) ok = false;
+        else counts[c.id] = n;
+      });
+      if(!ok || !deckCountsValid(counts)) return defaultDeckCounts();
+      return counts;
+    }
+    function deckCountsValid(counts){
+      var per = {};
+      SHIKI_DEF.player.forEach(function(s){ per[s.id] = 0; });
+      var valid = true;
+      playerBuildableCards().forEach(function(c){
+        var n = counts[c.id];
+        if(typeof n !== "number" || n < 0 || n > 2) valid = false;
+        else per[c.owner] += n;
+      });
+      SHIKI_DEF.player.forEach(function(s){ if(per[s.id] !== 8) valid = false; });
+      return valid;
+    }
+    function loadDeckSlots(){
+      var data = null;
+      try{ data = JSON.parse(localStorage.getItem(DECK_STORAGE_KEY) || "null"); }catch(e){ data = null; }
+      var slots = [];
+      for(var i=0;i<DECK_SLOT_COUNT;i++){
+        var raw = (data && data.slots && data.slots[i]) || null;
+        slots.push({
+          name: (raw && typeof raw.name === "string" && raw.name.trim()) ? raw.name.slice(0,16) : ("デッキ"+(i+1)),
+          counts: sanitizeDeckCounts(raw && raw.counts)
+        });
+      }
+      var active = (data && typeof data.active === "number" && data.active >= 0 && data.active < DECK_SLOT_COUNT) ? Math.floor(data.active) : 0;
+      return { active:active, slots:slots };
+    }
+    var deckData = loadDeckSlots();
+    function saveDeckSlots(){
+      try{ localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckData)); }catch(e){ /* 保存できない環境ではメモリ内のみ */ }
+    }
+    function activeDeckCounts(){ return deckData.slots[deckData.active].counts; }
+    function updateTitleDeckName(){
+      var el = document.getElementById("titleDeckName");
+      if(el) el.textContent = "使用中デッキ：「" + deckData.slots[deckData.active].name + "」";
+    }
+    var deckEditSlot = 0;
+    var deckEditCounts = null;
+    function openDeckBuilder(){
+      deckEditSlot = deckData.active;
+      deckEditCounts = Object.assign({}, deckData.slots[deckEditSlot].counts);
+      document.getElementById("deckNameInput").value = deckData.slots[deckEditSlot].name;
+      document.getElementById("deckOverlay").classList.remove("hidden");
+      renderDeckBuilder();
+    }
+    function closeDeckBuilder(){
+      document.getElementById("deckOverlay").classList.add("hidden");
+      updateTitleDeckName();
+    }
+    function selectDeckSlot(i){
+      deckEditSlot = i;
+      deckEditCounts = Object.assign({}, deckData.slots[i].counts);
+      document.getElementById("deckNameInput").value = deckData.slots[i].name;
+      renderDeckBuilder();
+    }
+    function deckPerOwner(counts){
+      var per = {};
+      SHIKI_DEF.player.forEach(function(s){ per[s.id] = 0; });
+      playerBuildableCards().forEach(function(c){ per[c.owner] += (counts[c.id] || 0); });
+      return per;
+    }
+    function renderDeckBuilder(){
+      var slotsEl = document.getElementById("deckSlots");
+      slotsEl.innerHTML = deckData.slots.map(function(slot, i){
+        return '<button class="btn deck-slot-btn'+(i===deckEditSlot?" editing":"")+'" type="button" data-slot="'+i+'">' +
+          esc(slot.name) + (i===deckData.active ? '<span class="active-mark">使用中</span>' : '') + '</button>';
+      }).join("");
+      Array.prototype.forEach.call(slotsEl.querySelectorAll("[data-slot]"), function(btn){
+        btn.addEventListener("click", function(){ selectDeckSlot(parseInt(btn.getAttribute("data-slot"),10)); });
+      });
+      var per = deckPerOwner(deckEditCounts);
+      var total = 0; SHIKI_DEF.player.forEach(function(s){ total += per[s.id]; });
+      var valid = deckCountsValid(deckEditCounts);
+      var msgs = SHIKI_DEF.player.map(function(s){
+        var d = per[s.id] - 8;
+        return d === 0 ? "" : (s.name + (d < 0 ? ("あと"+(-d)+"枚") : (d+"枚超過")));
+      }).filter(Boolean).join("／");
+      document.getElementById("deckStatus").innerHTML =
+        '合計 <span class="'+(total===32?"ok":"ng")+'">'+total+'／32枚</span>' +
+        (valid ? ' <span class="ok">構築OK</span>' : ' <span class="ng">'+esc(msgs)+'</span>');
+      document.getElementById("deckSaveBtn").disabled = !valid;
+      document.getElementById("deckStartBtn").disabled = !valid;
+      var grid = document.getElementById("deckGrid");
+      grid.innerHTML = SHIKI_DEF.player.map(function(sh){
+        var cards = playerBuildableCards().filter(function(c){ return c.owner === sh.id; })
+          .sort(function(a,b){ return a.lv - b.lv; });
+        var rows = cards.map(function(c){
+          var n = deckEditCounts[c.id] || 0;
+          return '<div class="deck-row'+(n===0?" zero":"")+'" data-card="'+c.id+'" title="タップで詳細">' +
+            (c.img ? '<img src="'+c.img+'" alt="">' : '') +
+            '<div class="dr-texts"><div class="dr-name">'+esc(c.name)+'</div>' +
+            '<div class="dr-sub">Lv'+c.lv+'・'+esc(c.type)+'</div></div>' +
+            '<div class="dr-ctrl">' +
+            '<button class="btn dr-btn" type="button" data-dec="'+c.id+'"'+(n<=0?" disabled":"")+' aria-label="減らす">−</button>' +
+            '<span class="dr-num">'+n+'</span>' +
+            '<button class="btn dr-btn" type="button" data-inc="'+c.id+'"'+(n>=2?" disabled":"")+' aria-label="増やす">＋</button>' +
+            '</div></div>';
+        }).join("");
+        return '<div class="deck-col"><h3><span>'+esc(sh.name)+'</span>' +
+          '<span class="col-count '+(per[sh.id]===8?"ok":"ng")+'">'+per[sh.id]+'／8枚</span></h3>' + rows + '</div>';
+      }).join("");
+      Array.prototype.forEach.call(grid.querySelectorAll("[data-inc]"), function(btn){
+        btn.addEventListener("click", function(e){
+          e.stopPropagation();
+          var id = btn.getAttribute("data-inc");
+          deckEditCounts[id] = Math.min(2, (deckEditCounts[id]||0) + 1);
+          renderDeckBuilder();
+        });
+      });
+      Array.prototype.forEach.call(grid.querySelectorAll("[data-dec]"), function(btn){
+        btn.addEventListener("click", function(e){
+          e.stopPropagation();
+          var id = btn.getAttribute("data-dec");
+          deckEditCounts[id] = Math.max(0, (deckEditCounts[id]||0) - 1);
+          renderDeckBuilder();
+        });
+      });
+      Array.prototype.forEach.call(grid.querySelectorAll("[data-card]"), function(row){
+        row.addEventListener("click", function(){ showDeckCardDetail(row.getAttribute("data-card")); });
+      });
+    }
+    function showDeckCardDetail(cardId){
+      var c = CARD_MAP[cardId]; if(!c) return;
+      var od = SHIKI_MAP[c.owner];
+      detailUid = null; infoOnlyDetail = true;
+      document.getElementById("cardDetailBody").innerHTML =
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">' +
+        (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji) + '</div>' +
+        '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
+        '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+' ／ 鬼火1</b></p><p>'+esc(displayText(c))+'</p>' +
+        '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">デッキ構築中：現在このスロットに '+(deckEditCounts[c.id]||0)+' 枚入っています（最大2枚）。</p></div></div>';
+      var reasonEl = document.getElementById("cardDetailReason");
+      reasonEl.className = "detail-reason info";
+      reasonEl.textContent = "デッキ構築画面から表示しています。";
+      document.getElementById("cardDetailUseBtn").style.display = "none";
+      detailOpenedAt = Date.now();
+      document.getElementById("cardDetailOverlay").classList.remove("hidden");
+    }
+    function saveDeckEdit(makeActive){
+      if(!deckCountsValid(deckEditCounts)) return false;
+      var name = document.getElementById("deckNameInput").value.trim().slice(0,16) || ("デッキ"+(deckEditSlot+1));
+      deckData.slots[deckEditSlot] = { name:name, counts:Object.assign({}, deckEditCounts) };
+      if(makeActive) deckData.active = deckEditSlot;
+      saveDeckSlots();
+      updateTitleDeckName();
+      return true;
+    }
+
     /* ============ 状態 ============ */
     var uidSeq = 1;
     var S = null;         // 全状態
@@ -1526,7 +1761,18 @@
     function buildDeck(sideKey){
       var owners = {}; SHIKI_DEF[sideKey].forEach(function(s){ owners[s.id]=true; });
       var deck = [];
-      CARD_DEFS.forEach(function(c){ if(owners[c.owner]){ for(var i=0;i<c.count;i++) deck.push({ uid:uidSeq++, def:c }); } });
+      if(sideKey==="player"){
+        // 使用中デッキスロットの構築内容（各カード0〜2枚・キャラごと8枚・計32枚）
+        var counts = activeDeckCounts();
+        CARD_DEFS.forEach(function(c){
+          if(owners[c.owner] && !c.token){
+            var n = counts[c.id] || 0;
+            for(var i=0;i<n;i++) deck.push({ uid:uidSeq++, def:c });
+          }
+        });
+      } else {
+        CARD_DEFS.forEach(function(c){ if(owners[c.owner]){ for(var i=0;i<c.count;i++) deck.push({ uid:uidSeq++, def:c }); } });
+      }
       return shuffle(deck);
     }
     function makeSide(key){
@@ -3403,6 +3649,23 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     /* タイトル画面：バージョンを表示し、「対戦開始」で初めて対戦を始める
        （相手先手でもタイトル表示中にAIターンが進まない） */
     document.getElementById("titleVersion").textContent = window.GAME_VERSION;
+    updateTitleDeckName();
+    document.getElementById("deckBtn").addEventListener("click", function(){ openDeckBuilder(); });
+    document.getElementById("deckBackBtn").addEventListener("click", function(){ closeDeckBuilder(); });
+    document.getElementById("deckResetBtn").addEventListener("click", function(){
+      deckEditCounts = defaultDeckCounts();
+      renderDeckBuilder();
+    });
+    document.getElementById("deckSaveBtn").addEventListener("click", function(){
+      if(saveDeckEdit(true)) closeDeckBuilder();
+    });
+    document.getElementById("deckStartBtn").addEventListener("click", function(){
+      if(!saveDeckEdit(true)) return;
+      closeDeckBuilder();
+      document.getElementById("titleOverlay").classList.add("hidden");
+      if(window.__fitStage) window.__fitStage();
+      newGame();
+    });
     document.getElementById("startBtn").addEventListener("click", function(){
       document.getElementById("titleOverlay").classList.add("hidden");
       if(window.__fitStage) window.__fitStage();
