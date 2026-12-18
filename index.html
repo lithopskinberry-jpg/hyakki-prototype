@@ -1169,6 +1169,8 @@
       .statusbar .status-sub .onibi-row{ flex:1; justify-content:center; margin:0; padding:1px 6px; }
       /* マリガンで選んだ手札 */
       .hand-grid .card.mulligan-sel{ outline:3px solid var(--gold); outline-offset:1px; transform:translateY(-6px); }
+      .mulligan-token-badge{ position:absolute; left:50%; bottom:34px; transform:translateX(-50%); z-index:6;
+        background:rgba(20,20,32,.88); color:#fff; font-size:.58rem; font-weight:900; border-radius:99px; padding:1px 7px; white-space:nowrap; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1875,10 +1877,13 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
 
     /* ============ マリガン（対戦開始時・最大3回・1枚ずつ） ============
        デッキから先に1枚引いてから、選んだカードをデッキに戻してシャッフルする
-       （同じカードを引き直さないため）。生成カード（鴉羽・炎の羽）は対象に含めるが、
-       デッキには戻さず消える形にする（デッキ構成を変えないため）。 */
+       （同じカードを引き直さないため）。生成カード（鴉羽・炎の羽）は、
+       デッキに入ってしまわないよう引き直し対象外とする。 */
     function selectMulligan(uid){
       if(!S || S.phase!=="mulligan") return;
+      var inst = null;
+      S.player.hand.forEach(function(c){ if(c.uid===uid) inst=c; });
+      if(inst && inst.def.token){ banner("生成カード「"+inst.def.name+"」は引き直しの対象外です"); return; }
       S.mulliganSel = (S.mulliganSel===uid) ? null : uid;
       render();
     }
@@ -1892,7 +1897,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var old = side.hand[idx];
       var drawn = side.deck.pop();          // 先に引く
       side.hand.splice(idx, 1, drawn);      // 選んだ位置に新しいカードを入れる
-      if(!old.def.token){ side.deck.push(old); shuffle(side.deck); } // 生成カードは戻さず消える
+      side.deck.push(old); shuffle(side.deck); // 生成カードは選択段階で対象外
       S.mulliganLeft--;
       S.mulliganSel = null;
       log("マリガン：「"+old.def.name+"」を引き直した（残り"+S.mulliganLeft+"回）。", "t");
@@ -2833,7 +2838,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
-            '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) + '</div>';
+            '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) +
+            ((S.phase==="mulligan" && c.token) ? '<span class="mulligan-token-badge">生成・対象外</span>' : '') + '</div>';
         }).join("");
         hand.querySelectorAll(".card").forEach(function(el){ attachCardPointer(el); });
       }
@@ -2898,7 +2904,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var selInst = null;
         S.player.hand.forEach(function(c){ if(c.uid===S.mulliganSel) selInst=c; });
         p.innerHTML = "<h3>マリガン（残り"+(S.mulliganLeft||0)+"回）</h3>" +
-          "<p>手札を見て、引き直したいカードをタップで選んでください。デッキから先に1枚引いてから、選んだカードをデッキに戻します（同じカードは引き直しません）。最大3回まで、途中で確定もできます。長押しでカード詳細が見られます。</p>" +
+          "<p>手札を見て、引き直したいカードをタップで選んでください。デッキから先に1枚引いてから、選んだカードをデッキに戻します（同じカードは引き直しません）。最大3回まで、途中で確定もできます。生成カード（鴉羽・炎の羽）は対象外です。長押しでカード詳細が見られます。</p>" +
           (selInst ? '<p class="sub" style="font-weight:900;">選択中：「'+esc(selInst.def.name)+'」（'+esc(SHIKI_MAP[selInst.def.owner].name)+' Lv'+selInst.def.lv+'）</p>' : '<p class="sub">まだ選んでいません。</p>') +
           '<div class="btns">' +
           '<button class="btn primary" type="button" '+(selInst?"":"disabled")+' onclick="doMulligan()">選んだカードを引き直す</button>' +
