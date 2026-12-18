@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.18d";
+      window.GAME_VERSION = "Ver. 2026.12.18e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1181,39 +1181,104 @@
       .log-sheet #log{ max-height:350px; }
       .detail-art img{ max-width:340px; }
 
-      /* ===== デッキ構築画面（固定ステージ1080x540内に収める） ===== */
+      /* ===== デッキ構築画面（18e作り直し：固定ステージ1080x540内・レイアウトシフトなし） =====
+         全領域を固定寸法グリッドで割り、枚数・警告文・ボタン有効/無効が変わっても
+         要素の高さ・位置が動かないようにする。ステータスは1行固定（nowrap＋省略）、
+         ボタンは固定幅・固定高さ。左=ユニット一覧／中央上=表示中ユニットのカード8種／
+         中央下=編成4体の投入カード／右=表示中ユニット詳細。 */
       #cardDetailOverlay{ z-index:90; }
-      .deck-overlay{ z-index:85; /* タイトル(80)より手前。以前は70でタイトルの下に開いて見えなかった */ background:linear-gradient(180deg,var(--bg),var(--bg2)); }
-      .deck-sheet{ width:1052px; max-width:1052px; max-height:528px; padding:10px 14px; overflow:hidden; }
-      .deck-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-      .deck-head h2{ margin:0; font-size:1.25rem; }
-      .deck-slots{ display:flex; gap:6px; flex-wrap:wrap; }
-      .deck-slot-btn{ min-height:34px; padding:4px 12px; border-radius:9px; font-weight:800; }
-      .deck-slot-btn.editing{ outline:3px solid var(--gold); outline-offset:1px; }
+      .deck-overlay{ z-index:85; /* タイトル(80)より手前 */ background:linear-gradient(180deg,var(--bg),var(--bg2)); padding:6px; }
+      .deck-sheet{
+        width:1068px; max-width:1068px; height:528px; max-height:528px; padding:8px 10px; overflow:hidden;
+        display:grid; grid-template-rows:38px 36px minmax(0,1fr); gap:6px;
+      }
+      .deck-sheet .btn:active{ transform:none; } /* 押下で要素が動かないように */
+      .deck-head{ display:grid; grid-template-columns:104px minmax(0,1fr); align-items:center; gap:10px; height:38px; }
+      .deck-head h2{ margin:0; font-size:1.25rem; white-space:nowrap; }
+      .deck-slots{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; height:38px; }
+      .deck-slot-btn{ height:38px; padding:0 8px; border-radius:9px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .deck-slot-btn.editing{ outline:3px solid var(--gold); outline-offset:-3px; }
       .deck-slot-btn .active-mark{ color:var(--accent); font-size:.72rem; margin-left:5px; }
-      .deck-name-row{ display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap; }
-      .deck-name-row input{ font:inherit; font-weight:800; padding:5px 9px; border-radius:8px; border:2px solid var(--line, #555); background:rgba(0,0,0,.25); color:inherit; width:210px; }
-      .deck-status{ font-weight:900; font-size:.92rem; }
+      .deck-name-row{ display:grid; grid-template-columns:58px 170px minmax(0,1fr) 88px 104px 136px 136px; align-items:center; gap:8px; height:36px; }
+      .deck-name-row label{ font-weight:900; white-space:nowrap; }
+      .deck-name-row input{ font:inherit; font-weight:800; padding:0 9px; height:36px; border-radius:8px; border:2px solid var(--line, #555); background:rgba(0,0,0,.25); color:inherit; width:170px; }
+      .deck-status{ font-weight:900; font-size:.9rem; height:36px; line-height:36px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
       .deck-status .ok{ color:var(--good); }
       .deck-status .ng{ color:var(--bad); }
-      .deck-actions{ margin-left:auto; display:flex; gap:7px; flex-wrap:wrap; }
-      .deck-actions .btn{ min-height:36px; padding:5px 14px; border-radius:9px; font-weight:900; }
+      .deck-actions{ display:contents; }
+      .deck-actions .btn{ height:36px; padding:0 4px; border-radius:9px; font-weight:900; font-size:.84rem; white-space:nowrap; overflow:hidden; }
       .deck-actions .btn:disabled{ opacity:.42; }
-      .deck-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:8px; max-height:392px; overflow-y:auto; padding-right:2px; }
-      .deck-col h3{ margin:0 0 5px; font-size:1rem; display:flex; justify-content:space-between; align-items:baseline; }
-      .deck-col h3 .col-count.ok{ color:var(--good); }
-      .deck-col h3 .col-count.ng{ color:var(--bad); }
-      .deck-row{ display:flex; align-items:center; gap:7px; padding:2.5px 5px; border-radius:9px; cursor:pointer; }
-      .deck-row:nth-child(even){ background:rgba(255,255,255,.045); }
-      .deck-row.zero{ opacity:.45; }
-      .deck-row img{ width:42px; height:42px; object-fit:cover; border-radius:7px; flex:0 0 auto; background:rgba(0,0,0,.3); }
-      .deck-row .dr-texts{ flex:1 1 auto; min-width:0; line-height:1.18; }
-      .deck-row .dr-name{ font-weight:900; font-size:.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .deck-row .dr-sub{ font-size:.7rem; color:var(--ink-dim); font-weight:700; }
-      .deck-row .dr-ctrl{ display:flex; align-items:center; gap:4px; flex:0 0 auto; }
-      .deck-row .dr-btn{ width:30px; height:30px; border-radius:8px; font-size:1.05rem; font-weight:900; line-height:1; padding:0; }
-      .deck-row .dr-btn:disabled{ opacity:.35; }
-      .deck-row .dr-num{ width:20px; text-align:center; font-weight:900; font-size:1.02rem; }
+      .deck-main{ display:grid; grid-template-columns:128px minmax(0,1fr) 196px; gap:8px; min-height:0; }
+      /* 左：ユニット一覧（増えたらスクロール） */
+      .deck-units{ display:grid; grid-template-rows:20px minmax(0,1fr); gap:4px; min-height:0; }
+      .deck-sec-label{ font-size:.72rem; font-weight:900; color:var(--ink-dim); letter-spacing:.08em; height:20px; line-height:20px; white-space:nowrap; overflow:hidden; }
+      .deck-unit-list{ overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:6px; padding-right:2px; min-height:0; }
+      .deck-unit-row{
+        flex:0 0 auto; height:92px; display:grid; grid-template-columns:52px minmax(0,1fr); gap:6px; align-items:center;
+        padding:5px; border:2px solid var(--line); border-radius:10px; background:var(--panel2); cursor:pointer; text-align:left; font:inherit; color:inherit;
+      }
+      .deck-unit-row.viewing{ border-color:var(--gold); box-shadow:0 0 0 2px rgba(200,160,40,.45); }
+      .deck-unit-row img{ width:52px; height:76px; object-fit:cover; object-position:top; border-radius:7px; background:rgba(0,0,0,.3); display:block; }
+      .deck-unit-row .du-kanji{ width:52px; height:76px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:900; color:#fff; }
+      .deck-unit-row .du-texts{ min-width:0; line-height:1.25; }
+      .deck-unit-row .du-name{ font-weight:900; font-size:.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .deck-unit-row .du-sub{ font-size:.68rem; color:var(--ink-dim); font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .deck-unit-row .du-badge{ display:inline-block; margin-top:3px; font-size:.64rem; font-weight:900; border-radius:99px; padding:1px 7px; white-space:nowrap; }
+      .deck-unit-row .du-badge.in{ background:var(--good); color:#fff; }
+      .deck-unit-row .du-badge.out{ background:var(--slot, rgba(0,0,0,.15)); color:var(--ink-dim); border:1px solid var(--line); }
+      /* 中央：上=カード8種、下=編成4体 */
+      .deck-center{ display:grid; grid-template-rows:minmax(0,1fr) 110px; gap:6px; min-width:0; min-height:0; }
+      .deck-cards{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:6px; min-height:0; }
+      .deck-card{
+        display:grid; grid-template-rows:66px 19px 15px 32px; gap:2px; padding:5px;
+        border:2px solid var(--line); border-radius:11px; background:var(--cardface, var(--panel)); cursor:pointer; overflow:hidden;
+      }
+      .deck-card.awakening{ border-color:#ffd75e; box-shadow:0 0 0 2px rgba(255,190,40,.5), 0 0 12px 2px rgba(255,190,40,.55); }
+      .deck-card.zero .dc-img{ opacity:.38; filter:grayscale(.6); }
+      .deck-card .dc-img{ width:100%; height:66px; object-fit:cover; object-position:top; border-radius:7px; background:rgba(0,0,0,.3); display:block; }
+      .deck-card .dc-kanji{ width:100%; height:66px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:900; color:#fff; }
+      .deck-card .dc-name{ font-weight:900; font-size:.86rem; line-height:19px; height:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .deck-card .dc-sub{ font-size:.7rem; color:var(--ink-dim); font-weight:800; line-height:15px; height:15px; white-space:nowrap; overflow:hidden; }
+      .deck-card .dc-ctrl{ display:grid; grid-template-columns:48px 30px 48px; gap:4px; justify-content:center; align-items:center; height:32px; }
+      .deck-card .dc-btn{ width:48px; height:32px; border-radius:8px; font-size:1.1rem; font-weight:900; line-height:1; padding:0; }
+      .deck-card .dc-btn:disabled{ opacity:.32; }
+      .deck-card .dc-num{ width:30px; text-align:center; font-weight:900; font-size:1.1rem; font-variant-numeric:tabular-nums; }
+      .deck-team{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; height:110px; }
+      .deck-team-col{
+        display:grid; grid-template-rows:20px minmax(0,1fr); gap:3px; padding:4px 6px;
+        border:2px solid var(--line); border-radius:10px; background:var(--panel2); overflow:hidden; cursor:pointer;
+      }
+      .deck-team-col.viewing{ border-color:var(--gold); }
+      .deck-team-col.empty{ border-style:dashed; cursor:default; align-items:center; justify-items:center; grid-template-rows:minmax(0,1fr); color:var(--ink-dim); font-weight:900; font-size:.8rem; text-align:center; }
+      .deck-team-col .dt-head{ display:flex; justify-content:space-between; align-items:center; height:20px; font-weight:900; font-size:.82rem; white-space:nowrap; overflow:hidden; }
+      .deck-team-col .dt-head .dt-name{ overflow:hidden; text-overflow:ellipsis; }
+      .deck-team-col .dt-count{ font-variant-numeric:tabular-nums; flex:0 0 auto; margin-left:4px; }
+      .deck-team-col .dt-count.ok{ color:var(--good); }
+      .deck-team-col .dt-count.ng{ color:var(--bad); }
+      .deck-team-col .dt-minis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,36px); gap:3px; }
+      .deck-mini{ position:relative; height:36px; border-radius:6px; overflow:hidden; background:rgba(0,0,0,.18); }
+      .deck-mini img{ width:100%; height:36px; object-fit:cover; object-position:top; display:block; }
+      .deck-mini.zero img{ opacity:.25; filter:grayscale(.7); }
+      .deck-mini.awakening{ box-shadow:inset 0 0 0 2px #ffd75e; }
+      .deck-mini .dm-num{
+        position:absolute; right:1px; bottom:1px; min-width:16px; height:16px; line-height:16px; text-align:center;
+        background:rgba(0,0,0,.72); color:#fff; font-size:.66rem; font-weight:900; border-radius:5px; padding:0 3px;
+      }
+      /* 右：表示中ユニット */
+      .deck-unit-panel{
+        display:grid; grid-template-rows:196px 24px 20px minmax(0,1fr) 20px 44px; gap:4px;
+        border:2px solid var(--line); border-radius:12px; background:var(--panel2); padding:7px; overflow:hidden; min-height:0;
+      }
+      .deck-unit-panel .dp-art{ width:100%; height:196px; border-radius:9px; overflow:hidden; background:rgba(0,0,0,.3); }
+      .deck-unit-panel .dp-art img{ width:100%; height:196px; object-fit:cover; object-position:top; display:block; }
+      .deck-unit-panel .dp-art .dp-kanji{ width:100%; height:196px; display:flex; align-items:center; justify-content:center; font-size:3.4rem; font-weight:900; color:#fff; }
+      .deck-unit-panel .dp-name{ font-weight:900; font-size:1.08rem; height:24px; line-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .deck-unit-panel .dp-stats{ font-weight:900; font-size:.86rem; height:20px; line-height:20px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .deck-unit-panel .dp-passive{ font-size:.76rem; line-height:1.5; color:var(--ink-dim); font-weight:700; overflow-y:auto; min-height:0; }
+      .deck-unit-panel .dp-count{ font-weight:900; font-size:.84rem; height:20px; line-height:20px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .deck-unit-panel .dp-count .ok{ color:var(--good); }
+      .deck-unit-panel .dp-count .ng{ color:var(--bad); }
+      .deck-unit-panel .dp-toggle{ width:100%; height:44px; border-radius:10px; font-weight:900; font-size:.95rem; padding:0 4px; white-space:nowrap; overflow:hidden; }
       .title-deck{ margin:-14px 0 18px; font-weight:800; color:var(--ink-dim); }
       /* ===== タイトル画面 ===== */
       .title-overlay{ background:linear-gradient(180deg,var(--bg),var(--bg2)); z-index:80; }
@@ -1366,7 +1431,8 @@
     </div>
 
 
-    <!-- デッキ構築（スロット5つ・各カード最大2枚・キャラごと8枚） -->
+    <!-- デッキ構築（18e：左=ユニット一覧／中央上=カード8種／中央下=編成4体／右=表示中ユニット。
+         スロット5つ・編成4体・キャラごと8枚・各カード最大2枚・合計32枚） -->
     <div class="overlay deck-overlay hidden" id="deckOverlay">
       <div class="sheet deck-sheet">
         <div class="deck-head">
@@ -1374,7 +1440,7 @@
           <div class="deck-slots" id="deckSlots"></div>
         </div>
         <div class="deck-name-row">
-          <label for="deckNameInput" style="font-weight:900;">デッキ名</label>
+          <label for="deckNameInput">デッキ名</label>
           <input id="deckNameInput" type="text" maxlength="16" />
           <span class="deck-status" id="deckStatus"></span>
           <div class="deck-actions">
@@ -1384,7 +1450,17 @@
             <button class="btn primary" id="deckStartBtn" type="button">保存して対戦開始</button>
           </div>
         </div>
-        <div class="deck-grid" id="deckGrid"></div>
+        <div class="deck-main">
+          <div class="deck-units">
+            <div class="deck-sec-label">ユニット一覧</div>
+            <div class="deck-unit-list" id="deckUnitList"></div>
+          </div>
+          <div class="deck-center">
+            <div class="deck-cards" id="deckCards"></div>
+            <div class="deck-team" id="deckTeam"></div>
+          </div>
+          <div class="deck-unit-panel" id="deckUnitPanel"></div>
+        </div>
       </div>
     </div>
 
@@ -1566,43 +1642,78 @@
 
 
     /* ============ デッキ構築（スロット5つ・localStorage保存） ============
-       各スロット: { name, counts:{カードid:0〜2} }。キャラごとに合計8枚で有効。
-       初期状態は全スロット「全カード1枚ずつ」。生成カード（炎の羽・鴉羽）は対象外。
-       AI側デッキは従来どおり（CARD_DEFS の count）。 */
+       各スロット: { name, team:[式神id×4], counts:{カードid:0〜2} }。
+       counts は編成外キャラ分も保持し、編成を入れ替えても残る。
+       編成ちょうど4体＋編成キャラごとに合計8枚（計32枚）で有効。
+       初期状態は全スロット「現在の4体＋全カード1枚ずつ」。生成カード（炎の羽・鴉羽）は対象外。
+       旧保存データ（18c/18d・teamなし）は現在の4体として移行する。
+       AI側デッキ・編成は従来どおり固定。 */
     var DECK_SLOT_COUNT = 5;
+    var DECK_TEAM_SIZE = 4;
     var DECK_STORAGE_KEY = "hyakkiDeckSlotsV1";
     function playerBuildableCards(){
       var owners = {}; SHIKI_DEF.player.forEach(function(s){ owners[s.id]=true; });
       return CARD_DEFS.filter(function(c){ return owners[c.owner] && !c.token; });
+    }
+    function buildableCardsOf(ownerId){
+      return playerBuildableCards().filter(function(c){ return c.owner === ownerId; })
+        .sort(function(a,b){ return a.lv - b.lv; });
+    }
+    function defaultDeckTeam(){
+      return SHIKI_DEF.player.slice(0, DECK_TEAM_SIZE).map(function(s){ return s.id; });
+    }
+    /* 保存済みteamの検証。未知id・重複・4体でないものは現在の4体へ戻す（保存時は必ず4体）。 */
+    function sanitizeDeckTeam(raw){
+      if(!Array.isArray(raw)) return defaultDeckTeam();
+      var valid = {}; SHIKI_DEF.player.forEach(function(s){ valid[s.id]=true; });
+      var team = [];
+      raw.forEach(function(id){
+        if(typeof id === "string" && valid[id] && team.indexOf(id) < 0) team.push(id);
+      });
+      return team.length === DECK_TEAM_SIZE ? team : defaultDeckTeam();
     }
     function defaultDeckCounts(){
       var counts = {};
       playerBuildableCards().forEach(function(c){ counts[c.id] = 1; });
       return counts;
     }
-    function sanitizeDeckCounts(raw){
-      var counts = defaultDeckCounts();
-      if(!raw || typeof raw !== "object") return counts;
-      var ok = true;
-      playerBuildableCards().forEach(function(c){
-        var n = raw[c.id];
-        if(typeof n !== "number" || n < 0 || n > 2 || Math.floor(n) !== n) ok = false;
-        else counts[c.id] = n;
-      });
-      if(!ok || !deckCountsValid(counts)) return defaultDeckCounts();
-      return counts;
-    }
-    function deckCountsValid(counts){
+    function deckPerOwner(counts){
       var per = {};
       SHIKI_DEF.player.forEach(function(s){ per[s.id] = 0; });
-      var valid = true;
+      playerBuildableCards().forEach(function(c){ per[c.owner] += (counts[c.id] || 0); });
+      return per;
+    }
+    /* 編成ちょうど4体（重複なし・実在）＋編成キャラごと8枚＋全カード0〜2枚で有効。
+       編成外キャラの枚数は保存可否に影響しない（保持のみ）。 */
+    function deckCountsValid(counts, team){
+      if(!counts || !Array.isArray(team) || team.length !== DECK_TEAM_SIZE) return false;
+      var valid = {}; SHIKI_DEF.player.forEach(function(s){ valid[s.id]=true; });
+      var seen = {};
+      for(var i=0;i<team.length;i++){
+        if(!valid[team[i]] || seen[team[i]]) return false;
+        seen[team[i]] = true;
+      }
+      var ok = true;
       playerBuildableCards().forEach(function(c){
         var n = counts[c.id];
-        if(typeof n !== "number" || n < 0 || n > 2) valid = false;
-        else per[c.owner] += n;
+        if(typeof n !== "number" || n < 0 || n > 2 || Math.floor(n) !== n) ok = false;
       });
-      SHIKI_DEF.player.forEach(function(s){ if(per[s.id] !== 8) valid = false; });
-      return valid;
+      if(!ok) return false;
+      var per = deckPerOwner(counts);
+      for(var k=0;k<team.length;k++){ if(per[team[k]] !== 8) return false; }
+      return true;
+    }
+    /* 保存済みcountsの検証。欠けているカード（将来追加分など）は1枚で補う。
+       編成キャラが8枚ずつにならない壊れたデータは全カード1枚へ戻し、編成は保持する。 */
+    function sanitizeDeckCounts(raw, team){
+      var counts = defaultDeckCounts();
+      if(!raw || typeof raw !== "object") return counts;
+      playerBuildableCards().forEach(function(c){
+        var n = raw[c.id];
+        if(typeof n === "number" && n >= 0 && n <= 2 && Math.floor(n) === n) counts[c.id] = n;
+      });
+      if(!deckCountsValid(counts, team)) return defaultDeckCounts();
+      return counts;
     }
     function loadDeckSlots(){
       var data = null;
@@ -1610,9 +1721,11 @@
       var slots = [];
       for(var i=0;i<DECK_SLOT_COUNT;i++){
         var raw = (data && data.slots && data.slots[i]) || null;
+        var team = sanitizeDeckTeam(raw && raw.team);
         slots.push({
           name: (raw && typeof raw.name === "string" && raw.name.trim()) ? raw.name.slice(0,16) : ("デッキ"+(i+1)),
-          counts: sanitizeDeckCounts(raw && raw.counts)
+          team: team,
+          counts: sanitizeDeckCounts(raw && raw.counts, team)
         });
       }
       var active = (data && typeof data.active === "number" && data.active >= 0 && data.active < DECK_SLOT_COUNT) ? Math.floor(data.active) : 0;
@@ -1623,16 +1736,26 @@
       try{ localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckData)); }catch(e){ /* 保存できない環境ではメモリ内のみ */ }
     }
     function activeDeckCounts(){ return deckData.slots[deckData.active].counts; }
+    function activeDeckTeam(){ return deckData.slots[deckData.active].team.slice(); }
     function updateTitleDeckName(){
       var el = document.getElementById("titleDeckName");
       if(el) el.textContent = "使用中デッキ：「" + deckData.slots[deckData.active].name + "」";
     }
     var deckEditSlot = 0;
     var deckEditCounts = null;
+    var deckEditTeam = [];
+    var deckViewUnit = null;   // 表示中ユニットid（左一覧タップで切替。編成とは独立）
+    var deckNotice = null;     // ステータス欄への一時表示（編成4体で追加しようとした理由など）
+    function loadDeckEditFromSlot(i){
+      deckEditSlot = i;
+      deckEditTeam = deckData.slots[i].team.slice();
+      deckEditCounts = Object.assign({}, deckData.slots[i].counts);
+      deckViewUnit = deckEditTeam[0] || (SHIKI_DEF.player[0] && SHIKI_DEF.player[0].id);
+      deckNotice = null;
+      document.getElementById("deckNameInput").value = deckData.slots[i].name;
+    }
     function openDeckBuilder(){
-      deckEditSlot = deckData.active;
-      deckEditCounts = Object.assign({}, deckData.slots[deckEditSlot].counts);
-      document.getElementById("deckNameInput").value = deckData.slots[deckEditSlot].name;
+      loadDeckEditFromSlot(deckData.active);
       document.getElementById("titleOverlay").classList.add("hidden");
       document.getElementById("deckOverlay").classList.remove("hidden");
       renderDeckBuilder();
@@ -1643,18 +1766,27 @@
       updateTitleDeckName();
     }
     function selectDeckSlot(i){
-      deckEditSlot = i;
-      deckEditCounts = Object.assign({}, deckData.slots[i].counts);
-      document.getElementById("deckNameInput").value = deckData.slots[i].name;
+      loadDeckEditFromSlot(i);
       renderDeckBuilder();
     }
-    function deckPerOwner(counts){
-      var per = {};
-      SHIKI_DEF.player.forEach(function(s){ per[s.id] = 0; });
-      playerBuildableCards().forEach(function(c){ per[c.owner] += (counts[c.id] || 0); });
-      return per;
+    function toggleDeckTeamUnit(id){
+      var idx = deckEditTeam.indexOf(id);
+      if(idx >= 0){
+        deckEditTeam.splice(idx, 1);
+        deckNotice = null;
+      } else if(deckEditTeam.length >= DECK_TEAM_SIZE){
+        deckNotice = "編成は4体まで。先に1体を外してください";
+      } else {
+        deckEditTeam.push(id);
+        deckNotice = null;
+      }
+      renderDeckBuilder();
     }
     function renderDeckBuilder(){
+      var per = deckPerOwner(deckEditCounts);
+      var total = 0; deckEditTeam.forEach(function(id){ total += per[id] || 0; });
+      var valid = deckCountsValid(deckEditCounts, deckEditTeam);
+      /* スロット（固定幅グリッド。名前の長さで動かない） */
       var slotsEl = document.getElementById("deckSlots");
       slotsEl.innerHTML = deckData.slots.map(function(slot, i){
         return '<button class="btn deck-slot-btn'+(i===deckEditSlot?" editing":"")+'" type="button" data-slot="'+i+'">' +
@@ -1663,55 +1795,127 @@
       Array.prototype.forEach.call(slotsEl.querySelectorAll("[data-slot]"), function(btn){
         btn.addEventListener("click", function(){ selectDeckSlot(parseInt(btn.getAttribute("data-slot"),10)); });
       });
-      var per = deckPerOwner(deckEditCounts);
-      var total = 0; SHIKI_DEF.player.forEach(function(s){ total += per[s.id]; });
-      var valid = deckCountsValid(deckEditCounts);
-      var msgs = SHIKI_DEF.player.map(function(s){
-        var d = per[s.id] - 8;
-        return d === 0 ? "" : (s.name + (d < 0 ? ("あと"+(-d)+"枚") : (d+"枚超過")));
-      }).filter(Boolean).join("／");
-      document.getElementById("deckStatus").innerHTML =
-        '合計 <span class="'+(total===32?"ok":"ng")+'">'+total+'／32枚</span>' +
-        (valid ? ' <span class="ok">構築OK</span>' : ' <span class="ng">'+esc(msgs)+'</span>');
+      /* ステータス（1行固定。理由表示もここだけを差し替える） */
+      var statusEl = document.getElementById("deckStatus");
+      if(deckNotice){
+        statusEl.innerHTML = '<span class="ng">' + esc(deckNotice) + '</span>';
+      } else {
+        var msgs = [];
+        if(deckEditTeam.length !== DECK_TEAM_SIZE) msgs.push("編成あと"+(DECK_TEAM_SIZE-deckEditTeam.length)+"体");
+        deckEditTeam.forEach(function(id){
+          var d = (per[id] || 0) - 8;
+          if(d !== 0) msgs.push(SHIKI_MAP[id].name + (d < 0 ? ("あと"+(-d)+"枚") : (d+"枚超過")));
+        });
+        statusEl.innerHTML =
+          '合計 <span class="'+(total===32?"ok":"ng")+'">'+total+'／32枚</span>・編成 ' +
+          '<span class="'+(deckEditTeam.length===DECK_TEAM_SIZE?"ok":"ng")+'">'+deckEditTeam.length+'／4体</span>' +
+          (valid ? ' <span class="ok">構築OK</span>' : ' <span class="ng">'+esc(msgs.join("／"))+'</span>');
+      }
       document.getElementById("deckSaveBtn").disabled = !valid;
       document.getElementById("deckStartBtn").disabled = !valid;
-      var grid = document.getElementById("deckGrid");
-      grid.innerHTML = SHIKI_DEF.player.map(function(sh){
-        var cards = playerBuildableCards().filter(function(c){ return c.owner === sh.id; })
-          .sort(function(a,b){ return a.lv - b.lv; });
-        var rows = cards.map(function(c){
-          var n = deckEditCounts[c.id] || 0;
-          return '<div class="deck-row'+(n===0?" zero":"")+'" data-card="'+c.id+'" title="タップで詳細">' +
-            (c.img ? '<img src="'+c.img+'" alt="">' : '') +
-            '<div class="dr-texts"><div class="dr-name">'+esc(c.name)+'</div>' +
-            '<div class="dr-sub">Lv'+c.lv+'・'+esc(c.type)+'</div></div>' +
-            '<div class="dr-ctrl">' +
-            '<button class="btn dr-btn" type="button" data-dec="'+c.id+'"'+(n<=0?" disabled":"")+' aria-label="減らす">−</button>' +
-            '<span class="dr-num">'+n+'</span>' +
-            '<button class="btn dr-btn" type="button" data-inc="'+c.id+'"'+(n>=2?" disabled":"")+' aria-label="増やす">＋</button>' +
-            '</div></div>';
-        }).join("");
-        return '<div class="deck-col"><h3><span>'+esc(sh.name)+'</span>' +
-          '<span class="col-count '+(per[sh.id]===8?"ok":"ng")+'">'+per[sh.id]+'／8枚</span></h3>' + rows + '</div>';
+      /* 左：ユニット一覧（表示中／編成中／枚数。増えたらスクロール、位置は保持） */
+      var listEl = document.getElementById("deckUnitList");
+      var keepScroll = listEl.scrollTop || 0;
+      listEl.innerHTML = SHIKI_DEF.player.map(function(sh){
+        var inTeam = deckEditTeam.indexOf(sh.id) >= 0;
+        return '<button class="deck-unit-row'+(sh.id===deckViewUnit?" viewing":"")+'" type="button" data-unit="'+sh.id+'">' +
+          (sh.img ? '<img src="'+sh.img+'" alt="">' : '<span class="du-kanji" style="background:'+sh.color+'">'+esc(sh.kanji)+'</span>') +
+          '<span class="du-texts"><span class="du-name">'+esc(sh.name)+'</span><br>' +
+          '<span class="du-sub">攻'+sh.atk+'／HP'+sh.hp+'・'+(per[sh.id]||0)+'／8枚</span><br>' +
+          '<span class="du-badge '+(inTeam?"in":"out")+'">'+(inTeam?"編成中":"編成外")+'</span></span></button>';
       }).join("");
-      Array.prototype.forEach.call(grid.querySelectorAll("[data-inc]"), function(btn){
+      listEl.scrollTop = keepScroll;
+      Array.prototype.forEach.call(listEl.querySelectorAll("[data-unit]"), function(btn){
+        btn.addEventListener("click", function(){
+          deckViewUnit = btn.getAttribute("data-unit");
+          deckNotice = null;
+          renderDeckBuilder();
+        });
+      });
+      /* 中央上：表示中ユニットのカード8種（タップで詳細、−／＋で枚数） */
+      var viewSh = SHIKI_MAP[deckViewUnit] || SHIKI_DEF.player[0];
+      var cardsEl = document.getElementById("deckCards");
+      cardsEl.innerHTML = buildableCardsOf(viewSh.id).map(function(c){
+        var n = deckEditCounts[c.id] || 0;
+        return '<div class="deck-card'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+'" data-card="'+c.id+'" title="タップで詳細">' +
+          (c.img ? '<img class="dc-img" src="'+c.img+'" alt="">' : '<div class="dc-kanji" style="background:'+viewSh.color+'">'+esc(viewSh.kanji)+'</div>') +
+          '<div class="dc-name">'+esc(c.name)+'</div>' +
+          '<div class="dc-sub">Lv'+c.lv+'・'+esc(c.type)+'</div>' +
+          '<div class="dc-ctrl">' +
+          '<button class="btn dc-btn" type="button" data-dec="'+c.id+'"'+(n<=0?" disabled":"")+' aria-label="減らす">−</button>' +
+          '<span class="dc-num">'+n+'</span>' +
+          '<button class="btn dc-btn" type="button" data-inc="'+c.id+'"'+(n>=2?" disabled":"")+' aria-label="増やす">＋</button>' +
+          '</div></div>';
+      }).join("");
+      Array.prototype.forEach.call(cardsEl.querySelectorAll("[data-inc]"), function(btn){
         btn.addEventListener("click", function(e){
           e.stopPropagation();
           var id = btn.getAttribute("data-inc");
           deckEditCounts[id] = Math.min(2, (deckEditCounts[id]||0) + 1);
+          deckNotice = null;
           renderDeckBuilder();
         });
       });
-      Array.prototype.forEach.call(grid.querySelectorAll("[data-dec]"), function(btn){
+      Array.prototype.forEach.call(cardsEl.querySelectorAll("[data-dec]"), function(btn){
         btn.addEventListener("click", function(e){
           e.stopPropagation();
           var id = btn.getAttribute("data-dec");
           deckEditCounts[id] = Math.max(0, (deckEditCounts[id]||0) - 1);
+          deckNotice = null;
           renderDeckBuilder();
         });
       });
-      Array.prototype.forEach.call(grid.querySelectorAll("[data-card]"), function(row){
+      Array.prototype.forEach.call(cardsEl.querySelectorAll("[data-card]"), function(row){
         row.addEventListener("click", function(){ showDeckCardDetail(row.getAttribute("data-card")); });
+      });
+      /* 中央下：編成4体それぞれの x/8 と投入カード（4体未満は空枠を固定表示） */
+      var teamEl = document.getElementById("deckTeam");
+      var teamHtml = "";
+      for(var t=0;t<DECK_TEAM_SIZE;t++){
+        var tid = deckEditTeam[t];
+        if(!tid){
+          teamHtml += '<div class="deck-team-col empty"><div>空き枠<br>編成は4体必要</div></div>';
+          continue;
+        }
+        var tsh = SHIKI_MAP[tid];
+        var minis = buildableCardsOf(tid).map(function(c){
+          var n = deckEditCounts[c.id] || 0;
+          return '<div class="deck-mini'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+'" data-mini="'+c.id+'" title="'+esc(c.name)+'">' +
+            (c.img ? '<img src="'+c.img+'" alt="">' : '') +
+            '<span class="dm-num">×'+n+'</span></div>';
+        }).join("");
+        teamHtml += '<div class="deck-team-col'+(tid===deckViewUnit?" viewing":"")+'" data-team-unit="'+tid+'">' +
+          '<div class="dt-head"><span class="dt-name">'+esc(tsh.name)+'</span>' +
+          '<span class="dt-count '+((per[tid]||0)===8?"ok":"ng")+'">'+(per[tid]||0)+'／8枚</span></div>' +
+          '<div class="dt-minis">'+minis+'</div></div>';
+      }
+      teamEl.innerHTML = teamHtml;
+      Array.prototype.forEach.call(teamEl.querySelectorAll("[data-team-unit]"), function(col){
+        col.addEventListener("click", function(){
+          deckViewUnit = col.getAttribute("data-team-unit");
+          deckNotice = null;
+          renderDeckBuilder();
+        });
+      });
+      Array.prototype.forEach.call(teamEl.querySelectorAll("[data-mini]"), function(mini){
+        mini.addEventListener("click", function(e){
+          e.stopPropagation();
+          showDeckCardDetail(mini.getAttribute("data-mini"));
+        });
+      });
+      /* 右：表示中ユニット（立ち絵・名前・攻/HP・固有能力・編成入替） */
+      var inTeamView = deckEditTeam.indexOf(viewSh.id) >= 0;
+      var panelEl = document.getElementById("deckUnitPanel");
+      panelEl.innerHTML =
+        '<div class="dp-art">' + (viewSh.img ? '<img src="'+viewSh.img+'" alt="">' : '<div class="dp-kanji" style="background:'+viewSh.color+'">'+esc(viewSh.kanji)+'</div>') + '</div>' +
+        '<div class="dp-name">'+esc(viewSh.name)+'</div>' +
+        '<div class="dp-stats">攻撃 '+viewSh.atk+' ／ HP '+viewSh.hp+'</div>' +
+        '<div class="dp-passive">'+esc(viewSh.passive)+'</div>' +
+        '<div class="dp-count">'+(inTeamView?"編成中":"編成外")+'・カード <span class="'+((per[viewSh.id]||0)===8?"ok":"ng")+'">'+(per[viewSh.id]||0)+'／8枚</span></div>' +
+        '<button class="btn dp-toggle'+(inTeamView?"":" primary")+'" type="button" id="deckTeamToggleBtn">' +
+          (inTeamView ? "編成から外す" : "編成に入れる") + '</button>';
+      document.getElementById("deckTeamToggleBtn").addEventListener("click", function(){
+        toggleDeckTeamUnit(viewSh.id);
       });
     }
     function showDeckCardDetail(cardId){
@@ -1732,9 +1936,9 @@
       document.getElementById("cardDetailOverlay").classList.remove("hidden");
     }
     function saveDeckEdit(makeActive){
-      if(!deckCountsValid(deckEditCounts)) return false;
+      if(!deckCountsValid(deckEditCounts, deckEditTeam)) return false;
       var name = document.getElementById("deckNameInput").value.trim().slice(0,16) || ("デッキ"+(deckEditSlot+1));
-      deckData.slots[deckEditSlot] = { name:name, counts:Object.assign({}, deckEditCounts) };
+      deckData.slots[deckEditSlot] = { name:name, team:deckEditTeam.slice(), counts:Object.assign({}, deckEditCounts) };
       if(makeActive) deckData.active = deckEditSlot;
       saveDeckSlots();
       updateTitleDeckName();
@@ -1764,7 +1968,8 @@
       var owners = {}; SHIKI_DEF[sideKey].forEach(function(s){ owners[s.id]=true; });
       var deck = [];
       if(sideKey==="player"){
-        // 使用中デッキスロットの構築内容（各カード0〜2枚・キャラごと8枚・計32枚）
+        // 使用中デッキスロットの編成4体のカードだけ（各カード0〜2枚・キャラごと8枚・計32枚）
+        owners = {}; activeDeckTeam().forEach(function(id){ owners[id]=true; });
         var counts = activeDeckCounts();
         CARD_DEFS.forEach(function(c){
           if(owners[c.owner] && !c.token){
@@ -1781,7 +1986,7 @@
       return {
         key:key, hp:25, maxHp:25, onibi:2, maxOnibi:2, playerShield:0, sortied:false,
         battle:null, hand:[], deck:buildDeck(key), turns:0, levelUpsLeft:1, hasteUsed:false, haneUsedTotal:0, haneUsedThisTurn:false, karasuhaUsedTotal:0, lunaBattleHaste:false, lunaBattleFree:false,
-        shiki: SHIKI_DEF[key].map(function(d){
+        shiki: (key==="player" ? activeDeckTeam().map(function(id){ return SHIKI_MAP[id]; }) : SHIKI_DEF[key]).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
                    form:null, awakened:false, atkDebuff:0, debuffTurns:0, tempAtk:0, sortieBuff:null, dash:false };
@@ -3655,7 +3860,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     document.getElementById("deckBtn").addEventListener("click", function(){ openDeckBuilder(); });
     document.getElementById("deckBackBtn").addEventListener("click", function(){ closeDeckBuilder(); });
     document.getElementById("deckResetBtn").addEventListener("click", function(){
+      deckEditTeam = defaultDeckTeam();
       deckEditCounts = defaultDeckCounts();
+      deckNotice = null;
       renderDeckBuilder();
     });
     document.getElementById("deckSaveBtn").addEventListener("click", function(){
