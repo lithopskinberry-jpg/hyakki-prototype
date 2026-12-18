@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.18a";
+      window.GAME_VERSION = "Ver. 2026.12.18b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -993,6 +993,40 @@
         filter:drop-shadow(0 0 4px var(--accent2)) drop-shadow(0 0 1.6px var(--accent2));
       }
 
+      /* ===== 覚醒カード：金色に発光する枠で一目で見分ける =====
+         四角形のまま。使えないときも金枠は残し、絵の明るさだけで可否を伝える。 */
+      .hand-grid .card.type-awakening{
+        border:2px solid #ffd75e;
+        box-shadow:0 0 0 2px rgba(255,190,40,.55), 0 0 14px 3px rgba(255,190,40,.75), inset 0 0 10px rgba(255,205,70,.35);
+        animation:awakeningGlow 2.4s ease-in-out infinite;
+      }
+      .hand-grid .card.type-awakening.off{
+        opacity:.78; filter:grayscale(.25);
+      }
+      .hand-grid .card.type-awakening.usable{
+        border-color:#ffe27a;
+        animation-name:awakeningGlowUsable;
+      }
+      @keyframes awakeningGlowUsable{
+        0%,100%{ box-shadow:0 0 0 3px rgba(46,160,100,.6), 0 0 12px 3px rgba(255,190,40,.65), inset 0 0 10px rgba(255,205,70,.35); }
+        50%{ box-shadow:0 0 0 3px rgba(46,160,100,.85), 0 0 20px 6px rgba(255,190,40,1), inset 0 0 12px rgba(255,215,90,.5); }
+      }
+      .hand-grid .card.type-awakening.sel, .hand-grid .card.type-awakening.owner-match{
+        border-color:#fff0b0;
+      }
+      @keyframes awakeningGlow{
+        0%,100%{ box-shadow:0 0 0 2px rgba(255,190,40,.45), 0 0 10px 2px rgba(255,190,40,.55), inset 0 0 8px rgba(255,205,70,.3); }
+        50%{ box-shadow:0 0 0 2px rgba(255,205,70,.8), 0 0 18px 5px rgba(255,190,40,.95), inset 0 0 12px rgba(255,215,90,.5); }
+      }
+      .detail-art.awakening-art{
+        border:2px solid #ffd75e; border-radius:10px;
+        box-shadow:0 0 0 2px rgba(255,190,40,.55), 0 0 16px 4px rgba(255,190,40,.8), inset 0 0 12px rgba(255,205,70,.35);
+        animation:awakeningGlow 2.4s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce){
+        .hand-grid .card.type-awakening, .detail-art.awakening-art{ animation:none !important; }
+      }
+
       /* ===== 戦闘カードの戦闘修正（左下=扇：攻撃修正／右下=盾：盾修正） =====
          数字はマークの上に重ねる。修正0の側は出さない。
          条件付き（傷ついた敵への+）は、条件を満たしていない間は薄く表示する。 */
@@ -1800,7 +1834,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+((S && ownerSideKey && cardHasHaste(S[ownerSideKey], c))?"・瞬発":"")+' ／ 鬼火'+((S && ownerSideKey) ? cardCostInfo(S[ownerSideKey], c).cost : 1)+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -2833,7 +2867,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var c = inst.def; var od = SHIKI_MAP[c.owner];
           var reason = cardReason("player", inst);
           var usable = S.phase==="main" && !busy && canPlay("player", inst).ok;
-          var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : "")) + (reason?" off":"") + (usable?" usable":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"") + ((S.phase==="mulligan" && S.mulliganSel===inst.uid)?" mulligan-sel":"");
+          var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : (c.type==="覚醒" ? " type-awakening" : ""))) + (reason?" off":"") + (usable?" usable":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"") + ((S.phase==="mulligan" && S.mulliganSel===inst.uid)?" mulligan-sel":"");
           if(selected && selected.kind==="shiki" && selected.side==="player") cls += (c.owner===selected.id ? " owner-match" : " owner-dim");
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
@@ -3079,7 +3113,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var r = canPlay("player", inst);
       var canUse = S.phase==="main" && !busy && r.ok;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(cardHasHaste(S.player, c)?"・瞬発":"")+' ／ 鬼火'+cardCostInfo(S.player, c).cost+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+'（'+lvText(getShiki(S.player,c.owner))+'）'+(c.type==="戦闘"?' ／ 使うと所有式神が戦場に出てそのまま攻撃します（出撃権は消費しません）':'')+'</p></div></div>';
