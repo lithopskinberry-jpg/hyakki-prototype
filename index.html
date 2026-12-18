@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.18c";
+      window.GAME_VERSION = "Ver. 2026.12.18d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1183,7 +1183,7 @@
 
       /* ===== デッキ構築画面（固定ステージ1080x540内に収める） ===== */
       #cardDetailOverlay{ z-index:90; }
-      .deck-overlay{ z-index:70; background:linear-gradient(180deg,var(--bg),var(--bg2)); }
+      .deck-overlay{ z-index:85; /* タイトル(80)より手前。以前は70でタイトルの下に開いて見えなかった */ background:linear-gradient(180deg,var(--bg),var(--bg2)); }
       .deck-sheet{ width:1052px; max-width:1052px; max-height:528px; padding:10px 14px; overflow:hidden; }
       .deck-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
       .deck-head h2{ margin:0; font-size:1.25rem; }
@@ -1633,11 +1633,13 @@
       deckEditSlot = deckData.active;
       deckEditCounts = Object.assign({}, deckData.slots[deckEditSlot].counts);
       document.getElementById("deckNameInput").value = deckData.slots[deckEditSlot].name;
+      document.getElementById("titleOverlay").classList.add("hidden");
       document.getElementById("deckOverlay").classList.remove("hidden");
       renderDeckBuilder();
     }
     function closeDeckBuilder(){
       document.getElementById("deckOverlay").classList.add("hidden");
+      document.getElementById("titleOverlay").classList.remove("hidden");
       updateTitleDeckName();
     }
     function selectDeckSlot(i){
