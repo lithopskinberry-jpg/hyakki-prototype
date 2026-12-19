@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.20a";
+      window.GAME_VERSION = "Ver. 2026.12.20b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1612,7 +1612,7 @@
       { id:"mel7", owner:"melusine", name:"竜宮の槍", lv:3, type:"戦闘", count:1,
         text:"貫通。この攻撃の修正は+0/+0。メルジーネが持つ盾の数に等しい攻撃力を得る。", fx:{ battleBuff:{ atk:0, pierce:true, atkPerShield:true } } },
       { id:"mel8", owner:"melusine", name:"母なる海", lv:3, type:"形態", count:1,
-        text:"形態 3/9：メルジーネの盾がなくなったとき、その数値分、相手キャラ全体と相手プレイヤーにダメージを与える。", fx:{ form:true, formStats:{ atk:3, hp:9 }, motherSea:true } },
+        text:"形態 3/9：メルジーネの盾がなくなったとき、その数値分、相手キャラ全体と相手プレイヤーにダメージを与える（最大2ダメージ）。", fx:{ form:true, formStats:{ atk:3, hp:9 }, motherSea:true } },
       /* モモノ（ユニコーン：プレイヤー回復・波動。Lv1×2 / Lv2×4 / Lv3×2。絵は既存絵流用） */
       { id:"mom1", owner:"momono", name:"癒しの光", lv:1, type:"法術", count:1, target:"ally", haste:true,
         text:"瞬発。味方キャラ1体の体力を3回復する。モモノの持つ盾2につき効果+1。", fx:{ healAllyShieldScaled:3 } },
@@ -1627,7 +1627,7 @@
       { id:"mom6", owner:"momono", name:"聖なる波動", lv:2, type:"法術", count:1,
         text:"相手キャラ全体に2ダメージを与える。実際に与えたダメージ分、モモノを回復する。", fx:{ dmgAll:2, healSelfPerDamage:true } },
       { id:"mom7", owner:"momono", name:"天翔ける一角", lv:3, type:"形態", count:1,
-        text:"形態 4/8：戦闘ダメージを与えたとき、他の味方キャラかプレイヤーの体力を同じ数回復する。", fx:{ form:true, formStats:{ atk:4, hp:8 }, formHealOnBattleDamage:true } },
+        text:"形態 4/8：戦闘ダメージを与えたとき、モモノ以外の味方全員とプレイヤーの体力を同じ数回復する。", fx:{ form:true, formStats:{ atk:4, hp:8 }, formHealOnBattleDamage:true } },
       { id:"mom8", owner:"momono", name:"聖域の守護者", lv:3, type:"覚醒", count:1,
         text:"覚醒：モモノの攻撃と体力+2。味方を回復したとき、上限を超えた分、攻撃力と盾になる。", fx:{ awaken:{ atk:2, hp:2 } } },
       /* 白狼 */
@@ -2581,16 +2581,17 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       return !was;
     }
     var motherSeaGuard = false;
-    /* 母なる海：盾がなくなったとき（割れた・消えた区別なし）、なくなる直前の盾量分を相手全体＋相手プレイヤーへ */
+    /* 母なる海：盾がなくなったとき（割れた・消えた区別なし）、なくなる直前の盾量分（最大2）を相手全体＋相手プレイヤーへ */
     function checkMotherSea(side, target, beforeShield, formBefore){
       if(motherSeaGuard || !S || S.winner) return;
       if(!target || target.id!=="melusine" || beforeShield<=0 || target.shield>0) return;
       if((formBefore || target.form)!=="mel8") return;
       motherSeaGuard = true;
       var foe = S[foeKey(side.key)];
-      log("母なる海：メルジーネの盾"+beforeShield+"がなくなり、相手キャラ全体と相手プレイヤーに"+beforeShield+"ダメージ！", "dmg");
-      foe.shiki.slice().forEach(function(es){ if(!es.downed) damageShiki(side.key, foe, es, beforeShield, {}); });
-      if(!S.winner) damagePlayer(foe, beforeShield, "母なる海");
+      var seaDmg = Math.min(2, beforeShield);
+      log("母なる海：メルジーネの盾"+beforeShield+"がなくなり、相手キャラ全体と相手プレイヤーに"+seaDmg+"ダメージ！", "dmg");
+      foe.shiki.slice().forEach(function(es){ if(!es.downed) damageShiki(side.key, foe, es, seaDmg, {}); });
+      if(!S.winner) damagePlayer(foe, seaDmg, "母なる海");
       motherSeaGuard = false;
     }
     /* モモノの回復：超過分は盾になる。覚醒後はさらに攻撃力にもなる（盾は二重にしない） */
@@ -2618,26 +2619,18 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       momonoOverheal(side, null, amount - healed, true);
       return healed;
     }
-    /* 天翔ける一角：戦闘ダメージ分、傷ついた他の味方／プレイヤーのうちHP割合が最も低い対象を自動回復 */
+    /* 天翔ける一角：戦闘ダメージ分、モモノ以外の味方全員とプレイヤーを同時に回復 */
     function momonoFormHeal(side, amount){
       if(amount<=0 || S.winner) return;
       var mom = getShiki(side, "momono");
       if(!mom || mom.downed || mom.form!=="mom7") return;
-      var best=null, bestRatio=1;
-      side.shiki.forEach(function(s){
-        if(s.id==="momono" || s.downed) return;
-        var r = s.cur / effMaxHp(s);
-        if(s.cur < effMaxHp(s) && r < bestRatio){ bestRatio=r; best=s; }
-      });
-      var playerRatio = side.hp / side.maxHp;
       healSource = "momono";
-      if(side.hp < side.maxHp && playerRatio <= bestRatio){
-        log("天翔ける一角：プレイヤーを"+amount+"回復する。", "good");
-        healPlayerByMomono(side, amount);
-      } else if(best){
-        log("天翔ける一角："+defOf(best).name+"を"+amount+"回復する。", "good");
-        healShiki(side, best, amount);
-      }
+      log("天翔ける一角：モモノ以外の味方全員とプレイヤーを"+amount+"回復する。", "good");
+      side.shiki.slice().forEach(function(s){
+        if(s.id==="momono" || s.downed) return;
+        healShiki(side, s, amount);
+      });
+      healPlayerByMomono(side, amount);
       healSource = null;
     }
     function damagePlayer(side, amount, why){
