@@ -123,7 +123,7 @@
       .chip{ font-size:.6rem; font-weight:900; border-radius:99px; padding:1px 6px; color:#fff; }
       .chip.sh{ background:var(--shield); } .chip.dz{ background:var(--daze); }
       .keshin-badge{ position:absolute; left:3px; bottom:7px; z-index:6; background:#7a4fd0; color:#fff;
-        font-size:.66rem; font-weight:900; line-height:1.5; border-radius:99px; padding:1px 7px;
+        font-size:.75rem; font-weight:900; line-height:1.5; border-radius:99px; padding:1px 8px;
         white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.45); pointer-events:none; }
       .slot .keshin-badge{ bottom:3px; }
       .chip.st{ background:#555; } .chip.bf{ background:var(--good); }
@@ -3640,8 +3640,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       return h;
     }
     /* 化身発動率バッジ：絵エリア（狭い列）の中ではなくタイル／スロット全体の左下に置き、見切れを防ぐ */
+    function keshinActive(s){
+      return !!(s && s.id==="azalea" && typeof S!=="undefined" && S && S.player && hasKeshin(S.player));
+    }
     function keshinBadgeHtml(s){
-      if(s.id!=="azalea" || typeof S==="undefined" || !S || !S.player || !hasKeshin(S.player)) return "";
+      if(!keshinActive(s)) return "";
       return '<span class="keshin-badge" title="化身の発動確率">化身 '+(S.player.keshinChance||0)+'％</span>';
     }
     /* 気絶オーバーレイ：砂時計の上に復帰までの残りターン数。
@@ -3697,7 +3700,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (isLvupRec ? '<span class="rec-badge-tile">おすすめ</span>' : '') +
         '<span class="lv'+(s.lv<1?" none":"")+'">'+(s.lv>0 ? "Lv"+s.lv : "Lv-")+'</span>' +
-        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' + keshinBadgeHtml(s) +
+        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:27px"':'')+'>'+chipsHtml(s)+'</div></div>' + keshinBadgeHtml(s) +
         '<div class="nm">'+d.name+'</div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div></div>';
@@ -3717,7 +3720,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<span class="tag">'+(sideKey==="enemy"?"相手の戦場":"あなたの戦場")+'</span>' +
         '<div class="p-art slot-art-main'+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
           '<div class="slot-name-overlay"><span class="slot-name">'+d.name+'</span><span class="slot-lv">'+lvText(s)+'</span></div>'+
-          stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div>'+keshinBadgeHtml(s)+'</div>' +
+          stunOverlayHtml(s)+'<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:25px"':'')+'>'+chipsHtml(s)+'</div>'+keshinBadgeHtml(s)+'</div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div>';
     }
