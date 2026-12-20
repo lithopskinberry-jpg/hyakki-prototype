@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.21e";
+      window.GAME_VERSION = "Ver. 2026.12.21f";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1309,7 +1309,7 @@
       .hand-grid .card.mulligan-sel{ outline:3px solid var(--gold); outline-offset:1px; transform:translateY(-6px); }
       .mulligan-token-badge{ position:absolute; left:50%; bottom:34px; transform:translateX(-50%); z-index:6;
         background:rgba(20,20,32,.88); color:#fff; font-size:.58rem; font-weight:900; border-radius:99px; padding:1px 7px; white-space:nowrap; }
-          /* ===== UI改修 第1段階（Ver. 2026.12.21e）：月夜の庭の背景＋半透明パネル =====
+          /* ===== UI改修 第1段階（Ver. 2026.12.21f）：月夜の庭の背景＋半透明パネル =====
          本家寄りに盤面の密度を下げる。背景画像をステージ全面に敷き、
          パネル類を半透明の濃紺にして月と庭が透けて見えるようにする。
          文字は明るい色＋影で読みやすさを維持。ロジックには触れない。 */
@@ -1363,6 +1363,56 @@
       .banner{ text-shadow:0 1px 4px rgba(0,0,0,.9); }
       .center-col .banner{ background:rgba(16,19,40,.78); }
       .foe-toast{ background:rgba(16,19,40,.92); }
+          /* ===== UI改修 第2段階（Ver. 2026.12.21f）：置き方の整理 =====
+         中央の戦闘区域を大きく取り、待機列は上下に小さめ、
+         HP・鬼火などのステータスは端に寄せる。本家の「中央が空いて月が主役」に寄せる。
+         空の戦場スロットはほぼ透明にして背景の月が見えるようにする。ロジック不変。 */
+      .wrap{ grid-template-rows:36px minmax(0,1fr) 102px; gap:3px; padding:4px 6px; }
+      .topbtns .btn, .btn.small{ min-height:32px; height:32px; padding:2px 11px; font-size:.78rem; }
+      .turn-ind{ font-size:.92rem; }
+      .board{ gap:3px; }
+      .enemy-col, .player-col{ flex:.78 1 0; row-gap:1px; column-gap:5px; }
+      .enemy-col{ grid-template-columns:122px minmax(0,1fr); }
+      .player-col{ grid-template-columns:minmax(0,1fr) 152px; }
+      .center-col{ flex:1.62 1 0; gap:6px; }
+      .sec-label{ font-size:.6rem; line-height:1.15; opacity:.92; }
+      /* 中央：戦闘区域を主役に。月明かりの楕円を敷き、空きスロットは透明に */
+      .center-col .field{
+        flex:1.6 1 0; gap:10px; padding:6px 10px; border-radius:18px;
+        background:radial-gradient(ellipse 62% 88% at 50% 46%, rgba(214,224,255,.20), rgba(160,175,235,.07) 58%, rgba(10,12,30,0) 78%);
+        border:1px solid rgba(190,200,240,.22);
+      }
+      .slot{ max-width:228px; border-radius:14px; }
+      .slot:not(.filled){
+        background:rgba(14,17,38,.18); border:1.5px dashed rgba(200,210,245,.4);
+        backdrop-filter:none; box-shadow:none;
+      }
+      .slot .empty{ color:#e6e9fa; text-shadow:0 1px 5px rgba(0,0,0,.9); font-weight:800; }
+      .vs{
+        background:rgba(16,19,40,.66); border:1px solid rgba(190,200,240,.4);
+        color:#eef0ff; border-radius:99px; padding:3px 10px; font-size:.82rem;
+        text-shadow:0 1px 3px rgba(0,0,0,.8);
+      }
+      /* 操作パネルは右端に寄せて細く。直近ログの常時表示は畳む（戦況ログボタンで見られる） */
+      .center-col .action-panel{ flex:.82 1 0; max-width:308px; padding:5px 8px; }
+      .action-panel h3{ font-size:.86rem; }
+      .action-panel p{ font-size:.72rem; line-height:1.42; }
+      .recent-log{ display:none; }
+      #playerActions{ flex:0 0 92px; }
+      /* 待機タイルは小さめ・半透明 */
+      .shiki{ border-radius:10px; }
+      .p-art img.p-img{ max-width:52px; }
+      .shiki .nm{ font-size:.76rem; }
+      .p-stats b{ font-size:.98rem; }
+      .slot .p-stats b{ font-size:1.18rem; }
+      .statusbar{ padding:3px 6px; }
+      /* 手札は下部に小さめに */
+      .hand-area{ gap:2px; }
+      .hand-label{ font-size:.6rem; }
+      .hand-grid{ gap:5px; }
+      .hand-grid .card{ flex:0 0 92px; min-width:92px; max-width:92px; }
+      /* 化身発動率バッジが見切れないよう前面に */
+      .keshin-badge{ z-index:8; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
