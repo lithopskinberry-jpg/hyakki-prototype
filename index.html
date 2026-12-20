@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.21b";
+      window.GAME_VERSION = "Ver. 2026.12.21c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1394,7 +1394,7 @@
           <li><b>出撃＝攻撃：</b>鬼火1個で出撃すると、式神は戦場へ出てそのまま攻撃します（出撃は1ターンに1回まで）。相手の戦場に式神がいれば互いに攻撃力分のダメージを受け合います（ダメージは同時発生で、守備側が倒れても反撃は発生し、両方が同時に気絶することもあり得ます。盾は両者とも吸収します）。相手の戦場が空なら相手本体へ直接攻撃します（反撃はありません）。別の式神と交代させれば、その式神が攻撃します。</li>
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
-          <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけ鬼火を消費しません。</li>
+          <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけ鬼火を消費しません。</li>
           <li><b>あなたの式神：</b>ハーゼル（回復・復活・盾の純支援）、ピュラ（炎の羽の生成と使用）、ルーナ（本体への戦闘ダメージで戦闘カードに瞬発）、モリガン（生成カード「鴉羽」）。専用カードは各8枚ずつです。相手は従来の白狼・兵俑・茨木童子・酒呑童子のままです。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
@@ -1503,7 +1503,7 @@
         { id:"momono", name:"モモノ", kanji:"角", color:"#c9a86a", atk:2, hp:5,
           passive:"味方を回復したとき、最大HPを超えた分は盾になる。" },
         { id:"azalea", name:"アザレア", kanji:"魔", color:"#8a5fc0", atk:2, hp:4,
-          passive:"アザレアのシジルが強化されたとき、投射2（戦闘区域の敵ユニット優先、いなければ相手プレイヤーへ2ダメージ）。形態・覚醒で化身が付き、シジルカードを自動使用する。" }
+          passive:"アザレアのシジルが強化されたとき、投射：２点を与える。" }
       ],
       enemy: [
         { id:"hakurou", name:"白狼", kanji:"狼", color:"#7787a3", atk:3, hp:4,
@@ -1634,28 +1634,28 @@
         text:"覚醒：モモノの攻撃と体力+2。味方を回復したとき、上限を超えた分、攻撃力と盾になる。", fx:{ awaken:{ atk:2, hp:2 } } },
       /* アザレア（化身ユニット：シジルを強化して自動使用させる。Lv1×3 / Lv2×2 / Lv3×3） */
       { id:"aza1", owner:"azalea", name:"シジル・焦熱", lv:1, type:"法術", count:1, target:"enemyOrPlayer",
-        text:"相手ユニット1体か相手プレイヤーに2ダメージ。手札から使うたび、このシジルが強化されダメージ+1（上限なし）。化身で自動使用される。",
+        text:"相手ユニット1体か相手プレイヤーに2ダメージ。手札から使うたび、このカードのダメージ+1。",
         fx:{ sigil:"aza1" } },
       { id:"aza2", owner:"azalea", name:"シジル・治癒", lv:1, type:"法術", count:1, target:"allyOrPlayer",
-        text:"味方1体かプレイヤーを4回復。手札から使うたび、このシジルが強化され回復量+1（上限なし）。化身で自動使用される。",
+        text:"味方1体かプレイヤーを4回復。手札から使うたび、回復量+1。",
         fx:{ sigil:"aza2" } },
       { id:"aza3", owner:"azalea", name:"シジル・鼓舞", lv:1, type:"法術", count:1,
-        text:"鼓舞+1/+1をプレイヤーに蓄積する。手札から使うたび、このシジルが強化され蓄積量+1（上限なし）。味方が出撃するとき、蓄積分だけその出撃の攻撃力と盾が上がり、鼓舞はリセットされる。化身で自動使用される。",
+        text:"鼓舞+1/+1。手札から使うたび、さらに+1/+1。",
         fx:{ sigil:"aza3" } },
       { id:"aza4", owner:"azalea", name:"天上の署名", lv:2, type:"法術", count:1, haste:true,
-        text:"瞬発。カードを1枚引く。その後、シジルを1種選んで強化する。",
+        text:"瞬発。カードを１枚ドローする。その後、シジルを選び、強化する。",
         fx:{ draw:1, chooseSigilEnhance:true } },
       { id:"aza5", owner:"azalea", name:"変性意識", lv:2, type:"形態", count:1,
-        text:"形態 2/4：化身（シジルカードをランダムに1枚自動使用する。発動確率はターン開始時+20％、出撃・手札使用で+8％ずつ累積し、発動でリセット。1ターン1回まで）。",
+        text:"形態数値2/4。化身。",
         fx:{ form:true, formStats:{ atk:2, hp:4 }, keshin:true } },
       { id:"aza6", owner:"azalea", name:"ケイオスマジック", lv:3, type:"形態", count:1,
-        text:"形態 3/7：化身。自分のターン開始時と終了時にもシジルカードを自動使用する（化身を含め1ターン最大3回。そのターンにまだ使っていないシジルから選ぶ）。",
+        text:"形態数値3/7。化身。自分のターン開始時と終了時にシジルカードを自動使用する。",
         fx:{ form:true, formStats:{ atk:3, hp:7 }, keshin:true, chaosForm:true } },
       { id:"aza7", owner:"azalea", name:"意図のプログラム", lv:3, type:"法術", count:1,
-        text:"シジル・焦熱、シジル・治癒、シジル・鼓舞をそれぞれ1回ずつ使用する（対象は自動。手札から使っていないので強化されない）。",
+        text:"焦熱・治癒・鼓舞を、それぞれ1回ずつ使用する。",
         fx:{ sigilProgram:true } },
       { id:"aza8", owner:"azalea", name:"天魔の魔女", lv:3, type:"覚醒", count:1,
-        text:"覚醒：アザレアの攻撃と体力+1。化身。このカード使用時、すべてのシジルを1回ずつ強化する。",
+        text:"+1/+1。化身。このカード発動時、すべてのシジルを１回強化する。",
         fx:{ awaken:{ atk:1, hp:1 }, keshin:true, awakenSigils:true } },
       /* 白狼 */
       { id:"hak1", owner:"hakurou", name:"疾風の矢", lv:1, type:"戦闘", count:2,
@@ -2099,7 +2099,7 @@
         shiki: (key==="player" ? activeDeckTeam().map(function(id){ return SHIKI_MAP[id]; }) : SHIKI_DEF[key]).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, tempAtk:0, sortieBuff:null, dash:false };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
         })
       };
     }
@@ -2122,7 +2122,7 @@
         var foeSide = S[foeKey(S.currentKey)];
         if(mel && !mel.downed && mel.lv>=1 && mel.form==="mel3" && foeSide && foeSide.battle===shiki.id && foeSide.shiki.indexOf(shiki)>=0) auraDown = 2;
       }
-      return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) - (shiki.atkDebuff||0) - auraDown);
+      return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) + (shiki.kobiAtk||0) - (shiki.atkDebuff||0) - auraDown);
     }
     /* 実効最大HP：基礎（形態中は形態の数値）＋成長(maxBonus)＋覚醒等の永続(permHp) */
     function effMaxHp(shiki){ var fs=formStatsOf(shiki); return (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0); }
@@ -2406,7 +2406,7 @@
       if(!side || !shiki || !(side.kobi>0)) return;
       var n = side.kobi;
       side.kobi = 0;
-      shiki.tempAtk = (shiki.tempAtk||0) + n;
+      shiki.kobiAtk = (shiki.kobiAtk||0) + n;
       shiki.shield = Math.min(8, shiki.shield + n);
       log("鼓舞：蓄積"+n+"分、"+defOf(shiki).name+"はこの出撃の攻撃+"+n+"・盾+"+n+"を得た（鼓舞はリセット）。", "good");
     }
@@ -2742,7 +2742,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       side.shiki.forEach(function(s){
         if(s.downed && s.stun<=0){
           s.downed=false; s.bonus=0; s.maxBonus=0; s.shield=0; s.dazed=false;
-          s.tempAtk=0; s.sortieBuff=null; s.atkDebuff=0; s.debuffTurns=0;
+          s.tempAtk=0; s.kobiAtk=0; s.sortieBuff=null; s.atkDebuff=0; s.debuffTurns=0;
           var revBuff = applyAwakenedMorriganRevive(s);
           s.cur=effMaxHp(s);
           log(defOf(s).name+"が復帰した！（HP全快）", "good");
@@ -2931,7 +2931,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(target.cur<=0){
         target.cur = 0; target.downed = true; target.stun = 2; target.bonus = 0; target.maxBonus = 0; target.shield = 0; target.dazed = false;
-        target.tempAtk = 0; target.sortieBuff = null; target.atkDebuff = 0; target.debuffTurns = 0; target.dash = false;
+        target.tempAtk = 0; target.kobiAtk = 0; target.sortieBuff = null; target.atkDebuff = 0; target.debuffTurns = 0; target.dash = false;
         if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
         if(targetSide.battle === target.id) targetSide.battle = null;
         log(defOf(target).name+"は気絶した！ 復帰まで自分のターン2回分かかります。", "dmg");
@@ -2977,7 +2977,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     function reviveShiki(side, r, reviveAtk){
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
-      r.tempAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.form=null;
+      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.form=null;
       var revBuff = applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
       log(defOf(r).name+"が復活した！（HP "+r.cur+"）", "good");
@@ -3044,6 +3044,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(sideName(key)+"は"+defOf(s).name+"を戦場へ出撃させた"+(prev?"（"+defOf(prev).name+"と交代）":"")+"。出撃＝そのまま攻撃！"+(usedDash?"（疾走：鬼火を消費しない）":""), "t");
       }
       performAttack(key);
+      s.kobiAtk = 0; // 鼓舞の攻撃上昇は出撃攻撃のみ。攻撃終了で戻る（盾は通常仕様で持続）
       if(key==="player" && !S.winner) keshinRoll(side, 8, "出撃");
     }
     function battleShiki(side){ return side.battle ? getShiki(side, side.battle) : null; }
@@ -3060,6 +3061,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       applyKobiOnSortie(side, owner);
       log(sideName(key)+"の"+defOf(owner).name+"は"+(viaLabel||"戦闘カード")+(wasInBattle ? "により戦場からそのまま攻撃！" : "で戦場に出て、そのまま攻撃！"+(prev ? "（"+defOf(prev).name+"と交代）" : ""))+"（出撃権は消費しない）", "t");
       performAttack(key, buff, fixedPow, targetId);
+      owner.kobiAtk = 0; // 鼓舞の攻撃上昇はこの攻撃のみ。攻撃終了で戻る（盾は通常仕様で持続）
     }
     /* 攻撃の実行：通常出撃の攻撃と、戦闘カードによる攻撃で共用する。
        cardBuff: 戦闘カードの修正 {atk, woundedAtk, koDraw}（この攻撃に適用される）。
@@ -3150,7 +3152,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(owner.lv<1) return { ok:false, reason:defOf(owner).name+"はレベルなし（ターン開始のレベルアップでLv1にすると使えます）" };
       if(owner.lv < card.lv) return { ok:false, reason:"要 "+defOf(owner).name+" Lv"+card.lv };
       // 戦闘カードは所有式神が戦場にいなくても使える（使うと戦場へ出て攻撃する）。気絶中・レベル不足は上の判定で従来どおり不可。
-      if(card.fx && card.fx.form && owner.form) return { ok:false, reason:defOf(owner).name+"はすでに形態を付与している" };
       if(card.fx && card.fx.awaken && owner.awakened) return { ok:false, reason:defOf(owner).name+"はすでに覚醒している" };
       if(card.target==="enemy1"){
         var foeSide = S[foeKey(key)];
@@ -3332,10 +3333,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       // 形態：気絶で解除される。表示絵は形態カードの絵に変わる（artOf参照）
       if(fx.form){
+        var prevForm = owner.form ? CARD_MAP[owner.form] : null;
         owner.form = card.id;
         owner.cur = effMaxHp(owner);
         showAuraCutin(card, owner);
-        log(defOf(owner).name+"は「"+card.name+"」を身にまとった。", "good");
+        log(defOf(owner).name+"は"+(prevForm ? "「"+prevForm.name+"」から「"+card.name+"」へ形態を張り替えた。" : "「"+card.name+"」を身にまとった。"), "good");
       }
       // 覚醒：永続強化（気絶しても残る）。立ち絵も覚醒絵に置き換わる
       if(fx.awaken){
