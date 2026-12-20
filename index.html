@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.21c";
+      window.GAME_VERSION = "Ver. 2026.12.21d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -122,6 +122,10 @@
       .chips{ display:flex; flex-wrap:wrap; gap:3px; justify-content:center; margin-top:4px; min-height:16px; }
       .chip{ font-size:.6rem; font-weight:900; border-radius:99px; padding:1px 6px; color:#fff; }
       .chip.sh{ background:var(--shield); } .chip.dz{ background:var(--daze); }
+      .keshin-badge{ position:absolute; left:3px; bottom:7px; z-index:6; background:#7a4fd0; color:#fff;
+        font-size:.66rem; font-weight:900; line-height:1.5; border-radius:99px; padding:1px 7px;
+        white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.45); pointer-events:none; }
+      .slot .keshin-badge{ bottom:3px; }
       .chip.st{ background:#555; } .chip.bf{ background:var(--good); }
 
       .field{ display:grid; grid-template-columns:1fr auto 1fr; gap:6px; align-items:stretch; margin-top:6px; }
@@ -2627,12 +2631,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     /* ターンの受け渡し：先手の初手が終わるタイミングで後手の補正シールドを消し、
        終了処理をしてから相手側のターンを始める。先手・後手どちらでも同じ経路を通る */
     function finishTurn(key){
+      if(S.winner){ busy = false; render(); showGameOver(); return; }
       if(key===S.firstKey) expireFirstTurnShield();
       endTurnCleanup(key);
       beginTurn(foeKey(key), false);
     }
     function beginTurn(key, isFirst){
       startTurn(key, isFirst);
+      if(S.winner){ busy = false; render(); showGameOver(); return; }
       if(key==="player"){
         S.phase = "levelup"; busy = false;
         render();
@@ -3631,9 +3637,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.form) h += '<span class="chip bf">形態</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
-      if(s.id==="azalea" && typeof S!=="undefined" && S && S.player && hasKeshin(S.player))
-        h += '<span class="chip bf">化身 '+(S.player.keshinChance||0)+'％</span>';
       return h;
+    }
+    /* 化身発動率バッジ：絵エリア（狭い列）の中ではなくタイル／スロット全体の左下に置き、見切れを防ぐ */
+    function keshinBadgeHtml(s){
+      if(s.id!=="azalea" || typeof S==="undefined" || !S || !S.player || !hasKeshin(S.player)) return "";
+      return '<span class="keshin-badge" title="化身の発動確率">化身 '+(S.player.keshinChance||0)+'％</span>';
     }
     /* 気絶オーバーレイ：砂時計の上に復帰までの残りターン数。
        数字は max(1, stun)。stunは自軍ターン終了ごとに1減り、0になった次の自軍ターン開始時に復帰する
@@ -3688,7 +3697,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (isLvupRec ? '<span class="rec-badge-tile">おすすめ</span>' : '') +
         '<span class="lv'+(s.lv<1?" none":"")+'">'+(s.lv>0 ? "Lv"+s.lv : "Lv-")+'</span>' +
-        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
+        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' + keshinBadgeHtml(s) +
         '<div class="nm">'+d.name+'</div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div></div>';
@@ -3708,7 +3717,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<span class="tag">'+(sideKey==="enemy"?"相手の戦場":"あなたの戦場")+'</span>' +
         '<div class="p-art slot-art-main'+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
           '<div class="slot-name-overlay"><span class="slot-name">'+d.name+'</span><span class="slot-lv">'+lvText(s)+'</span></div>'+
-          stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div></div>' +
+          stunOverlayHtml(s)+'<div class="chips p-chips">'+chipsHtml(s)+'</div>'+keshinBadgeHtml(s)+'</div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div>';
     }
@@ -3735,6 +3744,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     function render(){
       if(!S) return;
+      if(S.winner) S.phase = "over";
       // レベルアップ対象が1体もいない（全員最大レベル等）場合は、盤面タップを待たず自動で行動フェーズへ進む（ソフトロック防止）
       if(S.phase==="levelup" && !busy && ((S.player.levelUpsLeft||0)<=0 || !S.player.shiki.some(function(s){ return levelUpGate(S.player, s).ok; }))){
         S.player.levelUpsLeft = 0;
