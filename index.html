@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.21h";
+      window.GAME_VERSION = "Ver. 2026.12.21i";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1432,6 +1432,54 @@
       .action-dock .btn{ min-height:34px; height:34px; padding:3px 12px; font-size:.78rem; border-radius:99px; }
       .sec-label > span:first-child{ display:none; }
       .hand-label > span:first-child{ display:inline; }
+
+      /* ===== Ver. 2026.12.21i：手札詳細は画面左に／盾はHPの上に大きく ===== */
+      .card-detail-panel{
+        position:absolute; left:6px; top:44px; z-index:40; width:198px;
+        max-height:calc(100% - 150px); overflow:hidden;
+        background:rgba(14,17,38,.92); border:1px solid rgba(190,200,240,.5);
+        border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.6);
+        backdrop-filter:blur(4px); color:#eef0ff; padding:8px 9px 10px;
+      }
+      .card-detail-panel.hidden{ display:none; }
+      .cdp-close{
+        position:absolute; top:4px; right:4px; z-index:2; width:26px; height:26px;
+        border-radius:99px; border:1px solid rgba(190,200,240,.5);
+        background:rgba(10,12,30,.75); color:#eef0ff; font-size:.85rem; font-weight:900;
+        line-height:1; cursor:pointer; padding:0;
+      }
+      .cdp-art{
+        position:relative; width:100%; height:178px; border-radius:10px; overflow:hidden;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .cdp-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .cdp-art .bmod{ width:40px; height:40px; bottom:4px; }
+      .cdp-art .bmod-atk{ left:4px; } .cdp-art .bmod-shd{ right:4px; } .cdp-art .bmod-hp{ right:4px; }
+      .cdp-art .bmod b{ font-size:1.35rem; }
+      .cdp-name{ font-size:1.02rem; font-weight:900; margin:7px 0 1px; line-height:1.25; }
+      .cdp-meta{ font-size:.72rem; font-weight:800; color:#c9d2f2; margin:0 0 5px; }
+      .cdp-text{ font-size:.82rem; line-height:1.55; margin:0; }
+      /* 盾バッジ：盾マークに数字を重ね、HP表示の真上に大きく出す */
+      .p-hp-wrap{ position:relative; display:inline-block; }
+      .shield-badge{
+        position:absolute; right:-4px; bottom:calc(100% - 3px); z-index:7;
+        width:31px; height:31px; display:block; pointer-events:none;
+        filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));
+      }
+      .shield-badge svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+      .shield-badge b{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        color:#fff; font-size:1.08rem; font-weight:900; line-height:1; transform:translateY(-1px);
+        text-shadow:0 1px 0 #000, 0 -1px 0 rgba(0,0,0,.75), 1px 0 0 rgba(0,0,0,.75), -1px 0 0 rgba(0,0,0,.75), 0 2px 3px rgba(0,0,0,.8);
+      }
+      .slot .shield-badge{ width:39px; height:39px; right:-6px; }
+      .slot .shield-badge b{ font-size:1.35rem; }
+      /* 本体盾：盾マーク＋大きな数字 */
+      .player-shield.shield-big{
+        display:inline-flex; align-items:center; gap:3px; font-size:1rem; padding:1px 9px 1px 4px;
+      }
+      .player-shield.shield-big svg{ width:23px; height:23px; display:block; }
+      .player-shield.shield-big b{ font-size:1.05rem; line-height:1; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1444,6 +1492,7 @@
   <body>
     <div id="stage">
     <div id="scaler">
+    <div class="card-detail-panel hidden" id="cardDetailPanel" aria-live="polite"></div>
     <div class="wrap">
       <div class="topbar">
         <div class="turn-ind"><span id="turnLabel">第1ターン</span><small id="phaseLabel">レベルアップを選んでください</small></div>
@@ -2528,7 +2577,8 @@
       if(pool.length===0) return;
       autoUseSigil(side, pool, "ケイオスマジック（"+whenLabel+"）");
     }
-    /* 鼓舞の適用：味方の出撃（通常出撃・戦闘カード攻撃）時に蓄積分を攻撃力（その出撃のみ）と盾へ */
+    /* 鼓舞の適用：通常出撃の攻撃でのみ、蓄積分を攻撃力（その出撃のみ）と盾へ。
+       戦闘カードによる攻撃（黒羽の攻撃を含む）では発動も消費もせず、蓄積は残る。 */
     function applyKobiOnSortie(side, shiki){
       if(!side || !shiki || !(side.kobi>0)) return;
       var n = side.kobi;
@@ -2774,6 +2824,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false; pendingSigilChoice = false;
       lastFoeCard = null; hideFoeToast();
       var cdo=document.getElementById("cardDetailOverlay"); if(cdo) cdo.classList.add("hidden");
+      var cdp=document.getElementById("cardDetailPanel"); if(cdp){ cdp.classList.add("hidden"); cdp.innerHTML=""; }
       var playerFirst = Math.random() < 0.5;
       gameSeq++;
       S = { turn:1, phase:"mulligan", mulliganLeft:3, mulliganSel:null, winner:null, gameId:gameSeq,
@@ -2801,8 +2852,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!S || S.phase!=="mulligan") return;
       var inst = null;
       S.player.hand.forEach(function(c){ if(c.uid===uid) inst=c; });
-      if(inst && inst.def.token){ banner("生成カード「"+inst.def.name+"」は引き直しの対象外です"); return; }
+      if(inst && inst.def.token){ banner("生成カード「"+inst.def.name+"」は引き直しの対象外です"); showCardDetailPanel(uid); return; }
       S.mulliganSel = (S.mulliganSel===uid) ? null : uid;
+      if(S.mulliganSel!=null) showCardDetailPanel(uid); else closeCardDetail();
       render();
     }
     function doMulligan(){
@@ -2818,6 +2870,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       side.deck.push(old); shuffle(side.deck); // 生成カードは選択段階で対象外
       S.mulliganLeft--;
       S.mulliganSel = null;
+      closeCardDetail();
       log("マリガン：「"+old.def.name+"」を引き直した（残り"+S.mulliganLeft+"回）。", "t");
       if(S.mulliganLeft<=0){ finishMulligan(); return; }
       render();
@@ -2826,6 +2879,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function finishMulligan(){
       if(!S || S.phase!=="mulligan") return;
       S.mulliganSel = null;
+      closeCardDetail();
       log("マリガン終了。対戦開始。", "t");
       beginTurn(S.firstKey, true);
     }
@@ -3187,10 +3241,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var wasInBattle = side.battle===owner.id;
       var prev = (side.battle && side.battle!==owner.id) ? getShiki(side, side.battle) : null;
       enterBattle(side, owner);
-      applyKobiOnSortie(side, owner);
+      /* 鼓舞は通常出撃の攻撃でのみ発動・消費する。戦闘カード攻撃（黒羽含む）では蓄積が残る */
       log(sideName(key)+"の"+defOf(owner).name+"は"+(viaLabel||"戦闘カード")+(wasInBattle ? "により戦場からそのまま攻撃！" : "で戦場に出て、そのまま攻撃！"+(prev ? "（"+defOf(prev).name+"と交代）" : ""))+"（出撃権は消費しない）", "t");
       performAttack(key, buff, fixedPow, targetId);
-      owner.kobiAtk = 0; // 鼓舞の攻撃上昇はこの攻撃のみ。攻撃終了で戻る（盾は通常仕様で持続）
     }
     /* 攻撃の実行：通常出撃の攻撃と、戦闘カードによる攻撃で共用する。
        cardBuff: 戦闘カードの修正 {atk, woundedAtk, koDraw}（この攻撃に適用される）。
@@ -3752,7 +3805,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function chipsHtml(s){
       var h = "";
       if(s.lv<1) h += '<span class="chip st">レベルなし</span>';
-      if(s.shield>0) h += '<span class="chip sh">盾'+s.shield+'</span>';
       if(s.dazed) h += '<span class="chip dz">目眩</span>';
       if(s.bonus>0) h += '<span class="chip bf">攻+'+s.bonus+'</span>';
       if(s.tempAtk>0) h += '<span class="chip bf">攻+'+s.tempAtk+'(今T)</span>';
@@ -3761,6 +3813,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
       return h;
+    }
+    /* 盾バッジ：盾マークに数字を重ねてHP表示の真上に出す（チップ表示は判別しにくいため廃止） */
+    function shieldBadgeHtml(s){
+      if(!s || !(s.shield>0)) return "";
+      return '<span class="shield-badge" title="盾'+s.shield+'" aria-label="盾'+s.shield+'">'+BMOD_SHIELD+'<b>'+s.shield+'</b></span>';
     }
     /* 化身発動率バッジ：絵エリア（狭い列）の中ではなくタイル／スロット全体の左下に置き、見切れを防ぐ */
     function keshinActive(s){
@@ -3825,7 +3882,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<span class="lv'+(s.lv<1?" none":"")+'">'+(s.lv>0 ? "Lv"+s.lv : "Lv-")+'</span>' +
         '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:27px"':'')+'>'+chipsHtml(s)+'</div></div>' + keshinBadgeHtml(s) +
         '<div class="nm">'+d.name+'</div>' +
-        '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
+        '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp-wrap">'+shieldBadgeHtml(s)+'<span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div></div>';
     }
     function slotHtml(sideKey){
@@ -3844,7 +3901,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<div class="p-art slot-art-main'+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
           '<div class="slot-name-overlay"><span class="slot-name">'+d.name+'</span><span class="slot-lv">'+lvText(s)+'</span></div>'+
           stunOverlayHtml(s)+'<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:25px"':'')+'>'+chipsHtml(s)+'</div>'+keshinBadgeHtml(s)+'</div>' +
-        '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></div>' +
+        '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp-wrap">'+shieldBadgeHtml(s)+'<span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></span></div>' +
         '<div class="shp"><i style="width:'+pct+'%"></i></div>';
     }
     function statusHtml(key){
@@ -3853,7 +3910,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var pips = "";
       var maxO = side.maxOnibi || 2;
       if(key==="player"){ for(var i=0;i<maxO;i++) pips += '<span class="onibi-flame'+(i<side.onibi?" on":" off")+'" aria-hidden="true">🔥</span>'; }
-      var shieldHtml = side.playerShield>0 ? '<span class="player-shield" title="本体シールド">本体盾 '+side.playerShield+'</span>' : '';
+      var shieldHtml = side.playerShield>0 ? '<span class="player-shield shield-big" title="本体の盾'+side.playerShield+'" aria-label="本体の盾'+side.playerShield+'">'+BMOD_SHIELD+'<b>'+side.playerShield+'</b></span>' : '';
       if(key==="player" && side.kobi>0) shieldHtml += '<span class="player-shield" title="鼓舞の蓄積（次の出撃で攻撃力と盾になる）">鼓舞 '+side.kobi+'</span>';
       return '<span class="who">'+(key==="enemy"?"相手":"あなた")+'<span class="mini">（'+(S.firstKey===key?"先手":"後手")+'）</span></span>' +
         '<span class="hpnum">HP '+side.hp+'</span>' +
@@ -3979,6 +4036,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         snap["hp:"+k] = S[k].hp;
       });
       prevHp = snap;
+      refreshCardDetailPanel();
     }
     /* 直近の戦況（最新3件）：全ログはボタン裏のまま、相手の直近の動きだけは常時見えるようにする */
     function recentLogHtml(){
@@ -4134,43 +4192,54 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     function findHandInst(uid){ var f=null; S.player.hand.forEach(function(c){ if(c.uid===uid) f=c; }); return f; }
     function onCardTap(uid){ openCardDetail(uid); }
+    /* 手札詳細は画面左のパネルに、カード画像と説明文だけを出す（本家寄り）。
+       使う操作はドックの「使う」ボタン／上ドラッグ。同じカードの再タップ、×ボタンで閉じる。 */
+    function cardDetailPanelHtml(inst){
+      var c = inst.def; var od = SHIKI_MAP[c.owner];
+      return '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
+        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">' +
+        (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>') +
+        battleModHtml(c)+'</div>' +
+        '<p class="cdp-name">'+esc(c.name)+'</p>' +
+        '<p class="cdp-meta">'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(cardHasHaste(S.player, c)?"・瞬発":"")+' ／ 鬼火'+cardCostInfo(S.player, c).cost+'</p>' +
+        '<p class="cdp-text">'+esc(displayText(c))+'</p>';
+    }
+    function showCardDetailPanel(uid){
+      var inst = findHandInst(uid); if(!inst) return;
+      detailUid = uid; infoOnlyDetail = false;
+      var panel = document.getElementById("cardDetailPanel");
+      panel.innerHTML = cardDetailPanelHtml(inst);
+      panel.classList.remove("hidden");
+      detailOpenedAt = Date.now();
+    }
     function openCardDetail(uid){
       var inst = findHandInst(uid); if(!inst) return;
-      detailUid = uid; infoOnlyDetail = false; selected = { kind:"card", uid:uid };
-      var useBtnReset = document.getElementById("cardDetailUseBtn");
-      if(useBtnReset) useBtnReset.style.display = "";
-      var c = inst.def; var od = SHIKI_MAP[c.owner];
-      var r = canPlay("player", inst);
-      var canUse = S.phase==="main" && !busy && r.ok;
-      document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
-        '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
-        '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(cardHasHaste(S.player, c)?"・瞬発":"")+' ／ 鬼火'+cardCostInfo(S.player, c).cost+'</b></p><p>'+esc(displayText(c))+'</p>' +
-        '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+'（'+lvText(getShiki(S.player,c.owner))+'）'+(c.type==="戦闘"?' ／ 使うと所有式神が戦場に出てそのまま攻撃します（出撃権は消費しません）':'')+'</p></div></div>';
-      var reasonEl = document.getElementById("cardDetailReason");
-      if(canUse){
-        reasonEl.className = "detail-reason ok";
-        reasonEl.textContent = c.target ? "使用できます。「使う」を押すと対象選択になります。" : "使用できます。カードを上へドラッグしても使えます。";
-      } else {
-        reasonEl.className = "detail-reason ng";
-        var parts = [];
-        if(S.phase==="levelup") parts.push("まず盤面でレベルアップする式神をタップしてください");
-        else if(S.phase!=="main" || busy) parts.push("今はあなたのターンではありません");
-        if(!r.ok && r.reason) parts.push(r.reason);
-        if(parts.length===0) parts.push("条件を満たしていません");
-        reasonEl.textContent = "今は使えません：" + parts.join("／");
+      var panel = document.getElementById("cardDetailPanel");
+      if(detailUid===uid && panel && !panel.classList.contains("hidden")){
+        closeCardDetail();
+        if(selected && selected.kind==="card" && selected.uid===uid) selected = null;
+        render();
+        return;
       }
-      var useBtn = document.getElementById("cardDetailUseBtn");
-      useBtn.disabled = !canUse; useBtn.textContent = c.target ? "使う（対象を選ぶ）" : "使う";
-      detailOpenedAt = Date.now();
-      document.getElementById("cardDetailOverlay").classList.remove("hidden");
+      selected = { kind:"card", uid:uid };
+      showCardDetailPanel(uid);
       renderPanel();
     }
     function closeCardDetail(){
       detailUid=null; infoOnlyDetail = false;
+      var panel = document.getElementById("cardDetailPanel");
+      if(panel){ panel.classList.add("hidden"); panel.innerHTML = ""; }
       var useBtn = document.getElementById("cardDetailUseBtn");
       if(useBtn) useBtn.style.display = "";
       document.getElementById("cardDetailOverlay").classList.add("hidden");
+    }
+    /* 描画のたびに左パネルを最新化：手札から離れたカードは閉じ、数値表示（シジル等）を更新する */
+    function refreshCardDetailPanel(){
+      var panel = document.getElementById("cardDetailPanel");
+      if(!panel || panel.classList.contains("hidden")) return;
+      var inst = (detailUid!=null && S) ? findHandInst(detailUid) : null;
+      if(!inst){ closeCardDetail(); return; }
+      panel.innerHTML = cardDetailPanelHtml(inst);
     }
     function attemptUseCard(uid){
       if(busy || S.phase!=="main" || pendingSigilChoice) return false;
