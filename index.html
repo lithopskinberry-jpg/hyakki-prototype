@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.21j";
+      window.GAME_VERSION = "Ver. 2026.12.21k";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1481,6 +1481,52 @@
       .player-shield.shield-big svg{ width:23px; height:23px; display:block; }
       .player-shield.shield-big b{ font-size:1.05rem; line-height:1; }
 
+
+      /* ===== Ver. 2026.12.21k：手札の明暗／自動ソート／ドロー表示 =====
+         使える手札は明るく緑枠、使えない手札（鬼火不足・レベル不足・気絶中・
+         対象なし・相手ターン等）は暗くする。判定は canPlay と同一。
+         選択中式神による減光（owner-dim）は明暗と紛らわしいため廃止し、
+         対応は金枠（owner-match）だけで示す。 */
+      .hand-grid .card{ opacity:1; filter:none; }
+      .hand-grid .card.usable{ opacity:1; filter:brightness(1.06) saturate(1.05); }
+      .hand-grid .card.off{ opacity:.42; filter:grayscale(.55) brightness(.72); }
+      .hand-grid .card.owner-dim{ opacity:1; }
+      .hand-grid .card.shape-battle.off, .hand-grid .card.shape-form.off{
+        opacity:.42;
+        filter:grayscale(.55) brightness(.72) drop-shadow(0 0 1.6px var(--line)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.shape-battle.usable, .hand-grid .card.shape-form.usable{
+        opacity:1;
+        filter:brightness(1.06) drop-shadow(0 0 3px var(--good)) drop-shadow(0 0 1.6px var(--good)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.type-awakening.off{ opacity:.55; filter:grayscale(.4) brightness(.8); }
+      .hand-grid .card.type-awakening.usable{ opacity:1; filter:brightness(1.06); }
+      /* 引いたカード：数瞬だけ浮き上がって光り、「引いた」バッジで分かる */
+      .hand-grid .card.just-drawn{
+        z-index:6;
+        animation:justDrawn 1.7s ease-out;
+        box-shadow:0 0 0 3px rgba(255,215,90,.95), 0 0 18px 5px rgba(255,200,60,.75), var(--shadow);
+      }
+      .hand-grid .card.just-drawn.shape-battle, .hand-grid .card.just-drawn.shape-form{
+        box-shadow:none;
+        filter:brightness(1.12) drop-shadow(0 0 5px rgba(255,215,90,.95)) drop-shadow(0 0 2px rgba(255,200,60,.8));
+      }
+      @keyframes justDrawn{
+        0%{ transform:translateY(-26px) scale(1.14); }
+        35%{ transform:translateY(-14px) scale(1.09); }
+        70%{ transform:translateY(-6px) scale(1.04); }
+        100%{ transform:translateY(0) scale(1); }
+      }
+      .drawn-badge{
+        position:absolute; top:-9px; left:50%; transform:translateX(-50%); z-index:7;
+        background:#ffd75e; color:#5a3d00; font-size:.62rem; font-weight:900; line-height:1.6;
+        border-radius:99px; padding:0 8px; white-space:nowrap;
+        box-shadow:0 2px 6px rgba(0,0,0,.45); pointer-events:none;
+      }
+      @media (prefers-reduced-motion: reduce){
+        .hand-grid .card.just-drawn{ animation:none !important; }
+      }
+
       /* ===== Ver. 2026.12.21j：カットイン／ダメージ・気絶エフェクト／ユニット詳細／戦闘区域の当たり判定 ===== */
       .cutin-sub{
         position:absolute; left:50%; bottom:calc(9% + 44px); transform:translateX(-50%);
@@ -1889,7 +1935,7 @@
         text:"形態数値2/4。化身。",
         fx:{ form:true, formStats:{ atk:2, hp:4 }, keshin:true } },
       { id:"aza6", owner:"azalea", name:"ケイオスマジック", lv:3, type:"形態", count:1,
-        text:"形態数値3/7。化身。自分のターン開始時と終了時にシジルカードを自動使用する。",
+        text:"形態数値3/7。化身。ターン開始時、シジルをランダムに強化し、それを使用する。",
         fx:{ form:true, formStats:{ atk:3, hp:7 }, keshin:true, chaosForm:true } },
       { id:"aza7", owner:"azalea", name:"意図のプログラム", lv:3, type:"法術", count:1,
         text:"焦熱・治癒・鼓舞を、それぞれ1回ずつ使用する。",
@@ -2660,13 +2706,7 @@
       if(!hasKeshin(side)) return;
       side.keshinChance = Math.min(100, (side.keshinChance||0) + addPct);
       if(side.keshinUsedThisTurn) return;
-      if((side.sigilAutoCountThisTurn||0) >= 3) return;
-      var az = azaleaOf(side);
       var pool = SIGIL_IDS.slice();
-      if(az && az.form==="aza6"){
-        pool = pool.filter(function(id){ return !side.sigilUsedThisTurn[id]; });
-        if(pool.length===0) return;
-      }
       if(Math.random()*100 < side.keshinChance){
         side.keshinChance = 0;
         side.keshinUsedThisTurn = true;
@@ -2674,14 +2714,28 @@
       }
       /* 化身が発動しなかったこと・発動確率はログに残さない（タイルの確率バッジのみ） */
     }
-    /* ケイオスマジック形態：ターン開始時・終了時の自動使用（未使用シジルから、最大3回まで） */
+    /* ケイオスマジック形態（Ver. 2026.12.21kで修正）：
+       ターン開始時、シジルをランダムに1種強化し、それを使用する。
+       強化するので固有能力の投射2も発動し、強化後の数値で使用する。
+       ターン終了時の自動使用は廃止。whenLabel が終了時の呼び出しは何もしない
+       （シミュレータ等の旧呼び出し互換）。 */
     function chaosAutoSigil(side, whenLabel){
+      if(whenLabel && whenLabel.indexOf("開始")<0) return;
       var az = azaleaOf(side);
       if(!az || az.downed || az.lv<1 || az.form!=="aza6" || S.winner) return;
-      if((side.sigilAutoCountThisTurn||0) >= 3) return;
-      var pool = SIGIL_IDS.filter(function(id){ return !side.sigilUsedThisTurn[id]; });
-      if(pool.length===0) return;
-      autoUseSigil(side, pool, "ケイオスマジック（"+whenLabel+"）");
+      var id = SIGIL_IDS[Math.floor(Math.random()*SIGIL_IDS.length)];
+      var card = CARD_MAP[id];
+      if(pendingTarget){ pendingTarget = null; banner("化身が優先され、対象選択は取り消されました"); }
+      side.sigilAutoCountThisTurn = (side.sigilAutoCountThisTurn||0) + 1;
+      log("ケイオスマジック：「"+card.name+"」を強化して使用する。", "t", "aza6");
+      enhanceSigil(side, id, "ケイオスマジック");
+      checkWin();
+      if(S.winner) return;
+      log("ケイオスマジック：「"+card.name+"」を使用（現在"+sigilValue(side,id)+"）。", "t", id);
+      banner("ケイオスマジック：「"+card.name+"」を強化して自動使用！");
+      var sigilResult = executeSigil(side, id, null);
+      showAuraCutin(card, az, "ケイオスマジック", sigilResult);
+      checkWin();
     }
     /* 鼓舞の適用：通常出撃の攻撃でのみ、蓄積分を攻撃力（その出撃のみ）と盾へ。
        戦闘カードによる攻撃（黒羽の攻撃を含む）では発動も消費もせず、蓄積は残る。 */
@@ -2976,6 +3030,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       side.deck.push(old); shuffle(side.deck); // 生成カードは選択段階で対象外
       S.mulliganLeft--;
       S.mulliganSel = null;
+      markJustDrawn(drawn);
+      sortHand(side);
       closeCardDetail();
       log("マリガン：「"+old.def.name+"」を引き直した（残り"+S.mulliganLeft+"回）。", "t");
       if(S.mulliganLeft<=0){ finishMulligan(); return; }
@@ -2989,12 +3045,44 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       log("マリガン終了。対戦開始。", "t");
       beginTurn(S.firstKey, true);
     }
+    /* 手札の自動ソート：編成順（ユニットごと）→Lv→種類→カードid→入手順。
+       引いたカードは数瞬だけ浮き上がって光る（justDrawnUntil: uid->期限ms）。 */
+    var justDrawnUntil = {};
+    var TYPE_ORDER = { "法術":0, "戦闘":1, "形態":2, "覚醒":3, "強化":4 };
+    function sortHand(side){
+      if(!side || !side.hand) return;
+      var order = {};
+      side.shiki.forEach(function(sh, i){ order[sh.id] = i; });
+      side.hand.sort(function(a, b){
+        var oa = (order[a.def.owner]==null ? 99 : order[a.def.owner]);
+        var ob = (order[b.def.owner]==null ? 99 : order[b.def.owner]);
+        if(oa!==ob) return oa-ob;
+        if(a.def.lv!==b.def.lv) return a.def.lv-b.def.lv;
+        var ta = TYPE_ORDER[a.def.type]==null ? 9 : TYPE_ORDER[a.def.type];
+        var tb = TYPE_ORDER[b.def.type]==null ? 9 : TYPE_ORDER[b.def.type];
+        if(ta!==tb) return ta-tb;
+        if(a.def.id!==b.def.id) return a.def.id<b.def.id ? -1 : 1;
+        return a.uid-b.uid;
+      });
+    }
+    function markJustDrawn(inst){
+      if(!inst) return;
+      justDrawnUntil[inst.uid] = Date.now() + 1700;
+      setTimeout(function(){ delete justDrawnUntil[inst.uid]; if(typeof render==="function") render(); }, 1750);
+    }
+    function isJustDrawn(inst){
+      return !!(inst && justDrawnUntil[inst.uid] && justDrawnUntil[inst.uid] > Date.now());
+    }
     function drawCards(side, n, silent){
       for(var i=0;i<n;i++){
         if(side.deck.length===0){ if(!silent) log(sideName(side.key)+"の山札が尽きた。"); return; }
         if(side.hand.length>=9){ if(!silent) log(sideName(side.key)+"の手札が上限のため引けない。"); return; }
-        side.hand.push(side.deck.pop());
+        var drawn = side.deck.pop();
+        side.hand.push(drawn);
+        /* 対戦中のドロー（初期手札・マリガン前は除く）は引いたカードを数瞬光らせる */
+        if(side.key==="player" && S && S.phase && S.phase!=="mulligan" && !S.winner) markJustDrawn(drawn);
       }
+      sortHand(side);
     }
 
     /* ============ ターン進行 ============ */
@@ -3088,7 +3176,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(sideName(key)+"はこのターン、レベルアップを2回できる（"+(key===S.secondKey ? "後手の3ターン目" : "先手の7ターン目")+"）。", "t");
       }
       if(!isFirst) drawCards(side, 1, true);
-      /* アザレア：ターンごとの記録を初期化し、ケイオスマジック開始時自動使用→化身判定（+20％） */
+      /* アザレア：ターンごとの記録を初期化し、ケイオスマジック開始時（シジル強化＋使用）→化身判定（+20％） */
       if(key==="player"){
         side.keshinUsedThisTurn = false;
         side.sigilUsedThisTurn = {};
@@ -3544,6 +3632,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
               var pickIdx = candIdx[Math.floor(Math.random()*candIdx.length)];
               var drawn = side.deck.splice(pickIdx,1)[0];
               side.hand.push(drawn);
+              if(key==="player") markJustDrawn(drawn);
+              sortHand(side);
               log(defOf(t).name+"のカード「"+drawn.def.name+"」を引いた。", "good");
             }
           }
@@ -4145,18 +4235,23 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(hitMap["hp:player"]) ps.classList.add("just-hit");
       // 手札：小さなサムネイル（絵のプレースホルダ＋名前＋Lv＋使用可否のみ）
       var hand = document.getElementById("hand");
+      sortHand(S.player);
       if(S.player.hand.length===0){ hand.innerHTML = '<div class="hand-empty">手札がありません。</div>'; }
       else{
         hand.innerHTML = S.player.hand.map(function(inst){
           var c = inst.def; var od = SHIKI_MAP[c.owner];
-          var reason = cardReason("player", inst);
+          /* 明暗は使用可否判定（canPlay：レベル・気絶・対象・鬼火・瞬発の無料条件を含む）と一致させる。
+             マリガン中は全て明るく（引き直し対象として選べるため）。 */
           var usable = S.phase==="main" && !busy && canPlay("player", inst).ok;
-          var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : (c.type==="覚醒" ? " type-awakening" : ""))) + (reason?" off":"") + (usable?" usable":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"") + ((S.phase==="mulligan" && S.mulliganSel===inst.uid)?" mulligan-sel":"");
-          if(selected && selected.kind==="shiki" && selected.side==="player") cls += (c.owner===selected.id ? " owner-match" : " owner-dim");
+          var dimmed = S.phase!=="mulligan" && !usable;
+          var drawnNow = isJustDrawn(inst);
+          var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : (c.type==="覚醒" ? " type-awakening" : ""))) + (dimmed?" off":"") + (usable?" usable":"") + (drawnNow?" just-drawn":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"") + ((S.phase==="mulligan" && S.mulliganSel===inst.uid)?" mulligan-sel":"");
+          if(selected && selected.kind==="shiki" && selected.side==="player" && c.owner===selected.id) cls += " owner-match";
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
             '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) +
+            (drawnNow ? '<span class="drawn-badge">引いた</span>' : '') +
             ((S.phase==="mulligan" && c.token) ? '<span class="mulligan-token-badge">生成・対象外</span>' : '') + '</div>';
         }).join("");
         hand.querySelectorAll(".card").forEach(function(el){ attachCardPointer(el); });
@@ -4643,8 +4738,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function onEndTurn(){
       if(busy || S.phase!=="main" || pendingSigilChoice) return;
       selected = null; pendingTarget = null;
-      /* ケイオスマジック：ターン終了時の自動使用 */
-      chaosAutoSigil(S.player, "ターン終了時");
       if(S.winner){ render(); showGameOver(); return; }
       log("あなたのターン終了。", "t");
       finishTurn("player");
