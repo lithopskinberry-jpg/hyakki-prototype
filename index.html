@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.21f";
+      window.GAME_VERSION = "Ver. 2026.12.21g";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1309,7 +1309,7 @@
       .hand-grid .card.mulligan-sel{ outline:3px solid var(--gold); outline-offset:1px; transform:translateY(-6px); }
       .mulligan-token-badge{ position:absolute; left:50%; bottom:34px; transform:translateX(-50%); z-index:6;
         background:rgba(20,20,32,.88); color:#fff; font-size:.58rem; font-weight:900; border-radius:99px; padding:1px 7px; white-space:nowrap; }
-          /* ===== UI改修 第1段階（Ver. 2026.12.21f）：月夜の庭の背景＋半透明パネル =====
+          /* ===== UI改修 第1段階（Ver. 2026.12.21g）：月夜の庭の背景＋半透明パネル =====
          本家寄りに盤面の密度を下げる。背景画像をステージ全面に敷き、
          パネル類を半透明の濃紺にして月と庭が透けて見えるようにする。
          文字は明るい色＋影で読みやすさを維持。ロジックには触れない。 */
@@ -1363,7 +1363,7 @@
       .banner{ text-shadow:0 1px 4px rgba(0,0,0,.9); }
       .center-col .banner{ background:rgba(16,19,40,.78); }
       .foe-toast{ background:rgba(16,19,40,.92); }
-          /* ===== UI改修 第2段階（Ver. 2026.12.21f）：置き方の整理 =====
+          /* ===== UI改修 第2段階（Ver. 2026.12.21g）：置き方の整理 =====
          中央の戦闘区域を大きく取り、待機列は上下に小さめ、
          HP・鬼火などのステータスは端に寄せる。本家の「中央が空いて月が主役」に寄せる。
          空の戦場スロットはほぼ透明にして背景の月が見えるようにする。ロジック不変。 */
@@ -1413,6 +1413,25 @@
       .hand-grid .card{ flex:0 0 92px; min-width:92px; max-width:92px; }
       /* 化身発動率バッジが見切れないよう前面に */
       .keshin-badge{ z-index:8; }
+
+      /* ===== UI改修 第3段階（Ver. 2026.12.21g）：右側の説明欄を廃止 =====
+         カードと盤面だけで完結させる。説明文・操作ガイドの常時表示はせず、
+         必須操作だけを必要な場面で盤面下中央の小さなドックに出す。
+         ターン終了は右端、HP・鬼火・山札/手札枚数は盤面の端、ログは上部ボタン。 */
+      .center-col .field{ flex:1 1 0; }
+      .action-dock{
+        position:absolute; left:50%; bottom:6px; transform:translateX(-50%); z-index:30;
+        display:flex; align-items:center; gap:6px; max-width:96%;
+        padding:5px 7px; border-radius:99px;
+        background:rgba(14,17,38,.88); border:1px solid rgba(190,200,240,.45);
+        box-shadow:0 4px 18px rgba(0,0,0,.55); backdrop-filter:blur(4px);
+        white-space:nowrap;
+      }
+      .action-dock.hidden{ display:none; }
+      .action-dock .dock-label{ font-size:.72rem; font-weight:900; color:#eef0ff; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+      .action-dock .btn{ min-height:34px; height:34px; padding:3px 12px; font-size:.78rem; border-radius:99px; }
+      .sec-label > span:first-child{ display:none; }
+      .hand-label > span:first-child{ display:inline; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1450,7 +1469,7 @@
             <div class="slot" id="playerBattle"></div>
           </div>
           <div class="banner" id="banner"></div>
-          <div class="action-panel" id="actionPanel"></div>
+          <div class="action-dock hidden" id="actionPanel" aria-live="polite"></div>
           <div class="actrow" id="playerActions"></div>
         </div>
 
@@ -3868,10 +3887,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(prevHp[hk]!==undefined && S[k].hp < prevHp[hk]) hitMap[hk] = prevHp[hk] - S[k].hp;
       });
       document.getElementById("turnLabel").textContent = "第"+S.turn+"ターン";
-      if(S.phase==="mulligan") document.getElementById("phaseLabel").textContent = "マリガン：手札を1枚ずつ引き直せます（残り"+(S.mulliganLeft||0)+"回）";
-      if(S.phase==="levelup") document.getElementById("phaseLabel").textContent = "レベルアップ：光っている式神をタップ（あなたの"+S.player.turns+"ターン目"+((S.player.levelUpsLeft||1)>1 ? "・このターンあと"+S.player.levelUpsLeft+"回" : "")+"）";
-      if(S.phase==="main") document.getElementById("phaseLabel").textContent = "あなたの"+S.player.turns+"ターン目（鬼火 "+S.player.onibi+"/"+(S.player.maxOnibi||2)+"）";
-      if(S.phase==="ai") document.getElementById("phaseLabel").textContent = "相手のターンです（相手の"+S.enemy.turns+"ターン目）";
+      if(S.phase==="mulligan") document.getElementById("phaseLabel").textContent = "マリガン（残り"+(S.mulliganLeft||0)+"回）";
+      if(S.phase==="levelup") document.getElementById("phaseLabel").textContent = "レベルアップ"+((S.player.levelUpsLeft||1)>1 ? "（あと"+S.player.levelUpsLeft+"回）" : "");
+      if(S.phase==="main") document.getElementById("phaseLabel").textContent = "あなたのターン";
+      if(S.phase==="ai") document.getElementById("phaseLabel").textContent = "相手のターン";
       document.getElementById("enemyStatus").innerHTML = statusHtml("enemy");
       document.getElementById("playerStatus").innerHTML = statusHtml("player");
       document.getElementById("playerActions").innerHTML =
@@ -3935,15 +3954,15 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(hl){
         var usableCount = (S.phase==="main" && !busy) ? S.player.hand.filter(function(c){ return canPlay("player", c).ok; }).length : 0;
         hl.textContent = (S.phase==="mulligan")
-          ? "手札（タップで引き直すカードを選択／長押しで詳細）― マリガン残り"+(S.mulliganLeft||0)+"回"
-          : "手札（タップで詳細／上へドラッグで使用）" + (S.phase==="main" ? " ― 使用可能 "+usableCount+"枚" : "");
+          ? "手札 "+S.player.hand.length+"枚・マリガン残り"+(S.mulliganLeft||0)+"回"
+          : "手札 "+S.player.hand.length+"枚" + (S.phase==="main" ? "・使用可能 "+usableCount+"枚" : "");
       }
       // 手札がはみ出す時だけ、右ラベルで横スクロール可能だと知らせる（気づかず見落とすのを防ぐ）
       var hr = document.getElementById("handRightLabel");
       if(hr){
         var hg = document.getElementById("hand");
         var canScroll = hg && hg.scrollWidth > hg.clientWidth + 4;
-        hr.textContent = (canScroll ? "◀ ▶ 横スクロール ／ " : "") + "鬼火1で使用";
+        hr.textContent = canScroll ? "◀ ▶" : "";
       }
       renderPanel();
       // ボタンの有効/無効。鬼火0なら「押してよい」ことを明示する
@@ -3975,104 +3994,58 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var sortieTxt = S.player.sortied ? "出撃：済み" : ((S.player.onibi>0 || dashReady) ? "出撃：できます" : "出撃：鬼火不足");
       return '<span class="now-status">いまの状況 ― 鬼火 '+S.player.onibi+"/"+(S.player.maxOnibi||2)+" ／ "+sortieTxt+" ／ 使えるカード "+usableN+"枚</span>";
     }
+    /* 右側の説明欄は廃止。必須操作だけを、必要な場面で盤面下中央の小さなドックに出す。
+       説明文・操作ガイドは常時表示しない（遊び方はタイトル／上部ボタンから）。 */
     function renderPanel(){
       var p = document.getElementById("actionPanel");
       if(!p || !S) return;
+      function hide(){ p.innerHTML = ""; p.className = "action-dock hidden"; }
+      function show(html){ p.innerHTML = html; p.className = "action-dock"; }
       if(S.phase==="mulligan"){
         var selInst = null;
         S.player.hand.forEach(function(c){ if(c.uid===S.mulliganSel) selInst=c; });
-        p.innerHTML = "<h3>マリガン（残り"+(S.mulliganLeft||0)+"回）</h3>" +
-          "<p>手札を見て、引き直したいカードをタップで選んでください。デッキから先に1枚引いてから、選んだカードをデッキに戻します（同じカードは引き直しません）。最大3回まで、途中で確定もできます。生成カード（鴉羽・炎の羽）は対象外です。長押しでカード詳細が見られます。</p>" +
-          (selInst ? '<p class="sub" style="font-weight:900;">選択中：「'+esc(selInst.def.name)+'」（'+esc(SHIKI_MAP[selInst.def.owner].name)+' Lv'+selInst.def.lv+'）</p>' : '<p class="sub">まだ選んでいません。</p>') +
-          '<div class="btns">' +
-          '<button class="btn primary" type="button" '+(selInst?"":"disabled")+' onclick="doMulligan()">選んだカードを引き直す</button>' +
-          '<button class="btn" type="button" onclick="finishMulligan()">'+((S.mulliganLeft||0)>=3 ? "マリガンしないで開始" : "この手札で開始")+'</button>' +
-          "</div>" + recentLogHtml();
-        return;
-      }
-      if(S.phase==="levelup" && !busy){
-        var lvLeft = S.player.levelUpsLeft || 1;
-        p.innerHTML = "<h3>レベルアップ"+(lvLeft>1 ? "（このターンは2回できます）" : "")+"</h3>" + foeCardHtml() + "<p>光っている式神をタップするとレベルが上がります。手札と相手の式神を見ながら選んでください。</p>" +
-          (lvLeft>1 ? '<p class="sub" style="font-weight:900;">このターンはレベルアップを2回できます。1体選んだら、続けて2体目をタップしてください。1体目で全員が次の段階に届けば、2体目ではその次の段階も選べます。</p>' : "") +
-          '<p class="sub" style="font-weight:900;">'+esc(tierGoalText(S.player))+'</p>' +
-          '<p class="sub" style="font-weight:900;">レベルアップは必須です。光っている式神から必ず1体選んでください。</p>' + recentLogHtml();
+        show('<span class="dock-label">マリガン残り'+(S.mulliganLeft||0)+'回'+(selInst ? '：「'+esc(selInst.def.name)+'」' : '')+'</span>' +
+          '<button class="btn primary" type="button" '+(selInst?"":"disabled")+' onclick="doMulligan()">引き直す</button>' +
+          '<button class="btn" type="button" onclick="finishMulligan()">'+((S.mulliganLeft||0)>=3 ? "マリガンしないで開始" : "この手札で開始")+'</button>');
         return;
       }
       if(pendingSigilChoice){
-        p.innerHTML = '<h3 class="target-banner">強化するシジルを選んでください</h3>' +
-          '<p>「天上の署名」：シジルを1種選んで強化します（強化のたび投射2が発動します）。</p>' +
-          '<div class="btns">' +
+        show('<span class="dock-label">強化するシジル</span>' +
           SIGIL_IDS.map(function(sid){
             var c2 = CARD_MAP[sid];
             var cur = sigilValue(S.player, sid);
             var nxt = cur + 1;
-            var lbl = sid==="aza1" ? cur+"→"+nxt+"ダメージ" : sid==="aza2" ? cur+"→"+nxt+"回復" : "鼓舞+"+cur+"→+"+nxt+"蓄積";
+            var lbl = sid==="aza1" ? cur+"→"+nxt : sid==="aza2" ? cur+"→"+nxt : "+"+cur+"→+"+nxt;
             return '<button class="btn primary" type="button" onclick="chooseSigilEnhance(\''+sid+'\')">'+esc(c2.name)+'（'+lbl+'）</button>';
-          }).join("") + '</div>' + recentLogHtml();
+          }).join(""));
         return;
       }
       if(pendingTarget){
         var pt = pendingTarget.card;
-        p.innerHTML = '<h3 class="target-banner">対象を選んでください</h3><p>「'+pt.name+"」："+
-          (pt.target==="stunnedAlly" ? "気絶中の味方式神（緑枠の式神）をタップ。" :
-           pt.target==="unit1" ? "対象のユニット（緑枠の式神）をタップ。味方・相手、待機・戦場のどちらでも選べます。" :
-           pt.target==="enemy1" ? "対象の敵ユニット（緑枠の敵）をタップ。待機・戦場どちらでも選べます。" :
-           pt.target==="enemyOrPlayer" ? "対象の相手ユニット（緑枠の敵）をタップ。相手プレイヤー本体を狙う場合は下のボタン。" :
-           pt.target==="allyOrPlayer" ? "対象の味方式神（緑枠の式神）をタップ。本体を回復する場合は下のボタン。" :
-           (pt.fx && pt.fx.kurohaAttack) ? "攻撃と体力+1を与えて攻撃させる味方ユニット（緑枠の式神）をタップ。気絶中・レベルなしは選べません。戦場の味方も選べます。" :
-           (pt.fx && pt.fx.drawAllyCard) ? "カードを引きたい味方キャラ（緑枠の式神）をタップ。そのキャラのカードを山札からランダムに1枚引きます。" :
-           "対象の味方式神（緑枠の式神）をタップ。") +
-          '</p><div class="btns">' +
-          (pt.target==="allyOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetPlayerBody()">本体を回復する（現在HP '+S.player.hp+'）</button>' : '') +
-          (pt.target==="enemyOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetEnemyBody()">相手本体に'+(pt.fx && pt.fx.sigil ? sigilValue(S.player, pt.fx.sigil) : 2)+'ダメージ（現在HP '+S.enemy.hp+(S.enemy.playerShield>0 ? '／本体シールド'+S.enemy.playerShield : '')+'）</button>' : '') +
-          '<button class="btn" type="button" onclick="cancelTarget()">キャンセル</button></div>';
+        show('<span class="dock-label">「'+esc(pt.name)+'」の対象</span>' +
+          (pt.target==="allyOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetPlayerBody()">本体を回復（HP '+S.player.hp+'）</button>' : '') +
+          (pt.target==="enemyOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetEnemyBody()">相手本体に'+(pt.fx && pt.fx.sigil ? sigilValue(S.player, pt.fx.sigil) : 2)+'ダメージ（HP '+S.enemy.hp+(S.enemy.playerShield>0 ? '／盾'+S.enemy.playerShield : '')+'）</button>' : '') +
+          '<button class="btn" type="button" onclick="cancelTarget()">キャンセル</button>');
         return;
       }
-      if(selected && selected.kind==="card"){
+      if(selected && selected.kind==="card" && S.phase==="main" && !busy){
         var inst = null;
         S.player.hand.forEach(function(c){ if(c.uid===selected.uid) inst=c; });
-        if(inst){
-          var c = inst.def; var od = SHIKI_MAP[c.owner];
-          var r = canPlay("player", inst);
-          var canUse = S.phase==="main" && !busy && r.ok;
-          p.innerHTML = "<h3>"+c.name+' <span class="sub">'+od.name+" ／ Lv"+c.lv+" ／ "+c.type+" ／ 鬼火"+cardCostInfo(S.player, c).cost+"</span></h3><p>"+esc(displayText(c))+"</p>" +
-            '<div class="btns"><button class="btn primary" type="button" '+(canUse?"":"disabled")+' onclick="onUseCard()">このカードを使う</button>' +
-            (canUse?"":'<span class="reason-inline">今は使えません：'+(S.phase==="levelup"?"レベルアップを選んでください":(S.phase!=="main"?"あなたのターンではありません":esc(r.reason)))+"</span>")+"</div>" + recentLogHtml();
+        if(inst && canPlay("player", inst).ok){
+          show('<span class="dock-label">「'+esc(inst.def.name)+'」</span>' +
+            '<button class="btn primary" type="button" onclick="onUseCard()">使う（鬼火'+cardCostInfo(S.player, inst.def).cost+'）</button>');
           return;
         }
       }
-      if(selected && selected.kind==="shiki"){
-        var side = S[selected.side]; var s = getShiki(side, selected.id); var d = defOf(s);
-        var html = "<h3>"+d.name+' <span class="sub">'+lvText(s)+" ／ 攻"+effAtk(s)+" ／ HP"+s.cur+"/"+effMaxHp(s)+(side.battle===s.id?" ／ 戦場":" ／ 待機")+(s.form?" ／ 形態中":"")+(s.awakened?" ／ 覚醒":"")+"</span></h3><p>能力："+esc(d.passive)+"</p>";
-        if(s.lv<1) html += '<p class="sub" style="font-weight:900;">レベルなし：この式神は出撃できず、この式神のカードも使えません。ターン開始のレベルアップでLv1にすると使えるようになります。</p>';
-        if(selected.side==="player" && S.phase==="main" && !busy){
-          var cs = canSortie("player", s.id);
-          if(cs.ok){
-            var foeB = battleShiki(S.enemy);
-            var preview = foeB
-              ? "攻撃先（赤枠）："+defOf(foeB).name+"と戦闘 ― 攻"+effAtk(s)+"を与え、反撃 攻"+effAtk(foeB)+"を受ける"
-              : "攻撃先（赤枠）：相手本体へ直接 "+effAtk(s)+" ダメージ"+(S.enemy.playerShield>0 ? "（本体シールド"+S.enemy.playerShield+"が先に受ける）" : "");
-            if(s.form==="lun6") preview += "／連撃で2回攻撃（1回目は反撃なし）";
-            html += '<p class="sub" style="font-weight:900;">'+esc(preview)+"</p>";
-          }
-          html += '<div class="btns"><button class="btn blue" type="button" '+(cs.ok?"":"disabled")+' onclick="onSortie(\''+s.id+'\')">出撃して攻撃（鬼火'+(s.dash?0:1)+'）</button>' +
-            (cs.ok?"":'<span class="reason-inline">出撃できません：'+esc(cs.reason)+"</span>")+"</div>";
+      if(selected && selected.kind==="shiki" && selected.side==="player" && S.phase==="main" && !busy){
+        var s2 = getShiki(S.player, selected.id);
+        if(s2 && canSortie("player", s2.id).ok){
+          show('<span class="dock-label">'+esc(defOf(s2).name)+'</span>' +
+            '<button class="btn blue" type="button" onclick="onSortie(\''+s2.id+'\')">出撃して攻撃（鬼火'+(s2.dash?0:1)+'）</button>');
+          return;
         }
-        p.innerHTML = html + recentLogHtml(); return;
       }
-      var hint;
-      if(S.phase!=="main" || busy){
-        hint = "相手のターンです。相手の出撃とカード使用が終わるまでお待ちください。";
-      } else if(!S.player.sortied && (S.player.onibi>0 || S.player.shiki.some(function(s){ return s.dash && !s.downed && s.lv>=1 && !s.dazed; }))){
-        hint = "緑枠＋「出撃可」の式神は、上へドラッグでそのまま出撃（攻撃）できます。タップで選んで攻撃先を確認してから出撃もできます（鬼火1。疾走のルーナは鬼火0）。手札はタップで詳細、上へドラッグで使用できます。";
-      } else if(S.player.hand.some(function(c){ return canPlay("player", c).ok; })){
-        hint = "使えるカードは緑枠で明るく、使えないカードは暗く表示されます（カード右上の名前が所有式神です）。タップで詳細、上へドラッグで使用。式神をタップすると、その式神の手札が金枠で光ります。";
-      } else if(S.player.onibi<=0){
-        hint = "鬼火が0です。右下の「ターン終了」を押してください。";
-      } else {
-        hint = "このターンにできることは残っていません。「ターン終了」を押してください。";
-      }
-      p.innerHTML = "<h3>操作</h3>" + nowStatusHtml() + "<p>"+hint+"</p>" + foeCardHtml() + recentLogHtml();
+      hide();
     }
 
     /* ============ プレイヤー操作 ============ */
