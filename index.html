@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.22j";
+      window.GAME_VERSION = "Ver. 2026.12.22k";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1768,6 +1768,13 @@
       .choice-sub{ font-size:.78rem; color:var(--ink-dim); font-weight:700; margin:0 0 10px; }
       .choice-btns{ display:flex; flex-direction:column; gap:8px; }
       .choice-btns .btn{ width:100%; min-height:48px; font-size:.98rem; }
+      /* Ver. 2026.12.22k：山札・手札枚数をHP欄に戻す（鬼火は左の既存表示のみ） */
+      .deck-hand-count{
+        display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+        background:rgba(190,200,240,.2); border:1px solid rgba(190,200,240,.5);
+        color:#eef0ff; font-weight:900; font-size:.74rem; border-radius:99px; padding:2px 9px;
+        font-variant-numeric:tabular-nums;
+      }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -4422,13 +4429,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(key==="player"){ for(var i=0;i<maxO;i++) pips += '<span class="onibi-flame'+(i<side.onibi?" on":" off")+'" aria-hidden="true">🔥</span>'; }
       var shieldHtml = side.playerShield>0 ? '<span class="player-shield shield-big" title="本体の盾'+side.playerShield+'" aria-label="本体の盾'+side.playerShield+'">'+BMOD_SHIELD+'<b>'+side.playerShield+'</b></span>' : '';
       if(key==="player" && side.kobi>0) shieldHtml += '<span class="player-shield" title="鼓舞の蓄積（次の出撃で攻撃力と盾になる）">鼓舞 '+side.kobi+'/'+side.kobi+'</span>';
+      var countsHtml = '<span class="deck-hand-count" aria-label="山札 '+side.deck.length+'枚、手札 '+side.hand.length+'枚">山札 '+side.deck.length+'枚 ／ 手札 '+side.hand.length+'枚</span>';
       return (hitMap["hp:"+key] ? '<span class="dmg-float status-dmg">-'+hitMap["hp:"+key]+'</span>' : '') +
         '<span class="who">'+(key==="enemy"?"相手":"あなた")+'<span class="mini">（'+(S.firstKey===key?"先手":"後手")+'）</span></span>' +
         '<span class="hpnum">HP '+side.hp+'</span>' +
         '<div class="hpbar"><div class="track"><div class="fill" style="width:'+pct+'%"></div></div></div>' +
         '<span class="status-sub">' + shieldHtml +
-        (key==="player" ? '<span class="onibi-row" title="鬼火" aria-label="鬼火 残り'+side.onibi+'個"><span class="onibi-label">鬼火</span>'+pips+'<span class="onibi-num">'+side.onibi+'<small>/'+maxO+'</small></span></span>'
-                        : '<span class="hand-count" aria-label="相手の手札 '+side.hand.length+'枚">手札 '+side.hand.length+'枚</span>') + '</span>';
+        (key==="player" ? '<span class="onibi-row" title="鬼火" aria-label="鬼火 残り'+side.onibi+'個"><span class="onibi-label">鬼火</span>'+pips+'<span class="onibi-num">'+side.onibi+'<small>/'+maxO+'</small></span></span>' : '') +
+        countsHtml + '</span>';
     }
     function cardReason(key, inst){
       if(key!=="player") return "";
