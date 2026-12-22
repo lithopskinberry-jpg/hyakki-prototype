@@ -3768,6 +3768,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(wasAwakened
           ? defOf(owner).name+"は覚醒を重ねがけした（"+owner.awakenCount+"回目）。攻撃+"+(fx.awaken.atk||0)+"・体力+"+(fx.awaken.hp||0)+"のみ重なり、能力はそのまま。"
           : defOf(owner).name+"が覚醒した！ 攻撃+"+(fx.awaken.atk||0)+"・体力+"+(fx.awaken.hp||0)+"（永続）。", "good");
+        if(!wasAwakened && owner.id==="luna") side.lunaBattleHaste = false; // 覚醒で基本能力（瞬発付与）が置き換わるため付与済みも消える
         if(!wasAwakened && fx.dash && grantLunaDash(owner)) log("覚醒したルーナ：疾走を得た（出撃に鬼火を消費しない）。", "good");
         if(!wasAwakened && fx.guts){ owner.guts = true; log(defOf(owner).name+"は根性を得た。", "good"); }
       }
