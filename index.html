@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.22d";
+      window.GAME_VERSION = "Ver. 2026.12.22e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -2559,10 +2559,11 @@
       if(added.length<n) log("手札が上限のため、ルーナの戦闘カードは"+added.length+"枚までしか加わらなかった。");
     }
     /* ルーナの能力／覚醒「冬の女王」：相手プレイヤーに戦闘ダメージ（本体シールドを抜けてHPに入った分）を与えたとき、
-       このターンの間、彼女の戦闘カードは瞬発を得る。覚醒中はさらに鬼火を消費しない（全無料）。 */
+       このターンの間、彼女の戦闘カードは瞬発を得る。覚醒後は基本能力が覚醒能力に置き換わり、
+       瞬発付与は消えて、戦闘カードは鬼火を消費しない（全無料）だけになる。 */
     function noteLunaPlayerCombatDamage(side, att, hpDamage){
       if(!att || att.id!=="luna" || att.lv<1 || !(hpDamage>0)) return;
-      if(!side.lunaBattleHaste){
+      if(!att.awakened && !side.lunaBattleHaste){
         side.lunaBattleHaste = true;
         log("ルーナの能力：相手プレイヤーに戦闘ダメージを与えたため、このターンの間、ルーナの戦闘カードは瞬発を得る。", "good");
       }
@@ -2604,13 +2605,17 @@
       if(!az || az.downed || az.lv<1) return false;
       return !!(az.awakened || az.form==="aza5" || az.form==="aza6");
     }
-    /* シジル強化＋固有能力の投射2（戦闘区域の敵優先、いなければ相手プレイヤー） */
+    /* シジル強化＋固有能力の投射2（戦闘区域の敵優先、いなければ相手プレイヤー）。
+       覚醒後は基本能力が覚醒能力に置き換わるため、投射は発動しない
+       （覚醒カード使用時の全シジル強化でも飛ばない）。 */
     function enhanceSigil(side, id, why){
       if(!side || SIGIL_IDS.indexOf(id)<0) return;
       side.sigilUp[id] = (side.sigilUp[id]||0) + 1;
       var card = CARD_MAP[id];
       log("シジル強化：「"+card.name+"」が強化された（現在"+sigilValue(side,id)+(id==="aza3" ? "蓄積" : "")+"）"+(why ? "（"+why+"）" : "")+"。", "good", id);
       if(S.winner) return;
+      var az = azaleaOf(side);
+      if(az && az.awakened) return;
       var foe = S[foeKey(side.key)];
       var fb = battleShiki(foe);
       log("アザレアの能力：シジル強化により投射2。", "dmg");
@@ -3239,17 +3244,19 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!S.winner) damagePlayer(foe, seaDmg, "母なる海");
       motherSeaGuard = false;
     }
-    /* モモノの回復：超過分は盾になる。覚醒後はさらに攻撃力にもなる（盾は二重にしない） */
+    /* モモノの回復：超過分は盾になる（基本能力）。
+       覚醒後は基本能力が覚醒能力に置き換わり、超過分は攻撃力と盾になる（本体は盾のみ）。 */
     function momonoOverheal(side, target, excess, isPlayer){
       if(excess<=0) return;
       var mom = getShiki(side, "momono");
       if(!mom || mom.lv<1) return;
+      var who = mom.awakened ? "覚醒したモモノ" : "モモノの能力";
       if(isPlayer){
         side.playerShield = Math.min(8, side.playerShield + excess);
-        log("モモノの能力：回復の超過分"+excess+"が本体盾になった（現在"+side.playerShield+"）。", "good");
+        log(who+"：回復の超過分"+excess+"が本体盾になった（現在"+side.playerShield+"）。", "good");
       } else if(target && !target.downed){
         target.shield = Math.min(8, target.shield + excess);
-        log("モモノの能力：回復の超過分"+excess+"が"+defOf(target).name+"の盾になった（現在"+target.shield+"）。", "good");
+        log(who+"：回復の超過分"+excess+"が"+defOf(target).name+"の盾になった（現在"+target.shield+"）。", "good");
         if(mom.awakened){
           target.bonus = (target.bonus||0) + excess;
           log("覚醒したモモノ："+defOf(target).name+"の攻撃+"+excess+"。", "good");
@@ -3340,12 +3347,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         target.cur += healed;
         log(defOf(target).name+"が"+healed+"回復（HP "+target.cur+"）。", "good");
         // ハーゼルの能力：味方を回復したとき、その味方の攻撃+1（回復が実際に起きたときだけ）。
-        // 覚醒後はさらに、その味方が永続的に攻撃と体力+1される（気絶しても残る）
+        // 覚醒後は基本能力が覚醒能力に置き換わり、攻撃+1は消えて永続的に攻撃と体力+1だけになる
         if(healSource==="hazel"){
           var hz = getShiki(side,"hazel");
           if(hz && hz.lv>=1){
-            target.bonus += 1;
-            log("ハーゼルの能力："+defOf(target).name+"の攻撃+1。", "good");
+            if(!hz.awakened){
+              target.bonus += 1;
+              log("ハーゼルの能力："+defOf(target).name+"の攻撃+1。", "good");
+            }
             if(hz.awakened){
               target.permAtk = (target.permAtk||0) + 1;
               target.permHp = (target.permHp||0) + 1;
@@ -3396,11 +3405,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var wasNone = s.lv<1;
       s.lv++;
       log(sideName(key)+"は"+defOf(s).name+"を"+(wasNone ? "Lv1にした（出撃とカードが使えるようになった）" : "Lv"+s.lv+"に上げた")+"。", "t");
-      if(s.id==="morrigan"){
+      // 覚醒後は基本能力が覚醒能力に置き換わるため、レベルアップ時の生成は起きない
+      if(s.id==="morrigan" && !s.awakened){
         log("モリガンの能力：レベルアップで生成カード「鴉羽」を加える。", "good");
         addKarasuha(side, 1);
       }
-      if(s.id==="pyra"){
+      if(s.id==="pyra" && !s.awakened){
         log("ピュラの能力：レベルアップで生成カード「炎の羽」を加える。", "good");
         addHane(side, 1);
       }
@@ -4474,7 +4484,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         }
       }
     }
-    /* ユニット詳細：タップで左パネルに絵・基本能力・形態・覚醒を表示する */
+    /* ユニット詳細：タップで左パネルに絵・能力・形態を表示する。
+       覚醒後は基本能力が覚醒能力に置き換わるので、基本能力は出さず覚醒能力だけを表示する。形態は別枠。 */
     function unitDetailHtml(sideKey, s){
       var d = defOf(s);
       var art = artOf(s);
@@ -4487,12 +4498,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>') + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
         '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? ' ／ 気絶中（あと'+Math.max(1,s.stun)+'ターン）' : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+'</p>' +
-        '<p class="cdp-sec">基本能力</p><p class="cdp-text">'+esc(d.passive)+'</p>';
+        ((s.awakened && awkCard)
+          ? '<p class="cdp-sec">覚醒能力「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(displayText(awkCard))+'</p>'
+          : '<p class="cdp-sec">基本能力</p><p class="cdp-text">'+esc(d.passive)+'</p>');
       if(formCard){
         html += '<p class="cdp-sec">形態「'+esc(formCard.name)+'」</p><p class="cdp-text">'+esc(displayText(formCard))+'</p>';
-      }
-      if(s.awakened && awkCard){
-        html += '<p class="cdp-sec">覚醒「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(displayText(awkCard))+'</p>';
       }
       return html;
     }
