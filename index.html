@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.22f";
+      window.GAME_VERSION = "Ver. 2026.12.22g";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1504,7 +1504,7 @@
       /* 引いたカード：数瞬だけ浮き上がって光り、「引いた」バッジで分かる */
       .hand-grid .card.just-drawn{
         z-index:6;
-        animation:justDrawn 1.7s ease-out;
+        animation:justDrawn .8s ease-out;
         box-shadow:0 0 0 3px rgba(255,215,90,.95), 0 0 18px 5px rgba(255,200,60,.75), var(--shadow);
       }
       .hand-grid .card.just-drawn.shape-battle, .hand-grid .card.just-drawn.shape-form{
@@ -1622,7 +1622,7 @@
       /* 中央：相手待機／戦闘区域／自分待機の3段 */
       .board{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
       .enemy-col,.player-col{
-        flex:none; height:96px; display:grid; column-gap:6px; row-gap:1px;
+        flex:none; height:92px; display:grid; column-gap:6px; row-gap:1px;
         grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
         grid-template-areas:"label" "grid";
       }
@@ -1640,14 +1640,14 @@
       }
       .center-main .banner:empty{ display:none; }
       /* 手札：下中央に扇形 */
-      .hand-area{ flex:none; height:126px; display:flex; flex-direction:column; gap:1px; position:relative; overflow:visible; }
+      .hand-area{ flex:none; height:140px; display:flex; flex-direction:column; gap:1px; position:relative; overflow:visible; }
       .hand-label{ flex:none; font-size:.62rem; }
       .hand-grid{
         flex:1 1 auto; min-height:0; display:flex; justify-content:center; align-items:flex-end;
         overflow:visible; padding:10px 4px 2px;
       }
       .hand-grid .card{
-        flex:0 0 88px; min-width:88px; max-width:88px; height:104px; position:relative;
+        flex:0 0 96px; min-width:96px; max-width:96px; height:116px; position:relative;
         margin-left:var(--fan-overlap,0px);
         transform:rotate(var(--fan-rot,0deg)) translateY(var(--fan-y,0px));
         transform-origin:50% 118%;
@@ -1695,6 +1695,18 @@
       .right-col #playerActions{ flex:none; display:flex; margin:0; }
       .right-col #playerActions .btn{ flex:1; height:52px; min-height:52px; font-size:1rem; white-space:nowrap; }
       .enemy-col .sec-label > span:first-child, .player-col .sec-label > span:first-child{ display:inline; }
+      /* Ver. 2026.12.22g：レベルなしユニットは少し薄暗く（気絶の灰色＋砂時計とは区別）。
+         レベルアップ選択で光る間は明るさを戻す。 */
+      .shiki.no-level .p-art img.p-img, .shiki.no-level .p-art .p-kanji,
+      .slot-art-main.no-level img.p-img, .slot-art-main.no-level .p-kanji{
+        filter:brightness(.6) saturate(.72);
+      }
+      .shiki.no-level .nm, .shiki.no-level .p-stats{ opacity:.72; }
+      .shiki.no-level.lvup-ready .p-art img.p-img, .shiki.no-level.lvup-ready .p-art .p-kanji{ filter:none; }
+      .shiki.no-level.lvup-ready .nm, .shiki.no-level.lvup-ready .p-stats{ opacity:1; }
+      /* 手札バッジを少し大きく */
+      .hand-grid .card .lv-badge{ font-size:.72rem; padding:1px 7px; }
+      .hand-grid .card .owner-badge{ font-size:.68rem; padding:1px 7px; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -3204,8 +3216,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     function markJustDrawn(inst){
       if(!inst) return;
-      justDrawnUntil[inst.uid] = Date.now() + 1700;
-      setTimeout(function(){ delete justDrawnUntil[inst.uid]; if(typeof render==="function") render(); }, 1750);
+      justDrawnUntil[inst.uid] = Date.now() + 800;
+      setTimeout(function(){ delete justDrawnUntil[inst.uid]; if(typeof render==="function") render(); }, 850);
     }
     function isJustDrawn(inst){
       return !!(inst && justDrawnUntil[inst.uid] && justDrawnUntil[inst.uid] > Date.now());
@@ -4237,7 +4249,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function shikiTileHtml(sideKey, s){
       var d = defOf(s);
       var isBattle = S[sideKey].battle===s.id;
-      var cls = "shiki" + (s.downed?" downed":"") + (isBattle?" inbattle":"") + auraCls(s);
+      var cls = "shiki" + (s.lv<1?" no-level":"") + (s.downed?" downed":"") + (isBattle?" inbattle":"") + auraCls(s);
       if(selected && selected.kind==="shiki" && selected.side===sideKey && selected.id===s.id) cls += " sel";
       if(sideKey==="player" && S.phase==="main" && !busy && canSortie("player", s.id).ok) cls += " sortie-ready";
       var isLvupReady = false, isLvupRec = false;
@@ -4295,7 +4307,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       return (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (downMap[sideKey+":"+s.id] ? '<span class="down-burst">気絶！</span>' : '') +
         '<span class="tag">'+(sideKey==="enemy"?"相手の戦場":"あなたの戦場")+'</span>' +
-        '<div class="p-art slot-art-main'+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
+        '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+
           '<div class="slot-name-overlay"><span class="slot-name">'+d.name+'</span><span class="slot-lv">'+lvText(s)+'</span></div>'+
           stunOverlayHtml(s)+'<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:25px"':'')+'>'+chipsHtml(s)+'</div>'+keshinBadgeHtml(s)+'</div>' +
         '<div class="p-stats"><span class="p-atk"><i>攻</i><b>'+effAtk(s)+'</b></span><span class="p-hp-wrap">'+shieldBadgeHtml(s)+'<span class="p-hp"><i>HP</i><b>'+s.cur+'</b><small>/'+maxHp+'</small></span></span></div>' +
@@ -4410,8 +4422,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(S.player.hand.length===0){ hand.innerHTML = '<div class="hand-empty">手札がありません。</div>'; }
       else{
         var hn = S.player.hand.length;
-        var fanStep = hn>1 ? Math.min(88, (648-88)/(hn-1)) : 88;
-        hand.style.setProperty("--fan-overlap", (fanStep-88)+"px");
+        var fanStep = hn>1 ? Math.min(96, (656-96)/(hn-1)) : 96;
+        hand.style.setProperty("--fan-overlap", (fanStep-96)+"px");
         hand.innerHTML = S.player.hand.map(function(inst, hi){
           var c = inst.def; var od = SHIKI_MAP[c.owner];
           /* 明暗は使用可否判定（canPlay：レベル・気絶・対象・鬼火・瞬発の無料条件を含む）と一致させる。
@@ -4422,8 +4434,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : (c.type==="覚醒" ? " type-awakening" : ""))) + (dimmed?" off":"") + (usable?" usable":"") + (drawnNow?" just-drawn":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"") + ((S.phase==="mulligan" && S.mulliganSel===inst.uid)?" mulligan-sel":"");
           if(selected && selected.kind==="shiki" && selected.side==="player" && c.owner===selected.id) cls += " owner-match";
           var fanMid = (hn-1)/2;
-          var fanRot = hn>1 ? ((hi-fanMid)/Math.max(1,fanMid)) * Math.min(17, 3.4*hn) : 0;
-          var fanY = hn>1 ? Math.pow(Math.abs(hi-fanMid)/Math.max(1,fanMid), 2) * 13 : 0;
+          var fanRot = hn>1 ? ((hi-fanMid)/Math.max(1,fanMid)) * Math.min(9, 1.6*hn) : 0;
+          var fanY = hn>1 ? Math.pow(Math.abs(hi-fanMid)/Math.max(1,fanMid), 2) * 7 : 0;
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" style="--fan-rot:'+fanRot.toFixed(1)+'deg;--fan-y:'+fanY.toFixed(1)+'px;z-index:'+(hi+1)+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
@@ -4444,10 +4456,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       updateLogBadge();
       var slg = document.getElementById("sideLog");
       if(slg){
-        var sNear = slg.scrollHeight - slg.scrollTop - slg.clientHeight < 60;
-        var sKeep = slg.scrollTop;
         slg.innerHTML = logs.map(logEntryHtml).join("");
-        slg.scrollTop = sNear ? slg.scrollHeight : sKeep;
+        /* 右ログは常に最新（今の戦況）が見える位置へ追従する */
+        slg.scrollTop = slg.scrollHeight;
       }
       var sinfo = document.getElementById("sideInfo");
       if(sinfo){
