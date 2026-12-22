@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.22e";
+      window.GAME_VERSION = "Ver. 2026.12.22f";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -1590,6 +1590,111 @@
       @media (prefers-reduced-motion: reduce){
         .just-hit, .just-downed, .dmg-float, .down-burst{ animation:none !important; }
       }
+
+      /* ===== Ver. 2026.12.22f UI試作：左=詳細／中央=待機・戦闘・待機＋扇形手札／右=ログ =====
+         参考画面の形に寄せる。左上=相手HP・左下=自分HP、その間が詳細パネル常時表示。
+         右はターン表示・ボタン・対戦ログ常時表示・山札/鬼火・ターン終了。
+         22eのバックアップから戻せる前提の試作。ロジックは不変（ルール2点を除く）。 */
+      .wrap{
+        display:grid; grid-template-columns:198px minmax(0,1fr) 198px;
+        grid-template-rows:minmax(0,1fr); gap:5px; padding:5px 6px;
+      }
+      .left-col,.right-col{ display:flex; flex-direction:column; gap:5px; min-height:0; min-width:0; }
+      .center-main{ position:relative; display:flex; flex-direction:column; gap:4px; min-height:0; min-width:0; }
+      /* 左：HP隅＋詳細パネル常時表示 */
+      .left-col .statusbar{
+        flex:none; display:flex; flex-direction:column; align-items:stretch; justify-content:center;
+        gap:2px; padding:5px 8px; height:auto;
+      }
+      .left-col .statusbar .who{ font-size:.84rem; }
+      .left-col .statusbar .hpnum{ font-size:1.06rem; }
+      .left-col .statusbar .hpbar{ flex:none; width:100%; }
+      .left-col .status-sub{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-height:22px; }
+      .left-col .onibi-row{ flex:1; justify-content:center; margin:0; }
+      .card-detail-panel{
+        position:relative; left:auto; top:auto; z-index:5; width:auto; flex:1 1 auto; min-height:0;
+        max-height:none; overflow-y:auto;
+      }
+      .card-detail-panel.hidden{ display:block; }
+      .cdp-placeholder{ color:#c9d2f2; font-size:.8rem; line-height:1.6; text-align:center; padding:26px 6px; }
+      .cdp-art{ height:186px; }
+      .cdp-art.unit-art{ height:158px; }
+      /* 中央：相手待機／戦闘区域／自分待機の3段 */
+      .board{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+      .enemy-col,.player-col{
+        flex:none; height:96px; display:grid; column-gap:6px; row-gap:1px;
+        grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+        grid-template-areas:"label" "grid";
+      }
+      .enemy-col .sec-label,.player-col .sec-label{ grid-area:label; }
+      #enemyShiki,#playerShiki{ grid-area:grid; }
+      .center-col{ flex:1 1 auto; min-height:0; display:flex; position:relative; }
+      .center-col .field{ flex:1 1 auto; height:100%; }
+      .slot{ max-width:236px; }
+      .center-main .banner{
+        position:absolute; top:2px; left:50%; transform:translateX(-50%); z-index:35;
+        width:max-content; max-width:97%; margin:0; padding:2px 12px;
+        background:rgba(16,19,40,.85); border:1px solid rgba(190,200,240,.45); border-radius:99px;
+        box-shadow:var(--shadow); font-size:.76rem; font-weight:800; white-space:nowrap;
+        overflow:hidden; text-overflow:ellipsis; min-height:0; text-align:center;
+      }
+      .center-main .banner:empty{ display:none; }
+      /* 手札：下中央に扇形 */
+      .hand-area{ flex:none; height:126px; display:flex; flex-direction:column; gap:1px; position:relative; overflow:visible; }
+      .hand-label{ flex:none; font-size:.62rem; }
+      .hand-grid{
+        flex:1 1 auto; min-height:0; display:flex; justify-content:center; align-items:flex-end;
+        overflow:visible; padding:10px 4px 2px;
+      }
+      .hand-grid .card{
+        flex:0 0 88px; min-width:88px; max-width:88px; height:104px; position:relative;
+        margin-left:var(--fan-overlap,0px);
+        transform:rotate(var(--fan-rot,0deg)) translateY(var(--fan-y,0px));
+        transform-origin:50% 118%;
+      }
+      .hand-grid .card:first-child{ margin-left:0; }
+      .hand-grid .card.sel{
+        transform:rotate(var(--fan-rot,0deg)) translateY(calc(var(--fan-y,0px) - 12px));
+      }
+      .hand-grid .card.mulligan-sel{
+        transform:rotate(var(--fan-rot,0deg)) translateY(calc(var(--fan-y,0px) - 10px));
+      }
+      .hand-grid .card.dragging{ z-index:60 !important; }
+      /* 右：ターン・ボタン・ログ常時・山札/鬼火・操作ドック・ターン終了 */
+      .right-col .topbar{ flex:none; display:flex; flex-direction:column; align-items:stretch; gap:4px; margin:0; }
+      .right-col .turn-ind{ font-size:.98rem; text-align:center; }
+      .right-col .turn-ind small{ font-size:.7rem; }
+      .right-col .topbtns{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+      .right-col .topbtns .btn{ min-height:32px; height:32px; padding:2px 4px; font-size:.74rem; }
+      .side-log-wrap{
+        flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
+        background:rgba(14,17,38,.78); border:1px solid rgba(190,200,240,.4);
+        border-radius:12px; padding:5px 7px; backdrop-filter:blur(3px);
+      }
+      .side-log-title{ flex:none; font-size:.72rem; font-weight:900; letter-spacing:.08em; color:#dfe3f5; margin-bottom:3px; }
+      #sideLog{ flex:1 1 auto; min-height:0; overflow-y:auto; font-size:.68rem; line-height:1.5; color:#e8ebfa; }
+      #sideLog > div{ display:flex; align-items:flex-start; gap:4px; padding:2px 3px; border-radius:6px; }
+      #sideLog .log-thumb{ width:22px; height:22px; }
+      #sideLog .log-turn{ flex:none; font-size:.58rem; font-weight:900; background:rgba(190,200,240,.25); border-radius:99px; padding:0 5px; line-height:1.7; }
+      #sideLog .log-detail-btn{ flex:none; font-size:.58rem; padding:0 5px; border-radius:99px; cursor:pointer; }
+      #sideLog .foe{ background:rgba(200,80,80,.12); }
+      #sideLog .mine{ background:rgba(80,140,220,.12); }
+      .side-info{
+        flex:none; font-size:.72rem; font-weight:800; line-height:1.55; color:#eef0ff;
+        background:rgba(14,17,38,.78); border:1px solid rgba(190,200,240,.4);
+        border-radius:10px; padding:4px 8px; text-shadow:0 1px 3px rgba(0,0,0,.8);
+      }
+      .right-col .action-dock{
+        position:relative; left:auto; bottom:auto; transform:none; z-index:5;
+        flex:none; display:flex; flex-direction:column; align-items:stretch; gap:5px;
+        max-width:none; white-space:normal; border-radius:12px; padding:7px 8px;
+      }
+      .right-col .action-dock.hidden{ display:none; }
+      .right-col .action-dock .dock-label{ text-align:center; font-size:.74rem; }
+      .right-col .action-dock .btn{ width:100%; min-height:38px; height:auto; }
+      .right-col #playerActions{ flex:none; display:flex; margin:0; }
+      .right-col #playerActions .btn{ flex:1; height:52px; min-height:52px; font-size:1rem; white-space:nowrap; }
+      .enemy-col .sec-label > span:first-child, .player-col .sec-label > span:first-child{ display:inline; }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -1602,48 +1707,60 @@
   <body>
     <div id="stage">
     <div id="scaler">
-    <div class="card-detail-panel hidden" id="cardDetailPanel" aria-live="polite"></div>
     <div class="wrap">
-      <div class="topbar">
-        <div class="turn-ind"><span id="turnLabel">第1ターン</span><small id="phaseLabel">レベルアップを選んでください</small></div>
-        <div class="topbtns">
-          <button class="btn small log-top-btn" id="logBtn" type="button">📋 戦況ログ</button>
-          <button class="btn small" id="howtoBtn" type="button">遊び方</button>
-          <button class="btn small" id="restartBtn" type="button">最初から</button>
-          <button class="btn small" id="fsBtn" type="button">全画面</button>
-        </div>
-      </div>
+      <!-- 左：相手HP（左上）／詳細パネル常時表示／自分HP（左下） -->
+      <aside class="left-col">
+        <div class="statusbar" id="enemyStatus"></div>
+        <div class="card-detail-panel" id="cardDetailPanel" aria-live="polite"><p class="cdp-placeholder">カードやユニットを<br>タップすると、<br>ここに詳細が出ます</p></div>
+        <div class="statusbar" id="playerStatus"></div>
+      </aside>
 
-      <div class="board">
-        <div class="col enemy-col">
-          <div class="statusbar" id="enemyStatus"></div>
-          <div class="sec-label"><span>相手の待機式神</span><span id="enemyDeckInfo"></span></div>
-          <div class="shiki-grid" id="enemyShiki"></div>
-        </div>
-
-        <div class="col center-col">
-          <div class="field">
-            <div class="slot enemy" id="enemyBattle"></div>
-            <div class="vs">戦場</div>
-            <div class="slot" id="playerBattle"></div>
+      <!-- 中央：相手の待機区域／戦闘区域／自分の待機区域＋下中央の扇形手札 -->
+      <main class="center-main">
+        <div class="banner" id="banner"></div>
+        <div class="board">
+          <div class="col enemy-col">
+            <div class="sec-label"><span>相手の待機区域</span><span id="enemyDeckInfo"></span></div>
+            <div class="shiki-grid" id="enemyShiki"></div>
           </div>
-          <div class="banner" id="banner"></div>
-          <div class="action-dock hidden" id="actionPanel" aria-live="polite"></div>
-          <div class="actrow" id="playerActions"></div>
+          <div class="col center-col">
+            <div class="field">
+              <div class="slot enemy" id="enemyBattle"></div>
+              <div class="vs">戦闘区域</div>
+              <div class="slot" id="playerBattle"></div>
+            </div>
+          </div>
+          <div class="col player-col">
+            <div class="sec-label"><span>あなたの待機区域</span><span id="playerDeckInfo"></span></div>
+            <div class="shiki-grid" id="playerShiki"></div>
+          </div>
         </div>
-
-        <div class="col player-col">
-          <div class="sec-label"><span>あなたの待機式神</span><span id="playerDeckInfo"></span></div>
-          <div class="shiki-grid" id="playerShiki"></div>
-          <div class="statusbar" id="playerStatus" style="margin-top:8px"></div>
+        <div class="hand-area">
+          <div class="drop-hint" id="dropHint">指を離すと使用します</div>
+          <div class="sec-label hand-label"><span>手札（タップで詳細／上へドラッグで使用）</span><span id="handRightLabel">鬼火1で使用</span></div>
+          <div class="hand-grid" id="hand"></div>
         </div>
-      </div>
+      </main>
 
-      <div class="hand-area">
-        <div class="drop-hint" id="dropHint">指を離すと使用します</div>
-        <div class="sec-label hand-label"><span>手札（タップで詳細／上へドラッグで使用）</span><span id="handRightLabel">鬼火1で使用</span></div>
-        <div class="hand-grid" id="hand"></div>
-      </div>
+      <!-- 右：ターン表示・ボタン／対戦ログ常時表示／山札・鬼火／操作ドック／ターン終了 -->
+      <aside class="right-col">
+        <div class="topbar">
+          <div class="turn-ind"><span id="turnLabel">第1ターン</span><small id="phaseLabel">レベルアップを選んでください</small></div>
+          <div class="topbtns">
+            <button class="btn small log-top-btn" id="logBtn" type="button">📋 ログ</button>
+            <button class="btn small" id="howtoBtn" type="button">遊び方</button>
+            <button class="btn small" id="restartBtn" type="button">最初から</button>
+            <button class="btn small" id="fsBtn" type="button">全画面</button>
+          </div>
+        </div>
+        <div class="side-log-wrap">
+          <div class="side-log-title">対戦ログ</div>
+          <div id="sideLog" aria-live="polite"></div>
+        </div>
+        <div class="side-info" id="sideInfo"></div>
+        <div class="action-dock hidden" id="actionPanel" aria-live="polite"></div>
+        <div class="actrow" id="playerActions"></div>
+      </aside>
 
       <p class="mini note" style="margin-top:10px;">
         ※ 本試作は『百鬼異聞録』系のシステムを参考にした検証用プロトタイプです。あなた側のハーゼル・ピュラ・ルーナ・モリガンとそのカードはこの試作用のオリジナルで、基礎数値は調整用の仮値です。
@@ -1670,7 +1787,7 @@
       <div class="sheet">
         <h2>遊び方（百鬼式・最小ルール）</h2>
         <ul>
-          <li><b>目的：</b>相手プレイヤーのHP（25）を0にすれば勝ち。</li>
+          <li><b>目的：</b>相手プレイヤーのHP（25）を0にすれば勝ち。山札が空の状態でカードを引こうとした側は、その場で敗北します（デッキ切れ）。手札の上限は10枚で、生成カードも上限までしか加わりません。</li>
           <li><b>マリガン：</b>対戦開始時、手札を見て1枚ずつ最大3回まで引き直せます。デッキから先に1枚引いてから選んだカードをデッキに戻すので、同じカードは引き直しません。途中で確定して開始もできます。</li>
           <li><b>式神：</b>各4体が最初から待機エリアにいます。対戦開始時にランダムな1体がすでにLv1で、残りはレベルなしで開始します。デッキは各式神8枚ずつ、計32枚です。タイトル画面の「デッキ構築」で、各カード最大2枚まで・キャラごとに8枚になるよう組めます（スロット5つ、名前付け・保存・切り替え可能）。</li>
           <li><b>戦場：</b>各陣営1枠だけ。戦場の式神は本体を守り、攻撃はまず戦場の式神が受けます。空なら本体へ直接攻撃できます。出撃した式神は相手のターンの間も戦場に残って守りますが、自分の次のターン開始時に自動で待機エリアへ戻ります（戻ったターンは再び出撃して攻撃できます）。</li>
@@ -2534,14 +2651,14 @@
     /* モリガンの生成カード「鴉羽」を手札に加える */
     function addKarasuha(side, n){
       var added = 0;
-      for(var i=0;i<n;i++){ if(side.hand.length<9){ side.hand.push({ uid:uidSeq++, def:CARD_MAP["kar1"] }); added++; } }
+      for(var i=0;i<n;i++){ if(side.hand.length<HAND_LIMIT){ side.hand.push({ uid:uidSeq++, def:CARD_MAP["kar1"] }); added++; } }
       if(added>0) log("生成カード「鴉羽」を"+added+"枚手札に加えた。", "good");
       else log("手札が上限のため「鴉羽」は加わらなかった。");
     }
     /* ピュラの生成カード「炎の羽」を手札に加える */
     function addHane(side, n){
       var added = 0;
-      for(var i=0;i<n;i++){ if(side.hand.length<9){ side.hand.push({ uid:uidSeq++, def:CARD_MAP["pyr0"] }); added++; } }
+      for(var i=0;i<n;i++){ if(side.hand.length<HAND_LIMIT){ side.hand.push({ uid:uidSeq++, def:CARD_MAP["pyr0"] }); added++; } }
       if(added>0) log("生成カード「炎の羽」を"+added+"枚手札に加えた。", "good");
       else log("手札が上限のため「炎の羽」は加わらなかった。");
     }
@@ -2550,7 +2667,7 @@
       var pool = ["lun1","lun2","lun3","lun4","lun5"];
       var added = [];
       for(var i=0;i<n;i++){
-        if(side.hand.length>=9) break;
+        if(side.hand.length>=HAND_LIMIT) break;
         var def = CARD_MAP[pool[Math.floor(Math.random()*pool.length)]];
         side.hand.push({ uid:uidSeq++, def:def });
         added.push(def.name);
@@ -2825,7 +2942,7 @@
       /のカード「.+」を引いた/, /敵を気絶させ、カードを\d+枚引いた/,
       /は攻撃\+\d+を得た/, /はこのターン攻撃\+\d+を得た/, /味方全員が攻撃\+\d+を得た/,
       /の能力：シールド\+2/, /の能力：攻撃\+1（現在/, /の能力：.+の攻撃\+1。$/,
-      /を\d+回復する（\d+回目）/, /山札が尽きた/, /手札が上限のため/
+      /を\d+回復する（\d+回目）/, /手札が上限のため/
     ];
     function log(msg, cls, cardId){
       if(!cardId){
@@ -3003,10 +3120,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false; pendingSigilChoice = false;
       lastFoeCard = null; hideFoeToast(); unitDetail = null; fxEvents = []; cutinQueue = [];
       var cdo=document.getElementById("cardDetailOverlay"); if(cdo) cdo.classList.add("hidden");
-      var cdp=document.getElementById("cardDetailPanel"); if(cdp){ cdp.classList.add("hidden"); cdp.innerHTML=""; }
+      var cdp=document.getElementById("cardDetailPanel"); if(cdp){ cdp.classList.remove("hidden"); cdp.innerHTML=detailPlaceholderHtml(); }
       var playerFirst = Math.random() < 0.5;
       gameSeq++;
-      S = { turn:1, phase:"mulligan", mulliganLeft:3, mulliganSel:null, winner:null, gameId:gameSeq,
+      S = { turn:1, phase:"mulligan", mulliganLeft:3, mulliganSel:null, winner:null, winReason:null, gameId:gameSeq,
             firstKey: playerFirst ? "player" : "enemy", secondKey: playerFirst ? "enemy" : "player",
             firstTurnActive:true, player:makeSide("player"), enemy:makeSide("enemy") };
       drawCards(S.player, 5, true); drawCards(S.enemy, 5, true);
@@ -3067,6 +3184,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     /* 手札の自動ソート：編成順（ユニットごと）→Lv→種類→カードid→入手順。
        引いたカードは数瞬だけ浮き上がって光る（justDrawnUntil: uid->期限ms）。 */
     var justDrawnUntil = {};
+    var HAND_LIMIT = 10; /* 手札上限（生成カードの追加も含む） */
     var TYPE_ORDER = { "法術":0, "戦闘":1, "形態":2, "覚醒":3, "強化":4 };
     function sortHand(side){
       if(!side || !side.hand) return;
@@ -3092,10 +3210,22 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function isJustDrawn(inst){
       return !!(inst && justDrawnUntil[inst.uid] && justDrawnUntil[inst.uid] > Date.now());
     }
+    /* デッキ切れ：山札が空の状態で引こうとした側の即敗北。
+       初期手札・マリガン中は対象外（山札32枚から5枚引く段階では起きない）。
+       手札上限で引けない場合より先に判定する（引こうとした事実で負け）。 */
+    function deckOut(side){
+      if(!S || S.winner || S.phase==="mulligan") return false;
+      S.winner = foeKey(side.key);
+      S.winReason = "deckout:"+side.key;
+      S.phase = "over";
+      log(sideName(side.key)+"の山札が尽きてカードを引けないため、"+sideName(side.key)+"の敗北！", "t");
+      return true;
+    }
     function drawCards(side, n, silent){
       for(var i=0;i<n;i++){
-        if(side.deck.length===0){ if(!silent) log(sideName(side.key)+"の山札が尽きた。"); return; }
-        if(side.hand.length>=9){ if(!silent) log(sideName(side.key)+"の手札が上限のため引けない。"); return; }
+        if(S && S.winner) return;
+        if(side.deck.length===0){ if(deckOut(side)) return; if(!silent) log(sideName(side.key)+"の山札が尽きた。"); return; }
+        if(side.hand.length>=HAND_LIMIT){ if(!silent) log(sideName(side.key)+"の手札が上限のため引けない。"); return; }
         var drawn = side.deck.pop();
         side.hand.push(drawn);
         /* 対戦中のドロー（初期手札・マリガン前は除く）は引いたカードを数瞬光らせる */
@@ -3195,6 +3325,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(sideName(key)+"はこのターン、レベルアップを2回できる（"+(key===S.secondKey ? "後手の3ターン目" : "先手の7ターン目")+"）。", "t");
       }
       if(!isFirst) drawCards(side, 1, true);
+      if(S.winner) return; // デッキ切れで決着したらターン開始処理を打ち切る
       /* アザレア：ターンごとの記録を初期化し、ケイオスマジック開始時（シジル強化＋使用）→化身判定（+20％） */
       if(key==="player"){
         side.keshinUsedThisTurn = false;
@@ -3650,8 +3781,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           if(t && fx.drawAllyCard){
             var candIdx = [];
             side.deck.forEach(function(c, i){ if(c.def.owner===t.id) candIdx.push(i); });
-            if(candIdx.length===0){ log("山札に"+defOf(t).name+"のカードが残っていない。"); }
-            else if(side.hand.length>=9){ log("手札が上限のため引けない。"); }
+            if(side.deck.length===0){ deckOut(side); }
+            else if(candIdx.length===0){ log("山札に"+defOf(t).name+"のカードが残っていない。"); }
+            else if(side.hand.length>=HAND_LIMIT){ log("手札が上限のため引けない。"); }
             else {
               var pickIdx = candIdx[Math.floor(Math.random()*candIdx.length)];
               var drawn = side.deck.splice(pickIdx,1)[0];
@@ -4031,7 +4163,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var win = S.winner==="player";
       document.getElementById("overTitle").textContent = win ? "勝利！" : "敗北…";
       document.getElementById("overTitle").className = "result-big " + (win ? "win" : "lose");
-      document.getElementById("overText").textContent = win
+      var deckOutWin = S.winReason && S.winReason.indexOf("deckout:")===0;
+      document.getElementById("overText").textContent = deckOutWin
+        ? (win ? "相手の山札が尽きて、相手はカードを引けなくなりました（デッキ切れ）。"
+               : "あなたの山札が尽きて、カードを引けなくなりました（デッキ切れ）。")
+          + "第"+S.turn+"ターンで決着。"
+        : win
         ? "相手のHPを0にしました。第"+S.turn+"ターンで決着。百鬼式の核（出撃・鬼火・レベル・気絶）はこの規模でも回ることが確認できます。"
         : "HPが0になりました。第"+S.turn+"ターンで決着。式神の出す順番と、レベルアップ先を変えて再挑戦してみてください。";
       document.getElementById("overOverlay").classList.remove("hidden");
@@ -4272,7 +4409,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       sortHand(S.player);
       if(S.player.hand.length===0){ hand.innerHTML = '<div class="hand-empty">手札がありません。</div>'; }
       else{
-        hand.innerHTML = S.player.hand.map(function(inst){
+        var hn = S.player.hand.length;
+        var fanStep = hn>1 ? Math.min(88, (648-88)/(hn-1)) : 88;
+        hand.style.setProperty("--fan-overlap", (fanStep-88)+"px");
+        hand.innerHTML = S.player.hand.map(function(inst, hi){
           var c = inst.def; var od = SHIKI_MAP[c.owner];
           /* 明暗は使用可否判定（canPlay：レベル・気絶・対象・鬼火・瞬発の無料条件を含む）と一致させる。
              マリガン中は全て明るく（引き直し対象として選べるため）。 */
@@ -4281,7 +4421,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var drawnNow = isJustDrawn(inst);
           var cls = "card" + (c.type==="戦闘" ? " shape-battle" : (c.type==="形態" ? " shape-form" : (c.type==="覚醒" ? " type-awakening" : ""))) + (dimmed?" off":"") + (usable?" usable":"") + (drawnNow?" just-drawn":"") + ((selected && selected.kind==="card" && selected.uid===inst.uid)?" sel":"") + ((S.phase==="mulligan" && S.mulliganSel===inst.uid)?" mulligan-sel":"");
           if(selected && selected.kind==="shiki" && selected.side==="player" && c.owner===selected.id) cls += " owner-match";
-          return '<div class="'+cls+'" data-uid="'+inst.uid+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
+          var fanMid = (hn-1)/2;
+          var fanRot = hn>1 ? ((hi-fanMid)/Math.max(1,fanMid)) * Math.min(17, 3.4*hn) : 0;
+          var fanY = hn>1 ? Math.pow(Math.abs(hi-fanMid)/Math.max(1,fanMid), 2) * 13 : 0;
+          return '<div class="'+cls+'" data-uid="'+inst.uid+'" style="--fan-rot:'+fanRot.toFixed(1)+'deg;--fan-y:'+fanY.toFixed(1)+'px;z-index:'+(hi+1)+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
             '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
             '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) +
@@ -4299,6 +4442,19 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       lg.scrollTop = (!logOpen || nearBottom) ? lg.scrollHeight : keepTop;
       if(logOpen){ logSeenCount = logs.length; }
       updateLogBadge();
+      var slg = document.getElementById("sideLog");
+      if(slg){
+        var sNear = slg.scrollHeight - slg.scrollTop - slg.clientHeight < 60;
+        var sKeep = slg.scrollTop;
+        slg.innerHTML = logs.map(logEntryHtml).join("");
+        slg.scrollTop = sNear ? slg.scrollHeight : sKeep;
+      }
+      var sinfo = document.getElementById("sideInfo");
+      if(sinfo){
+        sinfo.innerHTML =
+          "相手：山札 "+S.enemy.deck.length+"枚 ／ 手札 "+S.enemy.hand.length+"枚<br>" +
+          "あなた：山札 "+S.player.deck.length+"枚 ／ 手札 "+S.player.hand.length+"枚 ／ 鬼火 "+S.player.onibi+"/"+(S.player.maxOnibi||2);
+      }
       // 手札ラベルに使用可能枚数を出す
       var hl = document.querySelector(".hand-label span");
       if(hl){
@@ -4311,8 +4467,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var hr = document.getElementById("handRightLabel");
       if(hr){
         var hg = document.getElementById("hand");
-        var canScroll = hg && hg.scrollWidth > hg.clientWidth + 4;
-        hr.textContent = canScroll ? "◀ ▶" : "";
+        hr.textContent = "";
       }
       renderPanel();
       // ボタンの有効/無効。鬼火0なら「押してよい」ことを明示する
@@ -4519,7 +4674,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function refreshUnitDetailPanel(){
       if(!unitDetail || !S) return;
       var panel = document.getElementById("cardDetailPanel");
-      if(!panel || panel.classList.contains("hidden")) return;
+      if(!panel) return;
       var s = getShiki(S[unitDetail.side], unitDetail.id);
       if(!s){ closeCardDetail(); return; }
       panel.innerHTML = unitDetailHtml(unitDetail.side, s);
@@ -4549,7 +4704,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function openCardDetail(uid){
       var inst = findHandInst(uid); if(!inst) return;
       var panel = document.getElementById("cardDetailPanel");
-      if(detailUid===uid && panel && !panel.classList.contains("hidden")){
+      if(detailUid===uid && panel){
         closeCardDetail();
         if(selected && selected.kind==="card" && selected.uid===uid) selected = null;
         render();
@@ -4559,10 +4714,13 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       showCardDetailPanel(uid);
       renderPanel();
     }
+    function detailPlaceholderHtml(){
+      return '<p class="cdp-placeholder">カードやユニットを<br>タップすると、<br>ここに詳細が出ます</p>';
+    }
     function closeCardDetail(){
       detailUid=null; infoOnlyDetail = false; unitDetail = null;
       var panel = document.getElementById("cardDetailPanel");
-      if(panel){ panel.classList.add("hidden"); panel.innerHTML = ""; }
+      if(panel){ panel.classList.remove("hidden"); panel.innerHTML = detailPlaceholderHtml(); }
       var useBtn = document.getElementById("cardDetailUseBtn");
       if(useBtn) useBtn.style.display = "";
       document.getElementById("cardDetailOverlay").classList.add("hidden");
@@ -4571,7 +4729,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function refreshCardDetailPanel(){
       if(unitDetail){ refreshUnitDetailPanel(); return; }
       var panel = document.getElementById("cardDetailPanel");
-      if(!panel || panel.classList.contains("hidden")) return;
+      if(!panel || detailUid==null) return;
       var inst = (detailUid!=null && S) ? findHandInst(detailUid) : null;
       if(!inst){ closeCardDetail(); return; }
       panel.innerHTML = cardDetailPanelHtml(inst);
