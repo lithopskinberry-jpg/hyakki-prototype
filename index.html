@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.24b";
+      window.GAME_VERSION = "Ver. 2026.12.24c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -5311,8 +5311,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         }
         lastDx = dx;
       });
-      /* drag-arrow: 対象指定カードは指先（対象に重なれば対象中心）へ、
-         形態・戦闘・覚醒は所有ユニットへ矢印を引く。対象指定なしは矢印なし。 */
+      /* drag-arrow (Ver. 2026.12.24c): 矢印は対象を選ぶカード（def.target あり）だけ。
+         指先（対象に重なれば対象中心）へ引く。対象を選ばない形態・戦闘・覚醒等は矢印なし。 */
       function updateDragArrow(e){
         if(!DRAG_ARROW || !arrowOrigin){ hideDragArrow(); return; }
         var inst = findHandInst(uid);
@@ -5325,15 +5325,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           } else {
             drawDragArrow(arrowOrigin.x, arrowOrigin.y, e.clientX, e.clientY, overInvalid ? "invalid" : "");
           }
-          return;
-        }
-        if(def.type==="形態" || def.type==="戦闘" || def.type==="覚醒"){
-          var ownerEl = document.querySelector('[data-sk="player:'+def.owner+'"]');
-          if(!ownerEl){ hideDragArrow(); return; }
-          var or2 = ownerEl.getBoundingClientRect();
-          var ready2 = dy < -36;
-          ownerEl.classList.toggle("drop-hover", ready2);
-          drawDragArrow(arrowOrigin.x, arrowOrigin.y, or2.left+or2.width/2, or2.top+or2.height/2, ready2 ? "ready" : "");
           return;
         }
         hideDragArrow();
