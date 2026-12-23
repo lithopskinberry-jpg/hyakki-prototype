@@ -1,7 +1,7 @@
 {
   "id": "/hyakki-prototype/",
-  "name": "百鬼式最小試作",
-  "short_name": "百鬼式最小試作",
+  "name": "青燐四重奏",
+  "short_name": "青燐四重奏",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
