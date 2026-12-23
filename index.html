@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.24a";
+      window.GAME_VERSION = "Ver. 2026.12.24b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1870,6 +1870,20 @@
       .over-btns .btn{ width:100%; min-height:48px; font-size:1rem; }
       #confirmOverlay{ z-index:95; }
       .banner{ pointer-events:none; }
+      /* drag-arrow (Ver. 2026.12.24b): ドラッグ中の矢印表示。戻すときはこのCSSと
+         JSの drag-arrow ブロック、updateDragArrow/hideDragArrow の呼び出しを消す。 */
+      #dragArrow{ position:fixed; inset:0; width:100vw; height:100vh; z-index:90;
+        pointer-events:none; display:none; }
+      #dragArrow.show{ display:block; }
+      #dragArrow .da-line{ fill:none; stroke:rgba(255,215,94,.92); stroke-width:4;
+        stroke-linecap:round; stroke-dasharray:10 7;
+        filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
+      #dragArrow .da-head{ fill:rgba(255,215,94,.95);
+        filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)); }
+      #dragArrow.ready .da-line{ stroke:rgba(72,230,140,.98); stroke-width:7; stroke-dasharray:none; }
+      #dragArrow.ready .da-head{ fill:rgba(72,230,140,.98); }
+      #dragArrow.invalid .da-line{ stroke:rgba(255,110,110,.85); stroke-width:4; }
+      #dragArrow.invalid .da-head{ fill:rgba(255,110,110,.9); }
     </style>
       <meta name="theme-color" content="#262842" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -5162,6 +5176,28 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       });
       el.addEventListener("pointercancel", reset);
     }
+    /* drag-arrow (Ver. 2026.12.24b): ドラッグ中の矢印。DRAG_ARROW=false で無効化できる。
+       画面座標（clientX/Y）で描くので回転ステージでも位置がずれない。 */
+    var DRAG_ARROW = true;
+    function hideDragArrow(){
+      var svg = document.getElementById("dragArrow");
+      if(svg) svg.classList.remove("show","ready","invalid");
+    }
+    function drawDragArrow(x1,y1,x2,y2,state){
+      var svg = document.getElementById("dragArrow");
+      if(!svg || !DRAG_ARROW) return;
+      var mx = (x1+x2)/2, my = Math.min(y1,y2) - Math.max(28, Math.abs(x2-x1)*0.16);
+      var line = svg.querySelector(".da-line"), head = svg.querySelector(".da-head");
+      line.setAttribute("d","M"+x1+" "+y1+" Q"+mx+" "+my+" "+x2+" "+y2);
+      var ang = Math.atan2(y2-my, x2-mx), sz = state==="ready" ? 20 : 15;
+      var pts = [x2,y2,
+        x2-sz*Math.cos(ang-0.42), y2-sz*Math.sin(ang-0.42),
+        x2-sz*Math.cos(ang+0.42), y2-sz*Math.sin(ang+0.42)];
+      head.setAttribute("points", pts.join(","));
+      svg.classList.add("show");
+      svg.classList.toggle("ready", state==="ready");
+      svg.classList.toggle("invalid", state==="invalid");
+    }
     function attachCardPointer(el){
       var uid = parseInt(el.getAttribute("data-uid"),10);
       el.tabIndex = 0;
@@ -5169,6 +5205,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
       var pid=null, startX=0, startY=0, dx=0, dy=0, lastDx=0, mode=null, consumed=false, lpTimer=null; // mode: null | "drag" | "scroll"
       var dropCand=null, overInvalid=false; // ドラッグ先の対象候補 {el,targetId,label}
+      var arrowOrigin=null; // drag-arrow: ドラッグ開始時のカード中心（画面座標）
       function setDropHint(on){
         var dh = document.getElementById("dropHint");
         if(!dh) return;
@@ -5236,6 +5273,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       function clearLp(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } }
       el.addEventListener("pointerdown", function(e){
         pid = e.pointerId; startX = e.clientX; startY = e.clientY;
+        var _r = el.getBoundingClientRect(); arrowOrigin = { x:_r.left+_r.width/2, y:_r.top+_r.height/2 };
         dx = 0; dy = 0; lastDx = 0; mode = null; consumed = false;
         try{ el.setPointerCapture(e.pointerId); }catch(err){}
         clearLp();
@@ -5266,15 +5304,43 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var ready = !!dropCand || dy < -30;
           el.classList.toggle("drop-ready", ready);
           setDropHint(ready);
+          updateDragArrow(e);
         } else if(mode==="scroll"){
           var handEl = document.getElementById("hand");
           if(handEl) handEl.scrollLeft -= (dx - lastDx);
         }
         lastDx = dx;
       });
+      /* drag-arrow: 対象指定カードは指先（対象に重なれば対象中心）へ、
+         形態・戦闘・覚醒は所有ユニットへ矢印を引く。対象指定なしは矢印なし。 */
+      function updateDragArrow(e){
+        if(!DRAG_ARROW || !arrowOrigin){ hideDragArrow(); return; }
+        var inst = findHandInst(uid);
+        if(!inst || !S || S.phase!=="main" || busy || !canPlay("player", inst).ok){ hideDragArrow(); return; }
+        var def = inst.def;
+        if(def.target){
+          if(dropCand && dropCand.el){
+            var tr = dropCand.el.getBoundingClientRect();
+            drawDragArrow(arrowOrigin.x, arrowOrigin.y, tr.left+tr.width/2, tr.top+tr.height/2, "ready");
+          } else {
+            drawDragArrow(arrowOrigin.x, arrowOrigin.y, e.clientX, e.clientY, overInvalid ? "invalid" : "");
+          }
+          return;
+        }
+        if(def.type==="形態" || def.type==="戦闘" || def.type==="覚醒"){
+          var ownerEl = document.querySelector('[data-sk="player:'+def.owner+'"]');
+          if(!ownerEl){ hideDragArrow(); return; }
+          var or2 = ownerEl.getBoundingClientRect();
+          var ready2 = dy < -36;
+          ownerEl.classList.toggle("drop-hover", ready2);
+          drawDragArrow(arrowOrigin.x, arrowOrigin.y, or2.left+or2.width/2, or2.top+or2.height/2, ready2 ? "ready" : "");
+          return;
+        }
+        hideDragArrow();
+      }
       function resetDrag(){
         pid = null; mode = null; clearLp();
-        dropCand = null; overInvalid = false; clearDropMarks();
+        dropCand = null; overInvalid = false; clearDropMarks(); hideDragArrow(); arrowOrigin=null;
         setDropHint(false);
         el.classList.remove("dragging","drop-ready"); el.style.transform = "";
       }
@@ -5515,6 +5581,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     });
     if(window.__fitStage) window.__fitStage();
     </script>
+    <svg id="dragArrow" aria-hidden="true"><path class="da-line" d=""/><polygon class="da-head" points=""/></svg>
       <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
