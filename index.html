@@ -8,7 +8,7 @@
     <title>百鬼式最小試作</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.23b";
+      window.GAME_VERSION = "Ver. 2026.12.23c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・鬼火が切れない。 */
@@ -3680,8 +3680,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var rest = amount - absorbed;
       if(rest>0){
         /* 根性：HPが1より多いとき、致命ダメージでもHP1で生き残る（発動後消滅）。
-           必殺（ダメージを与えたとき気絶）も致命として根性で防げる */
-        if((rest >= target.cur || opts.instantKill) && target.cur>1 && target.guts){
+           必殺（ダメージを与えたとき気絶）は根性をすり抜ける（2026-12-23裁定） */
+        if(rest >= target.cur && !opts.instantKill && target.cur>1 && target.guts){
           target.guts = false;
           rest = target.cur - 1;
           target.cur = 1;
