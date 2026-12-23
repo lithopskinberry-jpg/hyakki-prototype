@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.23d";
+      window.GAME_VERSION = "Ver. 2026.12.24a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -4023,7 +4023,20 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         checkWin();
         return;
       }
-      showCardCutin(card, owner, key, targetNote ? targetNote.replace(/^（対象：|）$/g, "") : "");
+      /* カットインの対象表示（Ver. 2026.12.24a）：ログ定型文変更で消えた変数ではなく
+         targetId から対象名を引く。本体は「対象：○○の本体」、ユニットは名前、
+         対象なしは空。味方対象は自陣・敵対象は相手陣を先に探し、鏡像編成でも
+         取り違えない（unit1 は効果側の解決と同じく相手陣を先に探す）。 */
+      var cutinTarget = "";
+      if(targetId==="__player__") cutinTarget = "対象："+sideName(key)+"の本体";
+      else if(targetId==="__enemy_player__") cutinTarget = "対象："+sideName(fk)+"の本体";
+      else if(targetId){
+        var allyTarget = (card.target==="ally" || card.target==="allyOrPlayer" || card.target==="stunnedAlly");
+        var cutinUnit = allyTarget ? (getShiki(side, targetId) || getShiki(foe, targetId))
+                                   : (getShiki(foe, targetId) || getShiki(side, targetId));
+        if(cutinUnit) cutinTarget = "対象："+defOf(cutinUnit).name;
+      }
+      showCardCutin(card, owner, key, cutinTarget);
       // 対象指定カード（味方／本体を含む味方）
       if((card.target==="ally" || card.target==="allyOrPlayer") && targetId){
         if(targetId==="__player__"){
