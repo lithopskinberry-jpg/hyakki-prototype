@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.24c";
+      window.GAME_VERSION = "Ver. 2026.12.24d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -616,10 +616,6 @@
         .shiki.lvup-ready{ border-color:var(--gold); animation:lvuppulse 1.25s ease-in-out infinite; }
         @keyframes lvuppulse{ 0%,100%{ box-shadow:0 0 0 2px rgba(224,179,78,.45), var(--shadow); } 50%{ box-shadow:0 0 0 5px rgba(224,179,78,.8), var(--shadow); } }
         .shiki.lvup-dim{ opacity:.42; filter:grayscale(.55); }
-        .rec-badge-tile{
-          position:absolute; top:3px; left:3px; z-index:4; background:var(--accent); color:#fff;
-          font-size:.56rem; font-weight:900; border-radius:99px; padding:0 6px; line-height:1.6;
-        }
         .dmg-float{ z-index:4; }
         /* 戦場スロット：縦長ポートレート */
         .field{ display:flex; justify-content:center; align-items:stretch; gap:6px; }
@@ -1757,6 +1753,19 @@
       .hand-grid .card.haste-ready.shape-battle.off, .hand-grid .card.haste-ready.shape-form.off{
         filter:grayscale(.3) brightness(.78) drop-shadow(0 0 3px rgba(109,179,242,.8)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
       }
+      /* Ver. 2026.12.24d：レベルアップ選択中は手札を明るくして、何を持っているか分かるようにする
+         （屋外でも読める目安。通常フェーズの明暗＝使用可否は変えない） */
+      .hand-grid.lvup-phase .card.off{ opacity:.8; filter:grayscale(.12) brightness(.97); }
+      .hand-grid.lvup-phase .card.shape-battle.off, .hand-grid.lvup-phase .card.shape-form.off{
+        opacity:.8;
+        filter:grayscale(.12) brightness(.97) drop-shadow(0 0 1.6px var(--line)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid.lvup-phase .card.type-awakening.off{ opacity:.85; filter:grayscale(.1) brightness(.97); }
+      .hand-grid.lvup-phase .card.haste-ready.off{ opacity:.8; filter:grayscale(.08) brightness(.98); }
+      .hand-grid.lvup-phase .card.haste-ready.shape-battle.off, .hand-grid.lvup-phase .card.haste-ready.shape-form.off{
+        opacity:.8;
+        filter:grayscale(.08) brightness(.98) drop-shadow(0 0 3px rgba(109,179,242,.8)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
       .haste-badge{
         position:absolute; top:2px; left:50%; transform:translateX(-50%); z-index:7;
         background:rgba(70,140,220,.92); color:#fff; font-size:.6rem; font-weight:900;
@@ -2002,7 +2011,7 @@
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
-          <li><b>レベルアップの選び方：</b>ターン開始のレベルアップは別画面ではなく盤面で行います。上げられる式神が金色に光るので、手札と相手の式神を見ながらタップで選んでください。いま上げると手札のカードが解放される式神には「おすすめ」が付きます（解放される枚数が多い順）。レベルアップは必須で、必ず1体を選びます（全員が最大レベルの場合は自動で行動フェーズに進みます）。2回レベルアップできるターン（後手の3ターン目・先手の7ターン目）では、1体選んだあと続けて2体目をタップします。</li>
+          <li><b>レベルアップの選び方：</b>ターン開始のレベルアップは別画面ではなく盤面で行います。上げられる式神が金色に光るので、手札と相手の式神を見ながらタップで選んでください。レベルアップは必須で、必ず1体を選びます（全員が最大レベルの場合は自動で行動フェーズに進みます）。2回レベルアップできるターン（後手の3ターン目・先手の7ターン目）では、1体選んだあと続けて2体目をタップします。</li>
           <li><b>直近の戦況：</b>画面右側に対戦ログが常時表示され、スクロールで全履歴を遡れます。</li>
           <li><b>相手の使用カード：</b>相手がカードを使うと、画面上部にカード名・所有式神・効果が短時間表示され、操作パネルにも「相手の直近カード」として残ります。戦況ログではカード使用の記録に「詳細」ボタンが付き、タップするとそのカードの効果を後からでも確認できます（自分が使ったカードも同様です）。</li>
         </ul>
@@ -3126,19 +3135,6 @@
       if(min===1) return "全員がLv1になりました。いまの目標：全員をLv2にしよう";
       if(min===2) return "全員がLv2になりました。Lv3へのレベルアップが解放されています";
       return "全員Lv3（最大）です";
-    }
-    /* レベルアップのおすすめ：いま上げられて、上げるといまの手札が解放される式神（解放枚数→所持枚数の順） */
-    function recommendedLevelUpId(){
-      var recId = null, recScore = 0;
-      S.player.shiki.forEach(function(s){
-        if(s.downed || !levelUpGate(S.player, s).ok) return;
-        var unlock = S.player.hand.filter(function(c){ return c.def.owner===s.id && c.def.lv===s.lv+1; }).length;
-        if(unlock===0) return;
-        var total = S.player.hand.filter(function(c){ return c.def.owner===s.id; }).length;
-        var score = unlock*100 + total;
-        if(score>recScore){ recScore = score; recId = s.id; }
-      });
-      return recId;
     }
 
     /* cardId を渡すと、その記録に「詳細」ボタンが付き、後からカード効果を確認できる。
@@ -4560,9 +4556,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var cls = "shiki" + (s.lv<1?" no-level":"") + (s.downed?" downed":"") + (isBattle?" inbattle":"") + auraCls(s);
       if(selected && selected.kind==="shiki" && selected.side===sideKey && selected.id===s.id) cls += " sel";
       if(sideKey==="player" && S.phase==="main" && !busy && canSortie("player", s.id).ok) cls += " sortie-ready";
-      var isLvupReady = false, isLvupRec = false;
+      var isLvupReady = false;
       if(sideKey==="player" && S.phase==="levelup" && !busy){
-        if(levelUpGate(S.player, s).ok){ cls += " lvup-ready"; isLvupReady = true; isLvupRec = (s.id===recommendedLevelUpId()); }
+        if(levelUpGate(S.player, s).ok){ cls += " lvup-ready"; isLvupReady = true; }
         else cls += " lvup-dim";
       }
       if(pendingTarget){
@@ -4585,7 +4581,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         unitStatsBarHtml(s) +
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (justDown ? '<span class="down-burst">気絶！</span>' : '') +
-        (isLvupRec ? '<span class="rec-badge-tile">おすすめ</span>' : '') + '</div>';
+        '</div>';
     }
     function slotHtml(sideKey){
       var side = S[sideKey];
@@ -4722,6 +4718,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       ps.onclick = playerBodyTgt ? function(){ onTargetPlayerBody(); } : null;
       // 手札：小さなサムネイル（絵のプレースホルダ＋名前＋Lv＋使用可否のみ）
       var hand = document.getElementById("hand");
+      hand.classList.toggle("lvup-phase", S.phase==="levelup");
       sortHand(S.player);
       if(S.player.hand.length===0){ hand.innerHTML = '<div class="hand-empty">手札がありません。</div>'; }
       else{
