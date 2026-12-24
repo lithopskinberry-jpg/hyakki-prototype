@@ -1,9 +1,10 @@
 // ネットワーク優先（HTML/manifest）＋キャッシュ優先（アイコン）
 // 開くたびに最新版を取りに行き、オフライン時はキャッシュで起動する。
-const CACHE_NAME = 'hyakki-v1';
+const CACHE_NAME = 'hyakki-v2';
 
 const NETWORK_FIRST = [
   './index.html',
+  './art.js',
   './manifest.json',
 ];
 
