@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.24d";
+      window.GAME_VERSION = "Ver. 2026.12.24e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1963,7 +1963,7 @@
       </aside>
 
       <p class="mini note" style="margin-top:10px;">
-        ※ 本試作は『百鬼異聞録』系のシステムを参考にした検証用プロトタイプです。あなた側のハーゼル・ピュラ・ルーナ・モリガンとそのカードはこの試作用のオリジナルで、基礎数値は調整用の仮値です。
+        ※ 『青燐四重奏』は、西洋の伝承に息づく式神たちとソウルを分け合って戦う対戦カードゲームです。
       </p>
 
       <!-- 戦況ログ（ボタンで開閉するオーバーレイ） -->
@@ -1994,7 +1994,7 @@
     <!-- 遊び方 -->
     <div class="overlay hidden" id="howtoOverlay">
       <div class="sheet">
-        <h2>遊び方（青燐四重奏・最小ルール）</h2>
+        <h2>遊び方（青燐四重奏）</h2>
         <ul>
           <li><b>目的：</b>相手プレイヤーのHP（25）を0にすれば勝ち。山札が空の状態でカードを引こうとした側は、その場で敗北します（デッキ切れ）。手札の上限は10枚で、生成カードも上限までしか加わりません。</li>
           <li><b>マリガン：</b>対戦開始時、手札を見て1枚ずつ最大3回まで引き直せます。デッキから先に1枚引いてから選んだカードをデッキに戻すので、同じカードは引き直しません。途中で確定して開始もできます。</li>
@@ -2092,7 +2092,7 @@
     <div class="overlay title-overlay" id="titleOverlay">
       <div class="title-box">
         <h1><ruby>青燐四重奏<rt>ソウルカルテット</rt></ruby></h1>
-        <p class="title-sub">式神4体・ソウル2個の最小対戦</p>
+        <p class="title-sub">式神4体とソウル2個で奏でる、青燐の対戦</p>
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
         <div class="title-btns">
@@ -2880,7 +2880,6 @@
       if(!target || !aliveUnit(target) || amount<=0) return;
       if(amount > (target.atkDebuff||0)) target.atkDebuff = amount;
       target.debuffTurns = 1;
-      log(defOf(target).name+"の攻撃-"+amount+"。");
     }
     /* モリガンの生成カード「鴉羽」を手札に加える */
     function addKarasuha(side, n){
@@ -2904,7 +2903,8 @@
         side.hand.push({ uid:uidSeq++, def:def });
         added.push(def.name);
       }
-      if(added.length>0) log(side.key==="player" ? "「永久凍土」：「"+added.join("」「")+"」を手札に加えた。" : "相手は生成カードを"+added.length+"枚手札に加えた。", "good");
+      /* ログ定型文（24e）：自分の側は生成カード名を出さない。相手側の枚数だけ残す */
+      if(added.length>0 && side.key!=="player") log("相手は生成カードを"+added.length+"枚手札に加えた。", "good");
     }
     /* ルーナの能力／覚醒「冬の女王」：相手プレイヤーに戦闘ダメージ（本体シールドを抜けてHPに入った分）を与えたとき、
        このターンの間、彼女の戦闘カードは瞬発を得る。覚醒後は基本能力が覚醒能力に置き換わり、
@@ -2913,11 +2913,9 @@
       if(!att || att.id!=="luna" || att.lv<1 || !(hpDamage>0)) return;
       if(!att.awakened && !side.lunaBattleHaste){
         side.lunaBattleHaste = true;
-        log("ルーナの能力：戦闘カードが瞬発を得た。", "good");
       }
       if(att.awakened && !side.lunaBattleFree){
         side.lunaBattleFree = true;
-        log("覚醒したルーナ：戦闘カードはソウルを消費しない。", "good");
       }
     }
     /* 疾走：通常出撃にソウルを消費しない。一度出撃すると消費され、気絶で消える。
@@ -3474,13 +3472,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       S.winner = foeKey(side.key);
       S.winReason = "deckout:"+side.key;
       S.phase = "over";
-      log(sideName(side.key)+"の山札が尽きてカードを引けないため、"+sideName(side.key)+"の敗北！", "t");
       return true;
     }
     function drawCards(side, n, silent){
       for(var i=0;i<n;i++){
         if(S && S.winner) return;
-        if(side.deck.length===0){ if(deckOut(side)) return; if(!silent) log(sideName(side.key)+"の山札が尽きた。"); return; }
+        if(side.deck.length===0){ deckOut(side); return; }
         if(side.hand.length>=HAND_LIMIT){ if(S && S.phase && S.phase!=="mulligan") log(sideName(side.key)+"は手札が上限のため引けない。"); return; }
         var drawn = side.deck.pop();
         side.hand.push(drawn);
@@ -3547,12 +3544,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(s.downed && s.stun<=0){
           s.downed=false; s.bonus=0; s.maxBonus=0; s.shield=0; s.dazed=false;
           s.tempAtk=0; s.kobiAtk=0; s.sortieBuff=null; s.atkDebuff=0; s.debuffTurns=0;
-          var revBuff = applyAwakenedMorriganRevive(s);
+          applyAwakenedMorriganRevive(s);
           s.cur=effMaxHp(s);
-          log(defOf(s).name+"が復帰した！（HP全快）", "good");
-          if(revBuff) log("覚醒したモリガン：攻撃と体力+1（永続）。", "good");
+          log(defOf(s).name+"が復活した！", "good");
           if(grantLunaDash(s)) log("覚醒したルーナ：疾走を得た。", "good");
-          if(grantGutsOnRevive(s)) log(defOf(s).name+"は根性を得直した。", "good");
+          grantGutsOnRevive(s);
         }
       });
       side.hasteUsed = false;
@@ -3572,7 +3568,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       // 海原の舞姫：自分のターン開始時、戦闘区域に移動する（固有能力の盾も発動）
       var melF = getShiki(side,"melusine");
       if(melF && !melF.downed && melF.lv>=1 && melF.form==="mel5" && side.battle!==melF.id){
-        log("海原の舞姫：メルジーネは戦闘区域に移動した。", "t");
         enterBattle(side, melF);
       }
       if(isFirst && S.firstTurnActive && key===S.firstKey){ side.maxOnibi = 1; side.onibi = 1; }
@@ -3633,8 +3628,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       motherSeaGuard = true;
       var foe = S[foeKey(side.key)];
       var seaDmg = Math.min(2, beforeShield);
-      log("母なる海：相手全体と相手プレイヤーに"+seaDmg+"ダメージ！", "dmg");
-      foe.shiki.slice().forEach(function(es){ if(aliveUnit(es)) damageShiki(side.key, foe, es, seaDmg, {}); });
+      /* ログ定型文（24e）：全体ダメージは一括行1行。気絶・形態解除・根性の行は残る */
+      if(foe.shiki.some(function(es){ return aliveUnit(es); }))
+        log("母なる海："+(side.key==="player" ? "相手全体" : "味方全体")+"へ"+seaDmg+"ダメージ！", "dmg");
+      foe.shiki.slice().forEach(function(es){ if(aliveUnit(es)) damageShiki(side.key, foe, es, seaDmg, { bulk:true }); });
       if(!S.winner) damagePlayer(foe, seaDmg, "母なる海");
       motherSeaGuard = false;
     }
@@ -3702,7 +3699,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(S.winner || amount<=0 || !target || !aliveUnit(target)) return 0;
       var beforeShield = target.shield, formBefore = target.form;
       var absorbed = Math.min(target.shield, amount);
-      if(absorbed>0){ target.shield -= absorbed; log(defOf(target).name+"のシールドが"+absorbed+"ダメージを防いだ。"); }
+      if(absorbed>0){ target.shield -= absorbed; if(!opts.bulk) log(defOf(target).name+"のシールドが"+absorbed+"ダメージを防いだ。"); }
       var rest = amount - absorbed;
       if(rest>0){
         /* 根性：HPが1より多いとき、致命ダメージでもHP1で生き残る（発動後消滅）。
@@ -3711,10 +3708,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           target.guts = false;
           rest = target.cur - 1;
           target.cur = 1;
-          log(defOf(target).name+"の根性！ HP1で生き残った。", "good");
+          log(defOf(target).name+"の根性！", "good");
         } else {
           target.cur -= rest;
-          log(defOf(target).name+"に"+rest+"ダメージ（残りHP "+Math.max(0,target.cur)+"）。", "dmg");
+          if(!opts.bulk) log(defOf(target).name+"に"+rest+"ダメージ（残りHP "+Math.max(0,target.cur)+"）。", "dmg");
           /* 必殺：ダメージを与えたとき気絶させる */
           if(opts.instantKill && target.cur>0){ target.cur = 0; log("必殺！ "+defOf(target).name+"は気絶する。", "dmg"); }
         }
@@ -3784,13 +3781,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!r || !existsUnit(r) || !r.downed) return;
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
       r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.form=null; r.dash=false;
-      var revBuff = applyAwakenedMorriganRevive(r);
+      applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
-      log(defOf(r).name+"が復活した！（HP "+r.cur+"）", "good");
-      if(revBuff) log("覚醒したモリガン：攻撃と体力+1（永続）。", "good");
+      log(defOf(r).name+"が復活した！", "good");
       if(grantLunaDash(r)) log("覚醒したルーナ：疾走を得た。", "good");
-      if(grantGutsOnRevive(r)) log(defOf(r).name+"は根性を得直した。", "good");
-      if(reviveAtk){ r.bonus += reviveAtk; log(defOf(r).name+"は攻撃+"+reviveAtk+"を得た。", "good"); }
+      grantGutsOnRevive(r);
+      if(reviveAtk){ r.bonus += reviveAtk; }
     }
     function checkWin(){
       if(S.winner) return;
@@ -3798,7 +3794,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       else if(S.player.hp<=0){ S.winner="enemy"; }
       if(S.winner){
         S.phase = "over";
-        log(S.winner==="player" ? "相手のHPが0になった！" : "あなたのHPが0になった…", "t");
       }
     }
 
@@ -3841,9 +3836,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       enterBattle(side, s); side.sortied = true;
       applyKobiOnSortie(side, s);
       if(wasInBattle){
-        log(sideName(key)+"の"+defOf(s).name+"が出撃して攻撃！"+(usedDash?"（疾走）":""), "t");
+        log((key==="enemy" ? "相手の" : "")+defOf(s).name+"が出撃して攻撃！"+(usedDash?"（疾走）":""), "t");
       } else {
-        log(sideName(key)+"の"+defOf(s).name+"が出撃して攻撃！"+(usedDash?"（疾走）":""), "t");
+        log((key==="enemy" ? "相手の" : "")+defOf(s).name+"が出撃して攻撃！"+(usedDash?"（疾走）":""), "t");
       }
       performAttack(key);
       s.kobiAtk = 0; // 鼓舞の攻撃上昇は出撃攻撃のみ。攻撃終了で戻る（盾は通常仕様で持続）
@@ -3861,7 +3856,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var prev = (side.battle && side.battle!==owner.id) ? getShiki(side, side.battle) : null;
       enterBattle(side, owner);
       /* 鼓舞は通常出撃の攻撃でのみ発動・消費する。戦闘カード攻撃（黒羽含む）では蓄積が残る */
-      log(sideName(key)+"の"+defOf(owner).name+"が"+(viaLabel||"戦闘カード")+"で攻撃！", "t");
+      log((key==="enemy" ? "相手の" : "")+defOf(owner).name+"が"+(viaLabel||"戦闘カード")+"で攻撃！", "t");
       performAttack(key, buff, fixedPow, targetId);
     }
     /* 攻撃の実行：通常出撃の攻撃と、戦闘カードによる攻撃で共用する。
@@ -3879,7 +3874,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
          1回目で対象が気絶したら2回目は相手本体へ直接攻撃。本体直接攻撃のときは2回とも本体へ。 */
       var doubleHit = (att.id==="luna" && att.form==="lun6" && att.lv>=1);
       var hits = doubleHit ? 2 : 1;
-      if(doubleHit) log(attName+"の連撃！", "t");
       var koDrawDone = false;
       for(var hit=1; hit<=hits; hit++){
         if(att.downed || S.winner) break;
@@ -3917,7 +3911,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           damagePlayer(foe, 2, "白狼の能力");
         }
         if(pierceExcess>0 && !S.winner){
-          log("貫通：超過分"+pierceExcess+"が相手プレイヤーへ！", "dmg");
           var pierceHpDmg = damagePlayer(foe, pierceExcess, "月下の追撃の貫通");
           noteLunaPlayerCombatDamage(side, att, pierceHpDmg);
         }
@@ -3926,9 +3919,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         // 反撃：守備側の攻撃力分を攻撃側が受ける（本体への直接攻撃では発生しない）。
         // 連撃の1回目と、霜の衣の戦闘ダメージ無効化では反撃を受けない。
         var noCounter = (doubleHit && hit===1) || (bb && bb.nullifyCounter);
-        if(noCounter && counterPow>0 && !att.downed && !S.winner){
-          log((doubleHit && hit===1) ? "連撃：1回目は反撃を受けない。" : "霜の衣：反撃ダメージを受けない。", "good");
-        } else if(counterPow>0 && !att.downed && !S.winner){
+        if(!noCounter && counterPow>0 && !att.downed && !S.winner){
           log(defOf(def).name+"の反撃！ "+attName+"は"+counterPow+"ダメージを受ける側になる。", "dmg");
           var counterDealt = damageShiki(fk, side, att, counterPow, { combat:true });
           if(bb && bb.counterHealPlayer && counterDealt>0){
@@ -3939,7 +3930,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       /* 渦潮の舞：攻撃後、待機区域に戻る */
       if(bb && bb.returnAfterAttack && !att.downed && side.battle===att.id){
         side.battle = null;
-        log(attName+"は待機区域に戻った。", "t");
       }
     }
 
@@ -3991,7 +3981,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var haneCands = foe.shiki.filter(function(s){ return aliveUnit(s); });
         if(haneCands.length===0 || S.winner) break;
         var hanePick = haneCands[Math.floor(Math.random()*haneCands.length)];
-        log("陽炎の踊り子："+defOf(hanePick).name+"に2ダメージ（"+(hfi+1)+"回目）。", "dmg");
         damageShiki(key, foe, hanePick, 2, {});
       }
     }
@@ -4084,7 +4073,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
               side.hand.push(drawn);
               if(key==="player") markJustDrawn(drawn);
               sortHand(side);
-              log(key==="player" ? defOf(t).name+"のカード「"+drawn.def.name+"」を引いた。" : "相手はカードを1枚引いた。", "good");
+              log(key==="player" ? "「"+drawn.def.name+"」を引いた。" : "相手はカードを1枚引いた。", "good");
             }
           }
           // 黒羽：選んだ味方に+1/+1を与え、その味方に攻撃させる（出撃権は消費しない。戦場の味方も可。気絶中・レベルなしは対象にできない）
@@ -4093,7 +4082,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
             t.bonus = (t.bonus||0) + 1;
             t.maxBonus = (t.maxBonus||0) + 1;
             t.cur = Math.min(effMaxHp(t), t.cur + 1);
-            log(defOf(t).name+"は攻撃と体力+1を得た。", "good");
             doCardAttack(key, t, null, null, null, "「黒羽」");
           }
         }
@@ -4105,7 +4093,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         owner.permAtk = (owner.permAtk||0) + (fx.permSelf.atk||0);
         owner.permHp = (owner.permHp||0) + (fx.permSelf.hp||0);
         if(!owner.downed) owner.cur = Math.min(effMaxHp(owner), owner.cur + (fx.permSelf.hp||0));
-        log(defOf(owner).name+"は攻撃と体力+1を得た（永続）。", "good");
       }
       if(fx.isKarasuha) side.karasuhaUsedTotal = (side.karasuhaUsedTotal||0) + 1;
       // 世界樹の加護：気絶中の味方すべてを復活させる（ハーゼル自身が気絶していても使える）
@@ -4113,9 +4100,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(fx.reviveAll){
         side.shiki.slice().forEach(function(s2){ if(existsUnit(s2) && s2.downed) reviveShiki(side, s2, 0); });
         if(fx.dashAll){
-          var dashedNames = [];
-          side.shiki.forEach(function(s2){ if(grantDash(s2)) dashedNames.push(defOf(s2).name); });
-          if(dashedNames.length) log("味方全体に疾走を与えた（"+dashedNames.join("・")+"）。", "good");
+          var dashedAny = false;
+          side.shiki.forEach(function(s2){ if(grantDash(s2)) dashedAny = true; });
+          if(dashedAny) log("味方全体に疾走を与えた。", "good");
         }
       }
       // 森の加護：ハーゼルが戦闘区域へ移動するだけ（攻撃しない・出撃権も消費しない）。
@@ -4123,7 +4110,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(fx.moveToBattle && owner && !owner.downed){
         var prevB = (side.battle && side.battle!==owner.id) ? getShiki(side, side.battle) : null;
         enterBattle(side, owner);
-        log(defOf(owner).name+"は戦闘区域へ移動した。", "t");
       }
       if(card.target==="stunnedAlly" && targetId){
         var r = getShiki(side, targetId);
@@ -4173,7 +4159,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(fx.battleBuff.atkPerHane) log("「"+card.name+"」：この対局で使った「炎の羽」"+side.haneUsedTotal+"枚分、攻撃+"+side.haneUsedTotal+"。", "good");
         if(owner.id==="morrigan"){
           var kb2 = karasuFormBonus(side);
-          if(kb2>0){ bbAtk += kb2; addShield(owner, kb2); log("鴉形態：戦闘修正+"+kb2+"/+"+kb2+"（「鴉羽」"+side.karasuhaUsedTotal+"枚分）。", "good"); }
+          if(kb2>0){ bbAtk += kb2; addShield(owner, kb2); }
         }
         doCardAttack(key, owner, { atk:bbAtk, woundedAtk:fx.battleBuff.woundedAtk||0, koDraw:fx.battleBuff.koDraw||0, pierce:!!fx.battleBuff.pierce, nullifyCounter:!!fx.battleBuff.nullifyCounter, returnAfterAttack:!!fx.battleBuff.returnAfterAttack, atkPerShield:!!fx.battleBuff.atkPerShield, counterHealPlayer:!!fx.battleBuff.counterHealPlayer, instantKillUndamaged:!!fx.battleBuff.instantKillUndamaged }, null, fx.hunt ? targetId : null);
       }
@@ -4223,13 +4209,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       // 深緋の鳥：貫通する投射（戦場ユニットへ、いなければ相手プレイヤーへ。超過分は盾を差し引いて相手プレイヤーへ）
       if(fx.enbu){
         var enbuAmt = fx.enbu + side.haneUsedTotal;
-        log("「深緋の鳥」：投射"+enbuAmt+"ダメージ。", "t");
         var enbuTarget = battleShiki(foe);
         if(enbuTarget && !aliveUnit(enbuTarget)) enbuTarget = null;
         if(enbuTarget){
           var excess = enbuAmt - (enbuTarget.shield + enbuTarget.cur);
           damageShiki(key, foe, enbuTarget, enbuAmt, {});
-          if(excess>0 && !S.winner){ log("貫通：超過分"+excess+"が相手プレイヤーへ！", "dmg"); damagePlayer(foe, excess, "深緋の鳥の貫通"); }
+          if(excess>0 && !S.winner){ damagePlayer(foe, excess, "深緋の鳥の貫通"); }
         } else {
           damagePlayer(foe, enbuAmt, card.name);
         }
@@ -4243,7 +4228,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(fx.dmgAll){
         var totalDealt = 0;
-        foe.shiki.forEach(function(es){ if(aliveUnit(es)) totalDealt += damageShiki(key, foe, es, fx.dmgAll, {}); });
+        /* ログ定型文（24e）：全体ダメージは一括行1行。気絶・形態解除・根性の行は残る */
+        if(foe.shiki.some(function(es){ return aliveUnit(es); }))
+          log(card.name+"："+(key==="player" ? "相手全体" : "味方全体")+"へ"+fx.dmgAll+"ダメージ！", "dmg");
+        foe.shiki.forEach(function(es){ if(aliveUnit(es)) totalDealt += damageShiki(key, foe, es, fx.dmgAll, { bulk:true }); });
         if(fx.atkDownAll) foe.shiki.forEach(function(es){ if(aliveUnit(es)) applyAtkDown(es, fx.atkDownAll); });
         /* 聖なる波動：実際に与えたダメージ分（盾で軽減された分を除く）、モモノを回復 */
         if(fx.healSelfPerDamage){
@@ -4336,6 +4324,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function aiPickTarget(card){
       var side = S.enemy;
       if(card.target==="ally"){
+        /* 榛の実：山札にそのキャラのカードがある味方だけを選ぶ（不発にしない） */
+        if(card.fx.drawAllyCard){
+          var dc = side.shiki.filter(function(s){ return aliveUnit(s) && side.deck.some(function(c){ return c.def.owner===s.id; }); })[0];
+          return dc ? dc.id : null;
+        }
         // 最も傷ついた味方（回復）／戦場の式神（強化）
         if(card.fx.healAlly){
           var w = null, worst = 999;
@@ -4465,7 +4458,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
                : "あなたの山札が尽きて、カードを引けなくなりました（デッキ切れ）。")
           + "第"+S.turn+"ターンで決着。"
         : win
-        ? "相手のHPを0にしました。第"+S.turn+"ターンで決着。青燐四重奏の核（出撃・ソウル・レベル・気絶）はこの規模でも回ることが確認できます。"
+        ? "相手のHPを0にしました。第"+S.turn+"ターンで決着です。青燐の炎が、あなたの四重奏に応えて燃え上がりました。"
         : "HPが0になりました。第"+S.turn+"ターンで決着。式神の出す順番と、レベルアップ先を変えて再挑戦してみてください。";
       document.getElementById("overOverlay").classList.remove("hidden");
       document.getElementById("phaseLabel").textContent = "対戦終了";
@@ -5394,7 +5387,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function chooseDrawAlly(id){
       if(!pendingTarget || !(pendingTarget.card.fx && pendingTarget.card.fx.drawAllyCard)) return;
       var s = getShiki(S.player, id);
-      if(!s || !aliveUnit(s)) return;
+      /* 山札にそのキャラのカードがない味方は選べない（候補生成と同じ条件で再確認） */
+      if(!s || !aliveUnit(s) || !S.player.deck.some(function(c){ return c.def.owner===s.id; })) return;
       var inst = pendingTarget.inst;
       pendingTarget = null; selected = null;
       playCardInstance("player", inst, id);
@@ -5443,7 +5437,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       pendingTarget = null; selected = null; pendingSigilChoice = false;
       hideChoicePopup();
       S.winner = "enemy"; S.winReason = "surrender"; S.phase = "over"; busy = false;
-      log("あなたは降参した。", "t");
       render(); showGameOver();
     }
     function goTitle(){
