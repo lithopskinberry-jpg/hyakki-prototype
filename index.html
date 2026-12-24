@@ -2128,7 +2128,7 @@
           passive:"味方を回復したとき、最大HPを超えた分は盾になる。" },
         { id:"azalea", name:"アザレア", kanji:"魔", color:"#8a5fc0", atk:2, hp:4,
           passive:"シジルが強化されたとき、投射：２点を与える。" },
-        { id:"minori", name:"ミノリ", kanji:"斧", color:"#9a6224", atk:3, hp:4,
+        { id:"minori", name:"ミノリ", kanji:"杣", color:"#9a6224", atk:3, hp:4,
           passive:"貫通。攻撃で盾と残りHPを超えた分が相手プレイヤーに入る。" }
       ],
       enemy: [
@@ -2842,8 +2842,10 @@
       var d = defOf(shiki);
       if(shiki.form){
         var fc = CARD_MAP[shiki.form];
-        /* 絵のない形態（丸太の盾）は立ち絵を流用せず、絵なし（漢字タイル）表示にする */
-        return (fc && fc.img) ? fc.img : null;
+        /* 形態カードに絵があればそれを優先する（猛牛の構えなど）。
+           絵のない形態（丸太の盾）は、カード自体は絵なし表示のまま、
+           ユニットタイルでは通常の立ち絵を保つ */
+        if(fc && fc.img) return fc.img;
       }
       return (shiki.awakened && d.imgAwk) ? d.imgAwk : (d.img || null);
     }
