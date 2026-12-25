@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.24g";
+      window.GAME_VERSION = "Ver. 2026.12.25b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2007,7 +2007,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で8体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。相手は従来の白狼・兵俑・茨木童子・酒呑童子のままです。</li>
+          <li><b>あなたの式神：</b>デッキ構築で9体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。相手は従来の白狼・兵俑・茨木童子・酒呑童子のままです。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2106,6 +2106,7 @@
     </div><!-- /#stage -->
 
     <script src="./art.js"></script>
+    <script src="./art2.js"></script>
     <script>
     "use strict";
     /* 背景画像（旧CSS --bg-img の data URI）は art.js の先頭要素 */
@@ -2132,7 +2133,9 @@
         { id:"azalea", name:"アザレア", kanji:"魔", color:"#8a5fc0", atk:2, hp:4,
           passive:"シジルが強化されたとき、投射：２点を与える。" },
         { id:"minori", name:"ミノリ", kanji:"杣", color:"#9a6224", atk:3, hp:4,
-          passive:"貫通。攻撃で盾と残りHPを超えた分が相手プレイヤーに入る。" }
+          passive:"貫通。" },
+        { id:"libra", name:"リブラ", kanji:"秤", color:"#6a5a9e", atk:1, hp:5,
+          passive:"相手ターン終了時、自手札＜相手手札なら投射1" }
       ],
       enemy: [
         { id:"hakurou", name:"白狼", kanji:"狼", color:"#7787a3", atk:3, hp:4,
@@ -2289,21 +2292,39 @@
       /* ミノリ（ミノタウロスの木こり娘：貫通＋永続攻撃バフ。Lv1×2 / Lv2×4（覚醒含む） / Lv3×2。
          絵があるのは立ち絵・薪割り鍛錬・大木倒し・猛牛の構えのみ。他5枚は絵なし（漢字表示）で、流用しない） */
       { id:"min1", owner:"minori", name:"斧の素振り", lv:1, type:"戦闘", count:1,
-        text:"貫通。攻撃後、永続的に攻撃+1。", fx:{ battleBuff:{ atk:0, afterAttackPermAtk:1 } } },
+        text:"攻撃後、永続的に攻撃+1。", fx:{ battleBuff:{ atk:0, afterAttackPermAtk:1 } } },
       { id:"min2", owner:"minori", name:"薪割り鍛錬", lv:1, type:"法術", count:1,
-        text:"ミノリは永続的に攻撃+1。ミノリ以外の味方全員は気絶するまで攻撃+1。", fx:{ minoriTraining:true } },
+        text:"ミノリは永続的に攻撃+1。ミノリ以外の味方全員は攻撃+1。", fx:{ minoriTraining:true } },
       { id:"min3", owner:"minori", name:"丸太の盾", lv:2, type:"形態", count:1,
         text:"相手ターンの間、このユニットの攻撃力は0になる。", fx:{ form:true, formStats:{ atk:6, hp:9 }, formZeroAtkFoeTurn:true } },
       { id:"min4", owner:"minori", name:"大木倒し", lv:2, type:"戦闘", count:1,
-        text:"貫通。", fx:{ battleBuff:{ atk:2 }, buffSelf:{ shield:1 } } },
+        text:"", fx:{ battleBuff:{ atk:2 }, buffSelf:{ shield:1 } } },
       { id:"min5", owner:"minori", name:"倒木の余波", lv:2, type:"戦闘", count:1,
-        text:"貫通。貫通の超過分を、攻撃対象以外のランダムな相手ユニット1体にも与える。", fx:{ battleBuff:{ atk:0, spillPierce:true } } },
+        text:"貫通の超過分を、待機区域のランダムな相手ユニット1体にも与える。", fx:{ battleBuff:{ atk:0, spillPierce:true } } },
       { id:"min6", owner:"minori", name:"覚醒：杣人", lv:2, type:"覚醒", count:1,
-        text:"覚醒：貫通。戦闘ダメージ以外のダメージを受けない。", fx:{ awaken:{ atk:1, hp:1 }, nonCombatImmune:true } },
+        text:"覚醒：貫通。非戦闘ダメージを受けない。", fx:{ awaken:{ atk:1, hp:1 }, nonCombatImmune:true } },
       { id:"min7", owner:"minori", name:"斧投げ", lv:3, type:"戦闘", count:1,
-        text:"貫通。戦闘前、投射：「斧の素振り」「薪割り鍛錬」で得た永続バフ合計分のダメージを与える。", fx:{ battleBuff:{ atk:2 }, projectilePermAtk:true } },
+        text:"戦闘前、投射：永続バフ合計分のダメージを与える。", fx:{ battleBuff:{ atk:2 }, projectilePermAtk:true } },
       { id:"min8", owner:"minori", name:"猛牛の構え", lv:3, type:"形態", count:1,
-        text:"貫通の超過分が相手プレイヤーに2倍入る。", fx:{ form:true, formStats:{ atk:4, hp:6 }, formPierceDouble:true } },
+        text:"貫通により与えるダメージが2倍になる。", fx:{ form:true, formStats:{ atk:4, hp:6 }, formPierceDouble:true } },
+      /* リブラ（魔導図書館の司書：手札整理と天秤。Lv1×3（覚醒含む） / Lv2×3 / Lv3×2。
+         絵があるのは立ち絵・覚醒のみ。他は絵なし（漢字表示）で、流用しない） */
+      { id:"lib1", owner:"libra", name:"蔵書整理", lv:1, type:"法術", count:1,
+        text:"手札を3枚まで引き直す。自手札＜相手手札なら瞬発", fx:{ libraRedraw:3, libraHaste:true } },
+      { id:"lib2", owner:"libra", name:"傾かざる天秤", lv:1, type:"覚醒", count:1,
+        text:"相手ターン終了時、自手札≦相手手札なら投射1。リブラのカードの＜を≦に読み替える。使用時、手札を2枚まで引き直す", fx:{ awaken:{ atk:0, hp:1 }, libraAwakenRedraw:2 } },
+      { id:"lib3", owner:"libra", name:"叡智は平等に", lv:1, type:"法術", count:1,
+        text:"双方のプレイヤーは1ドローする", fx:{ libraBothDraw:1 } },
+      { id:"lib4", owner:"libra", name:"調整", lv:2, type:"法術", count:1,
+        text:"あなたは1ドローする。その後、自手札＜相手手札なら、1ドロー", fx:{ libraAdjust:true } },
+      { id:"lib5", owner:"libra", name:"お静かに", lv:2, type:"法術", count:1, target:"enemy1",
+        text:"相手ユニット一体に3ダメージ。自手札＜相手手札なら、そのユニットのカードを1枚デッキに戻す", fx:{ libraShizuka:3 } },
+      { id:"lib6", owner:"libra", name:"大図書館の主", lv:2, type:"形態", count:1,
+        text:"自手札＜相手手札のとき、ターン開始時、手札一枚を引き直してもよい", fx:{ form:true, formStats:{ atk:2, hp:7 }, formLibraRedraw:true } },
+      { id:"lib7", owner:"libra", name:"均衡の裁定", lv:3, type:"法術", count:1,
+        text:"他の自ユニットのカードをランダムに三枚手札に加える。自手札＜相手手札なら、このカードはソウルを消費しない", fx:{ libraSaitei:3, libraFreeIfBehind:true } },
+      { id:"lib8", owner:"libra", name:"知識の化身", lv:3, type:"形態", count:1,
+        text:"自手札＜相手手札のとき、相手ターン終了時、あなたは1ドローする", fx:{ form:true, formStats:{ atk:3, hp:8 }, formLibraDraw:true } },
       /* 白狼 */
       { id:"hak1", owner:"hakurou", name:"疾風の矢", lv:1, type:"戦闘", count:2,
         text:"敵戦場の式神に3ダメージ。いなければ相手本体に3ダメージ。", fx:{ dmgEnemy:3 } },
@@ -2405,6 +2426,10 @@
     CARD_MAP.min2.img = MINORI_ART.min2;
     CARD_MAP.min4.img = MINORI_ART.min4;
     CARD_MAP.min8.img = MINORI_ART.min8;
+    /* リブラ専用絵2枚（512px WebP data URI。立ち絵・覚醒のみ。他は絵なしで流用しない） */
+    SHIKI_MAP.libra.img = GAME_ART[70];
+    SHIKI_MAP.libra.imgAwk = GAME_ART[71];
+    CARD_MAP.lib2.img = GAME_ART[71];
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
@@ -2770,7 +2795,7 @@
         shiki: (key==="player" ? activeDeckTeam().map(function(id){ return SHIKI_MAP[id]; }) : SHIKI_DEF[key]).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, minoriPermAtk:0 };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
         })
       };
     }
@@ -2811,10 +2836,21 @@
     }
     /* 実効最大HP：基礎（形態中は形態の数値）＋成長(maxBonus)＋覚醒等の永続(permHp) */
     function effMaxHp(shiki){ var fs=formStatsOf(shiki); return (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0); }
+    /* リブラの天秤条件：自手札＜相手手札（覚醒後はすべての＜を≦に読み替える） */
+    function libraCond(side){
+      if(!side || typeof S==="undefined" || !S) return false;
+      var lib = getShiki(side, "libra");
+      var foe = S[foeKey(side.key)];
+      if(!lib || !foe) return false;
+      return lib.awakened ? (side.hand.length <= foe.hand.length)
+                          : (side.hand.length < foe.hand.length);
+    }
     /* モリガンの形態「運命の鴉」中は、モリガンのすべてのカードが瞬発を得る */
     function cardHasHaste(side, card){
       if(!card) return false;
       if(card.haste) return true;
+      /* 蔵書整理：自手札＜相手手札（覚醒後は≦）なら瞬発。使用宣言時（手札にある状態）で判定 */
+      if(card.fx && card.fx.libraHaste && side && libraCond(side)) return true;
       /* ルーナの能力：本体へ戦闘ダメージを与えたターンの間、彼女の戦闘カードは瞬発を得る */
       if(card.owner==="luna" && card.type==="戦闘" && side && side.lunaBattleHaste) return true;
       if(card.owner==="morrigan" && side){
@@ -2826,6 +2862,8 @@
     /* カードのソウルコスト。無料の理由が瞬発以外（吹雪・覚醒ルーナの全無料・炎の羽条件）の場合は
        瞬発の「最初の1枚」枠を消費しない（useHaste=false）。 */
     function cardCostInfo(side, card){
+      /* 均衡の裁定：自手札＜相手手札（覚醒後は≦）ならソウル消費なし（瞬発枠は消費しない） */
+      if(side && card && card.fx && card.fx.libraFreeIfBehind && libraCond(side)) return { cost:0, useHaste:false };
       if(card && card.fx && card.fx.freeAlways) return { cost:0, useHaste:false };
       if(side && card && card.owner==="luna" && card.type==="戦闘" && side.lunaBattleFree) return { cost:0, useHaste:false };
       if(card && card.fx && card.fx.freeIfHane && side && side.haneUsedThisTurn) return { cost:0, useHaste:false };
@@ -2855,7 +2893,7 @@
       return (shiki.awakened && d.imgAwk) ? d.imgAwk : (d.img || null);
     }
     /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
-    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e" };
+    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0" };
     function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
     function auraCls(shiki){
       var c = "";
@@ -3154,6 +3192,7 @@
     }
     /* 天上の署名：強化するシジルの選択 */
     var pendingSigilChoice = false;
+    var pendingRedraw = null; // リブラの引き直し選択待ち {left, source}（プレイヤーのみ）
     function chooseSigilEnhance(id){
       if(!pendingSigilChoice) return;
       pendingSigilChoice = false;
@@ -3293,6 +3332,11 @@
       return html;
     }
     function displayText(card){
+      /* 覚醒したリブラ：カードのすべての「＜」を「≦」に読み替えて表示する */
+      if(card && card.owner==="libra" && typeof S!=="undefined" && S && S.player){
+        var libAwk = getShiki(S.player, "libra");
+        if(libAwk && libAwk.awakened && card.text) return card.text.split("＜").join("≦");
+      }
       if(card && SIGIL_IDS.indexOf(card.id)>=0 && typeof S!=="undefined" && S && S.player){
         var sv = sigilValue(S.player, card.id);
         var upN = S.player.sigilUp[card.id]||0;
@@ -3300,7 +3344,7 @@
       }
       if(card && card.id==="aza7" && typeof S!=="undefined" && S && S.player){
         return card.text+"（現在：焦熱"+sigilValue(S.player,"aza1")+"ダメージ／治癒"+sigilValue(S.player,"aza2")+"回復／鼓舞+"+sigilValue(S.player,"aza3")+"蓄積）";
-      } if(card && card.id==="mor6"){ var kn=(typeof S!=="undefined" && S && S.player) ? (S.player.karasuhaUsedTotal||0) : 0; return card.text+"（現在「鴉羽」"+kn+"枚使用：戦闘修正+"+kn+"/+"+kn+"）"; } if(card && card.id==="min7"){ var mn7=(typeof S!=="undefined" && S && S.player) ? getShiki(S.player,"minori") : null; var pn=mn7 ? (mn7.minoriPermAtk||0) : 0; return card.text+"（現在：投射"+pn+"ダメージ）"; } if(card && card.id==="pyr7"){ var n=(typeof S!=="undefined" && S && S.player) ? (S.player.haneUsedTotal||0) : 0; return card.text+"（現在「炎の羽」"+n+"枚使用：合計"+(5+n)+"ダメージ）"; } return card ? card.text : ""; }
+      } if(card && card.id==="mor6"){ var kn=(typeof S!=="undefined" && S && S.player) ? (S.player.karasuhaUsedTotal||0) : 0; return card.text+"（現在「鴉羽」"+kn+"枚使用：戦闘修正+"+kn+"/+"+kn+"）"; } if(card && card.id==="min7"){ var mn7=(typeof S!=="undefined" && S && S.player) ? getShiki(S.player,"minori") : null; var pn=mn7 ? (mn7.permAtk||0) : 0; return card.text+"（現在：投射"+pn+"ダメージ）"; } if(card && card.id==="pyr7"){ var n=(typeof S!=="undefined" && S && S.player) ? (S.player.haneUsedTotal||0) : 0; return card.text+"（現在「炎の羽」"+n+"枚使用：合計"+(5+n)+"ダメージ）"; } return card ? card.text : ""; }
 function banner(msg){ var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
 
     /* 相手がカードを使ったときの通知：カード名・所有式神・効果を盤面上部に出す。
@@ -3375,6 +3419,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(S.winner){ busy = false; render(); showGameOver(); return; }
       if(key===S.firstKey) expireFirstTurnShield();
       endTurnCleanup(key);
+      /* 処理が重なったらターンプレイヤー側から先に処理する全体ルール：
+         相手側リブラの終了時能力は、ターンプレイヤーの終了処理の後 */
+      libraEndOfFoeTurn(key);
+      if(S.winner){ busy = false; render(); showGameOver(); return; }
       beginTurn(foeKey(key), false);
     }
     function beginTurn(key, isFirst){
@@ -3389,7 +3437,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
     }
     function newGame(){
-      uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false; pendingSigilChoice = false;
+      uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false; pendingSigilChoice = false; pendingRedraw = null;
       lastFoeCard = null; hideFoeToast(); unitDetail = null;
       /* Ver.22h：前ゲームの演出状態をすべて捨てる。prevHpが残ると新ゲームの
          ユニットが「HPが減った」と誤判定されて被弾演出から始まる。
@@ -3575,6 +3623,75 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         healSource="hazel"; healShiki(side, wAlly, fh.amount); healSource=prevHealSource;
       }
     }
+    /* リブラの引き直し：マリガンと同じ流儀（先に引いてから戻してシャッフル。
+       生成カードは対象外）。プレイヤーは選択ポップアップ、相手側は自動でランダムに選ぶ。
+       「○枚まで」なので0枚（終了ボタン）も選べる。 */
+    function redrawOne(side, inst){
+      var idx = side.hand.indexOf(inst);
+      if(idx<0 || side.deck.length===0) return false;
+      var drawn = side.deck.pop();
+      side.hand.splice(idx, 1, drawn);
+      side.deck.push(inst); shuffle(side.deck);
+      if(side.key==="player") markJustDrawn(drawn);
+      sortHand(side);
+      log(side.key==="player"
+        ? "引き直し：「"+inst.def.name+"」を戻し、「"+drawn.def.name+"」を引いた。"
+        : "相手は手札を1枚引き直した。", "good");
+      return true;
+    }
+    function autoRedraw(side, n){
+      for(var i=0;i<n;i++){
+        if(S.winner || side.deck.length===0) return;
+        var cands = side.hand.filter(function(c){ return !c.def.token; });
+        if(cands.length===0) return;
+        redrawOne(side, cands[Math.floor(Math.random()*cands.length)]);
+      }
+    }
+    function startLibraRedraw(side, n, source){
+      if(!side || n<=0 || S.winner) return;
+      if(side.key!=="player"){ autoRedraw(side, n); return; }
+      pendingRedraw = { left:n, source:source };
+      banner(source+"：引き直したい手札を選んでください（残り"+n+"枚まで）");
+    }
+    function chooseRedraw(uid){
+      if(!pendingRedraw) return;
+      var side = S.player;
+      var inst = null;
+      side.hand.forEach(function(c){ if(c.uid===uid) inst=c; });
+      if(!inst || inst.def.token) return;
+      if(side.deck.length===0){ banner("山札がないので引き直せません"); pendingRedraw = null; render(); return; }
+      redrawOne(side, inst);
+      pendingRedraw.left--;
+      if(pendingRedraw.left<=0 || S.winner) pendingRedraw = null;
+      render();
+    }
+    function finishRedraw(){
+      pendingRedraw = null;
+      render();
+    }
+    /* リブラ基本能力・覚醒能力＋知識の化身：相手ターン終了時に処理する。
+       ターンプレイヤー（相手）側の終了時処理の後に呼ばれ、投射→知識の化身ドローの順。
+       気絶時は発動しない。レベルなしは存在しない扱い。 */
+    function libraEndOfFoeTurn(turnKey){
+      if(!S || S.winner) return;
+      var side = S[foeKey(turnKey)];
+      var foe = S[turnKey];
+      var lib = getShiki(side, "libra");
+      if(!lib || lib.lv<1 || lib.downed) return;
+      if(libraCond(side)){
+        var target = battleShiki(foe);
+        if(target && !aliveUnit(target)) target = null;
+        log("リブラの能力：投射1！", "dmg");
+        if(target) damageShiki(side.key, foe, target, 1, {});
+        else damagePlayer(foe, 1, "リブラの投射");
+      }
+      if(S.winner) return;
+      /* 知識の化身：投射の後に判定して引く */
+      if(lib.form==="lib8" && libraCond(side)){
+        log("知識の化身：カードを1枚引く。", "good");
+        drawCards(side, 1, true);
+      }
+    }
     function startTurn(key, isFirst){
       S.currentKey = key;
       var side = S[key];
@@ -3634,6 +3751,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(!isFirst) drawCards(side, 1, true);
       if(S.winner) return; // デッキ切れで決着したらターン開始処理を打ち切る
+      /* 大図書館の主：ターン開始時のドローの後に判定し、手札1枚を引き直してもよい */
+      var libForm = getShiki(side, "libra");
+      if(libForm && libForm.lv>=1 && !libForm.downed && libForm.form==="lib6" && libraCond(side)){
+        startLibraRedraw(side, 1, "大図書館の主");
+      }
       /* アザレア：ターンごとの記録を初期化し、ケイオスマジック開始時（シジル強化＋使用）→化身判定（+20％） */
       if(key==="player"){
         side.keshinUsedThisTurn = false;
@@ -3969,19 +4091,22 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           damagePlayer(foe, 2, "白狼の能力");
         }
         if(pierceExcess>0 && !S.winner){
-          /* 猛牛の構え：本体へ入る貫通分だけ2倍（倒木の余波でユニットへ飛ぶ分は等倍） */
-          var pierceToPlayer = pierceExcess * ((att.form==="min8") ? 2 : 1);
+          /* 猛牛の構え：貫通による効果が2倍（本体への超過分も、倒木の余波で待機区域へ飛ぶ分も。
+             戦闘区域に敵がいない直接攻撃は貫通ではないので等倍のまま） */
+          var pierceMult = (att.form==="min8") ? 2 : 1;
+          var pierceToPlayer = pierceExcess * pierceMult;
           var pierceLabel = (bb && bb.pierceLabel) ? bb.pierceLabel : (attName+"の貫通");
           var pierceHpDmg = damagePlayer(foe, pierceToPlayer, pierceLabel);
           noteLunaPlayerCombatDamage(side, att, pierceHpDmg);
-          /* 倒木の余波：超過分を攻撃対象以外のランダムな相手ユニット1体にも与える
+          /* 倒木の余波：超過分を待機区域のランダムな相手ユニット1体にも与える
              （レベルなし・気絶中は対象外。陽炎の踊り子等のランダム対象と同じ流儀） */
           if(bb && bb.spillPierce && !S.winner){
-            var spillCands = foe.shiki.filter(function(es){ return aliveUnit(es) && es!==def; });
+            var spillCands = foe.shiki.filter(function(es){ return aliveUnit(es) && es!==def && foe.battle!==es.id; });
             if(spillCands.length>0){
               var spillPick = spillCands[Math.floor(Math.random()*spillCands.length)];
-              log("倒木の余波："+defOf(spillPick).name+"にも"+pierceExcess+"ダメージ！", "dmg");
-              damageShiki(key, foe, spillPick, pierceExcess, {});
+              var spillDmg = pierceExcess * pierceMult;
+              log("倒木の余波："+defOf(spillPick).name+"にも"+spillDmg+"ダメージ！", "dmg");
+              damageShiki(key, foe, spillPick, spillDmg, {});
             }
           }
         }
@@ -4001,8 +4126,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       /* 斧の素振り：攻撃後に永続的に攻撃+1（反撃で気絶していても付く） */
       if(bb && bb.afterAttackPermAtk){
         att.permAtk = (att.permAtk||0) + bb.afterAttackPermAtk;
-        att.minoriPermAtk = (att.minoriPermAtk||0) + bb.afterAttackPermAtk;
-        log(attName+"は永続的に攻撃+"+bb.afterAttackPermAtk+"（ミノリの永続バフ合計+"+att.minoriPermAtk+"）。", "good");
+        log(attName+"は永続的に攻撃+"+bb.afterAttackPermAtk+"（ミノリの永続バフ合計+"+att.permAtk+"）。", "good");
       }
       /* 渦潮の舞：攻撃後、待機区域に戻る */
       if(bb && bb.returnAfterAttack && !att.downed && side.battle===att.id){
@@ -4173,12 +4297,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(fx.isKarasuha) side.karasuhaUsedTotal = (side.karasuhaUsedTotal||0) + 1;
       // 薪割り鍛錬（対象選択なし）：ミノリは永続+1（気絶しても消えない permAtk。
-      // 斧投げの投射量用に minoriPermAtk でも数える。覚醒+1や覚醒ハーゼルの永続+1は含めない）、
+      // 斧投げの投射量は permAtk 合計＝素振り・薪割り・覚醒・覚醒ハーゼル分）、
       // ミノリ以外の味方全員（レベルあり・気絶していない）は気絶までの一時的バフ+1（bonus）
       if(fx.minoriTraining && owner){
         owner.permAtk = (owner.permAtk||0) + 1;
-        owner.minoriPermAtk = (owner.minoriPermAtk||0) + 1;
-        log("ミノリは永続的に攻撃+1（ミノリの永続バフ合計+"+owner.minoriPermAtk+"）。", "good");
+        log("ミノリは永続的に攻撃+1（ミノリの永続バフ合計+"+owner.permAtk+"）。", "good");
         var trainedNames = [];
         side.shiki.forEach(function(s2){
           if(s2.id!=="minori" && aliveUnit(s2)){ s2.bonus = (s2.bonus||0) + 1; trainedNames.push(defOf(s2).name); }
@@ -4254,7 +4377,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         /* 斧投げ：戦闘前、投射（永続バフ合計分のダメージ。戦闘区域の敵優先、いなければ相手プレイヤー。
            投射は戦闘ダメージではないので覚醒ミノリには無効） */
         if(fx.projectilePermAtk){
-          var projAmt = owner.minoriPermAtk||0; /* 素振り・薪割り分のみ（覚醒+1等は含めない） */
+          var projAmt = owner.permAtk||0; /* 永続バフ合計（素振り・薪割り・覚醒・覚醒ハーゼル分。形態数値・一時的バフは含めない） */
           if(projAmt>0){
             var projTarget = battleShiki(foe);
             if(projTarget && !aliveUnit(projTarget)) projTarget = null;
@@ -4377,6 +4500,51 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(fx.addHane && !wasAwakened) addHane(side, fx.addHane);
       if(fx.addLunaBattle) addLunaBattleCards(side, fx.addLunaBattle);
+      /* リブラ：蔵書整理（引き直し） */
+      if(fx.libraRedraw) startLibraRedraw(side, fx.libraRedraw, card.name);
+      /* リブラ：覚醒の使用時引き直し（初回のみ。重ねがけは数値のみ） */
+      if(fx.libraAwakenRedraw && !wasAwakened) startLibraRedraw(side, fx.libraAwakenRedraw, card.name);
+      /* リブラ：叡智は平等に（使用者から先に引く） */
+      if(fx.libraBothDraw){
+        drawCards(side, fx.libraBothDraw, true);
+        if(!S.winner) drawCards(foe, fx.libraBothDraw, true);
+      }
+      /* リブラ：調整（1ドロー後、条件を満たせばもう1ドロー） */
+      if(fx.libraAdjust){
+        drawCards(side, 1, true);
+        if(!S.winner && libraCond(side)) drawCards(side, 1, true);
+      }
+      /* リブラ：お静かに（3ダメージ＋条件で相手手札からそのユニットのカードをランダムに1枚デッキへ） */
+      if(fx.libraShizuka && targetId){
+        var st2 = getShiki(foe, targetId);
+        if(st2 && aliveUnit(st2)){
+          var condBefore = libraCond(side);
+          damageShiki(key, foe, st2, fx.libraShizuka, {});
+          if(condBefore && !S.winner){
+            var backCands = foe.hand.filter(function(c){ return c.def.owner===st2.id; });
+            if(backCands.length>0){
+              var backPick = backCands[Math.floor(Math.random()*backCands.length)];
+              foe.hand.splice(foe.hand.indexOf(backPick), 1);
+              foe.deck.push(backPick); shuffle(foe.deck);
+              log("お静かに："+defOf(st2).name+"のカード1枚が相手のデッキに戻った。", "good");
+            }
+          }
+        }
+      }
+      /* リブラ：均衡の裁定（デッキ外から他の自ユニットのカードを完全ランダムに3枚。重複可・レベル不問） */
+      if(fx.libraSaitei){
+        var otherOwners = {};
+        side.shiki.forEach(function(s2){ if(s2.id!=="libra") otherOwners[s2.id]=true; });
+        var pool = CARD_DEFS.filter(function(c){ return otherOwners[c.owner] && !c.token; });
+        for(var si=0; si<fx.libraSaitei && pool.length>0; si++){
+          if(side.hand.length>=HAND_LIMIT){ log(sideName(key)+"は手札が上限のため加えられない。"); break; }
+          var added = { uid:uidSeq++, def:pool[Math.floor(Math.random()*pool.length)] };
+          side.hand.push(added);
+          if(key==="player"){ markJustDrawn(added); log("均衡の裁定：「"+added.def.name+"」を手札に加えた。", "good"); }
+          else log("均衡の裁定：相手はカードを1枚手札に加えた。");
+        }
+        sortHand(side);
+      }
       if(fx.draw) drawCards(side, fx.draw, true);
       /* 天魔の魔女：すべてのシジルを1回ずつ強化（強化ごとに投射2） */
       if(fx.awakenSigils && !wasAwakened){
@@ -4395,13 +4563,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var idx = -1;
       for(var i=0;i<side.hand.length;i++) if(side.hand[i].uid===inst.uid){ idx=i; break; }
       if(idx<0) return;
-      side.hand.splice(idx,1);
+      /* コスト条件（瞬発・ソウル消費なし）は使用宣言時＝カードが手札にある状態で判定する */
       var ci = cardCostInfo(side, inst.def);
+      side.hand.splice(idx,1);
       if(ci.cost===0 && ci.useHaste){ side.hasteUsed = true; log("瞬発：このターンの最初の瞬発カードはソウルを消費しない。", "good"); }
       else if(ci.cost===0){ log("「"+inst.def.name+"」：ソウルを消費しない。", "good"); }
       else side.onibi--;
       resolveCard(key, inst, targetId);
-      if(key==="player" && !S.winner && !pendingSigilChoice) keshinRoll(side, 8, "手札使用");
+      if(key==="player" && !S.winner && !pendingSigilChoice && !pendingRedraw) keshinRoll(side, 8, "手札使用");
     }
 
     /* ============ AI ============ */
@@ -4577,7 +4746,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.lv<1) h += '<span class="chip st">レベルなし</span>';
       if(s.dazed) h += '<span class="chip dz">目眩</span>';
       if(s.bonus>0) h += '<span class="chip bf">攻+'+s.bonus+'</span>';
-      if(s.id==="minori" && (s.minoriPermAtk||0)>0) h += '<span class="chip bf">永続攻+'+s.minoriPermAtk+'</span>';
+      if(s.id==="minori" && (s.permAtk||0)>0) h += '<span class="chip bf">永続攻+'+s.permAtk+'</span>';
       if(s.tempAtk>0) h += '<span class="chip bf">攻+'+s.tempAtk+'(今T)</span>';
       if(s.atkDebuff>0) h += '<span class="chip dz">攻-'+s.atkDebuff+'</span>';
       if(s.form) h += '<span class="chip bf">形態</span>';
@@ -4934,6 +5103,18 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!p || !S) return;
       function hide(){ p.innerHTML = ""; p.className = "action-dock hidden"; }
       function show(html){ p.innerHTML = html; p.className = "action-dock"; }
+      /* リブラの引き直し：手札から選ぶ中央ポップアップ（生成カード対象外・0枚も可） */
+      if(pendingRedraw){
+        hide();
+        var redrawCands = S.player.hand.filter(function(c){ return !c.def.token; });
+        showChoicePopup("引き直す手札を選んでください",
+          pendingRedraw.source+"：あと"+pendingRedraw.left+"枚まで引き直せます",
+          redrawCands.map(function(c){
+            return '<button class="btn primary" type="button" onclick="chooseRedraw('+c.uid+')">'+esc(c.def.name)+'</button>';
+          }).join("") +
+          '<button class="btn" type="button" onclick="finishRedraw()">引き直しを終える</button>');
+        return;
+      }
       /* 天上の署名：強化するシジルの選択は中央ポップアップで */
       if(pendingSigilChoice){
         hide();
@@ -5002,7 +5183,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function onShikiTap(sideKey, id){
       if(S.phase==="mulligan"){ banner("マリガン中です。手札を選んで引き直すか、「開始」ボタンで対戦を始めてください"); return; }
       // レベルアップ選択中：自軍タイルのタップで確定／選べない式神は理由を出す
-      if(S.phase==="levelup" && !busy && sideKey==="player" && !pendingTarget){
+      if(S.phase==="levelup" && !busy && sideKey==="player" && !pendingTarget && !pendingRedraw){
         var ls = getShiki(S.player, id);
         var lg = levelUpGate(S.player, ls);
         if(lg.ok){
@@ -5097,7 +5278,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+'" style="background:'+d.color+'">' +
         (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>') + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
-        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? ' ／ 気絶中（あと'+Math.max(1,s.stun)+'ターン）' : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.minoriPermAtk||0)>0) ? ' ／ 永続バフ攻+'+s.minoriPermAtk : '')+'</p>' +
+        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? ' ／ 気絶中（あと'+Math.max(1,s.stun)+'ターン）' : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+'</p>' +
         ((s.awakened && awkCard)
           ? '<p class="cdp-sec">覚醒能力「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(displayText(awkCard))+'</p>'
           : '<p class="cdp-sec">基本能力</p><p class="cdp-text">'+esc(d.passive)+'</p>');
@@ -5179,7 +5360,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       panel.innerHTML = cardDetailPanelHtml(inst);
     }
     function attemptUseCard(uid){
-      if(busy || S.phase!=="main" || pendingSigilChoice) return false;
+      if(busy || S.phase!=="main" || pendingSigilChoice || pendingRedraw) return false;
       var inst = findHandInst(uid); if(!inst) return false;
       var r = canPlay("player", inst); if(!r.ok) return false;
       closeCardDetail();
@@ -5501,7 +5682,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       afterPlayerAction();
     }
     function onSortie(id){
-      if(busy || S.phase!=="main" || pendingSigilChoice) return;
+      if(busy || S.phase!=="main" || pendingSigilChoice || pendingRedraw) return;
       var r = canSortie("player", id);
       if(!r.ok) return;
       doSortie("player", id);
@@ -5514,7 +5695,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       render();
     }
     function onEndTurn(){
-      if(busy || S.phase!=="main" || pendingSigilChoice) return;
+      if(busy || S.phase!=="main" || pendingSigilChoice || pendingRedraw) return;
       selected = null; pendingTarget = null;
       if(S.winner){ render(); showGameOver(); return; }
       log("あなたのターン終了。", "t");
