@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.25c";
+      window.GAME_VERSION = "Ver. 2026.12.25d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1292,6 +1292,9 @@
       .title-sub{ margin:0 0 14px; color:var(--ink-dim); font-weight:700; font-size:1rem; }
       .title-version{ margin:0 0 26px; font-weight:900; font-size:1.15rem; color:var(--accent); letter-spacing:.06em; }
       .title-btns{ display:flex; gap:12px; justify-content:center; }
+      .title-foe{ display:flex; gap:8px; justify-content:center; align-items:center; margin:0 0 18px; font-weight:800; color:var(--ink-dim); }
+      .title-foe .btn{ min-height:40px; padding:6px 18px; border-radius:99px; }
+      .title-foe .btn.foe-on{ background:var(--accent); border-color:var(--accent); color:#fff; }
       .title-btns .btn{ min-height:52px; padding:10px 34px; font-size:1.1rem; border-radius:12px; }
       /* ===== ステータス欄：相手HP数字を必ず見せるグリッド（固定ステージ基準） =====
          1段目=誰＋HP数字、2段目=HPバー、3段目=本体盾／手札枚数（相手）・ソウル（自分）。
@@ -2007,7 +2010,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で9体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。相手は従来の白狼・兵俑・茨木童子・酒呑童子のままです。</li>
+          <li><b>あなたの式神：</b>デッキ構築で9体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。相手AIはタイトル画面で「固定」（白狼・兵俑・茨木童子・酒呑童子）と「ランダム」（9体からランダムに4体＋ランダムデッキ）を選べます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2068,6 +2071,7 @@
           <input id="deckNameInput" type="text" maxlength="16" />
           <span class="deck-status" id="deckStatus"></span>
           <div class="deck-actions">
+            <button class="btn" id="deckRandomBtn" type="button">ランダム生成</button>
             <button class="btn" id="deckResetBtn" type="button">初期に戻す</button>
             <button class="btn" id="deckBackBtn" type="button">保存せず戻る</button>
             <button class="btn" id="deckSaveBtn" type="button">保存して使用中にする</button>
@@ -2095,6 +2099,7 @@
         <p class="title-sub">式神4体とソウル2個で奏でる、青燐の対戦</p>
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
+        <div class="title-foe"><span>相手AI：</span><button class="btn" id="foeFixedBtn" type="button">固定</button><button class="btn" id="foeRandomBtn" type="button">ランダム</button></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
           <button class="btn" id="deckBtn" type="button">デッキ構築</button>
@@ -2544,6 +2549,41 @@
     function saveDeckSlots(){
       try{ localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckData)); }catch(e){ /* 保存できない環境ではメモリ内のみ */ }
     }
+    /* ============ 相手AI編成（固定／ランダム）とランダム生成（Ver.25d） ============
+       ランダム相手はプレイヤーが選べる9体から4体、各8枚・各カード0〜2枚・計32枚。
+       選択はlocalStorageに保持。再戦のたびに編成・デッキを引き直す。 */
+    var FOE_MODE_KEY = "hyakkiFoeModeV1";
+    var foeMode = "fixed";
+    try{ if(localStorage.getItem(FOE_MODE_KEY)==="random") foeMode = "random"; }catch(e){}
+    var foeTeamIds = null;    // 今回の対戦の相手編成（ランダム時のみ）
+    var foeDeckCounts = null; // 今回の対戦の相手デッキ枚数（ランダム時のみ）
+    function setFoeMode(mode){
+      foeMode = (mode==="random") ? "random" : "fixed";
+      try{ localStorage.setItem(FOE_MODE_KEY, foeMode); }catch(e){}
+      updateFoeModeUI();
+    }
+    function updateFoeModeUI(){
+      var f = document.getElementById("foeFixedBtn");
+      var r = document.getElementById("foeRandomBtn");
+      if(f) f.classList.toggle("foe-on", foeMode==="fixed");
+      if(r) r.classList.toggle("foe-on", foeMode==="random");
+    }
+    function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    /* 9体からランダムに4体＋各8枚（各カード0〜2枚）のcountsを生成する */
+    function randomTeamAndCounts(){
+      var ids = shuffleArr(SHIKI_DEF.player.map(function(sh){ return sh.id; })).slice(0, DECK_TEAM_SIZE);
+      var counts = {};
+      ids.forEach(function(id){
+        var cards = buildableCardsOf(id);
+        cards.forEach(function(c){ counts[c.id] = 0; });
+        var left = 8, guard = 0;
+        while(left > 0 && guard++ < 500){
+          var c = cards[Math.floor(Math.random()*cards.length)];
+          if(counts[c.id] < 2){ counts[c.id]++; left--; }
+        }
+      });
+      return { team:ids, counts:counts };
+    }
     function activeDeckCounts(){ return deckData.slots[deckData.active].counts; }
     function activeDeckTeam(){ return deckData.slots[deckData.active].team.slice(); }
     function updateTitleDeckName(){
@@ -2793,6 +2833,14 @@
             for(var i=0;i<n;i++) deck.push({ uid:uidSeq++, def:c });
           }
         });
+      } else if(foeMode==="random" && foeTeamIds && foeDeckCounts){
+        owners = {}; foeTeamIds.forEach(function(id){ owners[id]=true; });
+        CARD_DEFS.forEach(function(c){
+          if(owners[c.owner] && !c.token){
+            var n = foeDeckCounts[c.id] || 0;
+            for(var i=0;i<n;i++) deck.push({ uid:uidSeq++, def:c });
+          }
+        });
       } else {
         CARD_DEFS.forEach(function(c){ if(owners[c.owner]){ for(var i=0;i<c.count;i++) deck.push({ uid:uidSeq++, def:c }); } });
       }
@@ -2803,7 +2851,9 @@
         key:key, hp:25, maxHp:25, onibi:2, maxOnibi:2, playerShield:0, sortied:false,
         battle:null, hand:[], deck:buildDeck(key), turns:0, levelUpsLeft:1, hasteUsed:false, haneUsedTotal:0, haneUsedThisTurn:false, karasuhaUsedTotal:0, lunaBattleHaste:false, lunaBattleFree:false,
         sigilUp:{ aza1:0, aza2:0, aza3:0 }, kobi:0, keshinChance:0, keshinUsedThisTurn:false, sigilUsedThisTurn:{}, sigilAutoCountThisTurn:0,
-        shiki: (key==="player" ? activeDeckTeam().map(function(id){ return SHIKI_MAP[id]; }) : SHIKI_DEF[key]).map(function(d){
+        shiki: (key==="player" ? activeDeckTeam().map(function(id){ return SHIKI_MAP[id]; })
+              : (foeMode==="random" && foeTeamIds) ? foeTeamIds.map(function(id){ return SHIKI_MAP[id]; })
+              : SHIKI_DEF[key]).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
                    form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
@@ -3157,7 +3207,7 @@
     }
     /* 化身の発動判定：確率を加算し、抽選に当たれば発動して確率を0に戻す */
     function keshinRoll(side, addPct, why){
-      if(!side || side.key!=="player" || S.winner) return;
+      if(!side || S.winner) return;
       if(!hasKeshin(side)) return;
       side.keshinChance = Math.min(100, (side.keshinChance||0) + addPct);
       if(side.keshinUsedThisTurn) return;
@@ -3461,6 +3511,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var cdo=document.getElementById("cardDetailOverlay"); if(cdo) cdo.classList.add("hidden");
       var cdp=document.getElementById("cardDetailPanel"); if(cdp){ cdp.classList.remove("hidden"); cdp.innerHTML=detailPlaceholderHtml(); }
       var playerFirst = Math.random() < 0.5;
+      if(foeMode==="random"){
+        var rf = randomTeamAndCounts();
+        foeTeamIds = rf.team; foeDeckCounts = rf.counts;
+      } else { foeTeamIds = null; foeDeckCounts = null; }
       gameSeq++;
       S = { turn:1, phase:"mulligan", mulliganLeft:3, mulliganSel:null, winner:null, winReason:null, gameId:gameSeq,
             firstKey: playerFirst ? "player" : "enemy", secondKey: playerFirst ? "enemy" : "player",
@@ -3469,6 +3523,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       grantStartLevel("player"); grantStartLevel("enemy");
       S[S.secondKey].playerShield = 5;
       log("対戦開始。先手は"+sideName(S.firstKey)+"。", "t");
+      if(foeMode==="random" && foeTeamIds)
+        log("相手の編成（ランダム）："+foeTeamIds.map(function(id){ return SHIKI_MAP[id].name; }).join("・"), "t");
       // 先手のソウル表示をマリガン中から正しくする（startTurnでも同じ値に設定される）
       S[S.firstKey].maxOnibi = 1; S[S.firstKey].onibi = 1;
       render();
@@ -3768,7 +3824,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         startLibraRedraw(side, 1, "大図書館の主");
       }
       /* アザレア：ターンごとの記録を初期化し、ケイオスマジック開始時（シジル強化＋使用）→化身判定（+20％） */
-      if(key==="player"){
+      {
         side.keshinUsedThisTurn = false;
         side.sigilUsedThisTurn = {};
         side.sigilAutoCountThisTurn = 0;
@@ -4031,7 +4087,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       performAttack(key);
       s.kobiAtk = 0; // 鼓舞の攻撃上昇は出撃攻撃のみ。攻撃終了で戻る（盾は通常仕様で持続）
-      if(key==="player" && !S.winner) keshinRoll(side, 8, "出撃");
+      if(!S.winner) keshinRoll(side, 8, "出撃");
     }
     function battleShiki(side){ return side.battle ? getShiki(side, side.battle) : null; }
     /* 戦闘カードの攻撃：所有式神が戦場（戦闘区域）へ入って、そのまま攻撃する。
@@ -4562,6 +4618,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         SIGIL_IDS.forEach(function(sid){ if(!S.winner) enhanceSigil(side, sid, "天魔の魔女"); });
       }
       /* 天上の署名：ドロー後、強化するシジルを選ぶ（選択UIはrenderPanel） */
+      if(fx.chooseSigilEnhance && key!=="player" && !S.winner){
+        enhanceSigil(side, SIGIL_IDS[Math.floor(Math.random()*SIGIL_IDS.length)], card.name);
+      }
       if(fx.chooseSigilEnhance && key==="player" && !S.winner){
         pendingSigilChoice = true;
         banner("天上の署名：強化するシジルを選んでください");
@@ -4581,7 +4640,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       else if(ci.cost===0){ log("「"+inst.def.name+"」：ソウルを消費しない。", "good"); }
       else side.onibi--;
       resolveCard(key, inst, targetId);
-      if(key==="player" && !S.winner && !pendingSigilChoice && !pendingRedraw) keshinRoll(side, 8, "手札使用");
+      if(!S.winner && (key!=="player" || (!pendingSigilChoice && !pendingRedraw))) keshinRoll(side, 8, "手札使用");
     }
 
     /* ============ AI ============ */
@@ -4606,7 +4665,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       doLevelUp("enemy", pick.id);
     }
     function aiPickTarget(card){
-      var side = S.enemy;
+      var side = S.enemy; var foe = S.player;
       if(card.target==="ally"){
         /* 榛の実：山札にそのキャラのカードがある味方だけを選ぶ（不発にしない） */
         if(card.fx.drawAllyCard){
@@ -4624,6 +4683,25 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(card.target==="stunnedAlly"){
         var d = side.shiki.filter(function(s){ return existsUnit(s) && s.downed; })[0];
         return d ? d.id : null;
+      }
+      if(card.target==="enemy1" || card.target==="unit1" || card.target==="enemyOrPlayer"){
+        var foes = foe.shiki.filter(function(s){ return aliveUnit(s); });
+        if(card.target==="enemyOrPlayer" && foe.hp + foe.playerShield <= 3) return "__enemy_player__";
+        if(foes.length===0) return card.target==="enemyOrPlayer" ? "__enemy_player__" : null;
+        foes.sort(function(a,b){
+          var ka = (a.cur + a.shield <= 3) ? 0 : 1, kb = (b.cur + b.shield <= 3) ? 0 : 1;
+          if(ka!==kb) return ka-kb;
+          var ba = (foe.battle===a.id)?0:1, bb = (foe.battle===b.id)?0:1;
+          if(ba!==bb) return ba-bb;
+          return effAtk(b) - effAtk(a);
+        });
+        return foes[0].id;
+      }
+      if(card.target==="allyOrPlayer"){
+        if(side.hp * 2 <= side.maxHp) return "__player__";
+        var w2 = null, worst2 = 999;
+        side.shiki.forEach(function(s){ if(aliveUnit(s) && s.cur<worst2){ worst2=s.cur; w2=s; } });
+        return (w2 && worst2 < effMaxHp(w2)) ? w2.id : "__player__";
       }
       return null;
     }
@@ -4646,6 +4724,20 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(!fb) score = 45 + dmg; // 本体へ
       }
       if(fx.battleBuff) score = 42 + (fx.battleBuff.atk||0)*2 + (fx.battleBuff.woundedAtk||0);
+      if(score===0){
+        /* プレイヤー用ユニットのカード全般への粗い評価（ランダム相手用） */
+        if(card.type==="覚醒") score = 46;
+        else if(card.type==="形態") score = owner.form ? 18 : 38;
+        else if(fx.dmgOne || fx.dmgOneOrPlayer || fx.libraShizuka) score = 48;
+        else if(fx.dmgAll || fx.atkDownAll) score = 44;
+        else if(fx.sigil || fx.chooseSigilEnhance || fx.awakenSigils) score = 42;
+        else if(fx.draw || fx.libraRedraw || fx.libraAdjust || fx.libraBothDraw || fx.libraSaitei || fx.drawAllyCard) score = 40;
+        else if(fx.permSelf || fx.minoriTraining || fx.buffAlly || fx.shieldAll || fx.guts || fx.hasten) score = 36;
+        else if(fx.healAllPlayer || fx.healPlayerTarget || fx.healAllyShieldScaled) score = side.hp<=14 ? 44 : 24;
+        else if(fx.reviveSelf || fx.reviveAll) score = 30;
+        else if(fx.addHane || fx.addLunaBattle || fx.kurohaAttack) score = 38;
+        else score = 26;
+      }
       if(card.type==="戦闘"){
         // 戦闘カードは所有式神が戦場に出てそのまま攻撃する（出撃権は消費しない）。
         // 守備側を倒しきれず反撃で所有式神が落ちるだけの交換は避ける。
@@ -5831,6 +5923,17 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
        （相手先手でもタイトル表示中にAIターンが進まない） */
     document.getElementById("titleVersion").textContent = window.GAME_VERSION;
     updateTitleDeckName();
+    updateFoeModeUI();
+    document.getElementById("foeFixedBtn").addEventListener("click", function(){ setFoeMode("fixed"); });
+    document.getElementById("foeRandomBtn").addEventListener("click", function(){ setFoeMode("random"); });
+    document.getElementById("deckRandomBtn").addEventListener("click", function(){
+      var g = randomTeamAndCounts();
+      deckEditTeam = g.team;
+      Object.keys(g.counts).forEach(function(id){ deckEditCounts[id] = g.counts[id]; });
+      deckViewUnit = deckEditTeam[0];
+      deckNotice = "ランダム生成しました（未保存。「保存して使用中にする」か「保存して対戦開始」で確定）";
+      renderDeckBuilder();
+    });
     document.getElementById("deckBtn").addEventListener("click", function(){ openDeckBuilder(); });
     document.getElementById("deckBackBtn").addEventListener("click", function(){ closeDeckBuilder(); });
     document.getElementById("deckResetBtn").addEventListener("click", function(){
