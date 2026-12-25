@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.25b";
+      window.GAME_VERSION = "Ver. 2026.12.25c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2426,10 +2426,21 @@
     CARD_MAP.min2.img = MINORI_ART.min2;
     CARD_MAP.min4.img = MINORI_ART.min4;
     CARD_MAP.min8.img = MINORI_ART.min8;
-    /* リブラ専用絵2枚（512px WebP data URI。立ち絵・覚醒のみ。他は絵なしで流用しない） */
-    SHIKI_MAP.libra.img = GAME_ART[70];
-    SHIKI_MAP.libra.imgAwk = GAME_ART[71];
-    CARD_MAP.lib2.img = GAME_ART[71];
+    /* リブラ専用絵9枚（512px WebP data URI。立ち絵・覚醒＋カード7枚で全8枚に絵あり） */
+    var LIBRA_ART = {
+      base: GAME_ART[70],
+      lib2: GAME_ART[71],
+      lib1: GAME_ART[72],
+      lib3: GAME_ART[73],
+      lib4: GAME_ART[74],
+      lib5: GAME_ART[75],
+      lib6: GAME_ART[76],
+      lib7: GAME_ART[77],
+      lib8: GAME_ART[78]
+    };
+    SHIKI_MAP.libra.img = LIBRA_ART.base;
+    SHIKI_MAP.libra.imgAwk = LIBRA_ART.lib2;
+    ["lib1","lib2","lib3","lib4","lib5","lib6","lib7","lib8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LIBRA_ART[id]; });
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
