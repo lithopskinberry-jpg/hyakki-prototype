@@ -5,6 +5,7 @@ const CACHE_NAME = 'hyakki-v2';
 const NETWORK_FIRST = [
   './index.html',
   './art.js',
+  './art2.js',
   './manifest.json',
 ];
 
