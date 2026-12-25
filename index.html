@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.25d";
+      window.GAME_VERSION = "Ver. 2026.12.25e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1784,6 +1784,62 @@
       .choice-sub{ font-size:.78rem; color:var(--ink-dim); font-weight:700; margin:0 0 10px; }
       .choice-btns{ display:flex; flex-direction:column; gap:8px; }
       .choice-btns .btn{ width:100%; min-height:48px; font-size:.98rem; }
+      /* Ver. 2026.12.25e：リブラの引き直し選択（候補タイル＋詳細ペイン）。
+         手札10枚でも5列×2行で1080x540ステージ内に収める。詳細は手札詳細
+         （cardDetailPanelHtml）と同じ絵・名前・Lv・タイプ・説明文・戦闘修正を出す。 */
+      .choice-sheet.redraw-sheet{ max-width:1024px; text-align:left; padding:12px 14px; }
+      .choice-sheet.redraw-sheet h2{ text-align:center; margin-bottom:2px; }
+      .choice-sheet.redraw-sheet .choice-sub{ text-align:center; margin-bottom:8px; }
+      .redraw-layout{ display:grid; grid-template-columns:minmax(0,1fr) 252px; gap:12px; align-items:start; }
+      .redraw-grid{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+      .redraw-empty{ grid-column:1 / -1; text-align:center; font-weight:800; color:var(--ink-dim); padding:28px 0; }
+      .redraw-tile{
+        position:relative; min-height:138px; border:2px solid var(--line); border-radius:12px;
+        background:var(--panel2); overflow:hidden;
+      }
+      .redraw-tile.awakening{ border-color:#ffd75e; box-shadow:0 0 0 2px rgba(255,190,40,.45); }
+      .redraw-tile.sel{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,169,28,.75), var(--shadow); }
+      .redraw-tile.token{ opacity:.62; }
+      .redraw-main{
+        display:block; width:100%; min-height:138px; height:100%; padding:0; border:0;
+        background:transparent; color:inherit; font:inherit; cursor:pointer; text-align:left;
+      }
+      .redraw-main:active{ transform:none; }
+      .redraw-art{
+        position:relative; height:78px; display:flex; align-items:center; justify-content:center;
+        color:#fff; font-family:"Shippori Mincho B1",serif; font-weight:800; font-size:1.7rem;
+        text-shadow:0 1px 3px rgba(0,0,0,.45); overflow:hidden;
+      }
+      .redraw-art img{ width:100%; height:100%; object-fit:cover; object-position:50% 18%; display:block; }
+      .redraw-art .bmod{ width:28px; height:28px; bottom:3px; }
+      .redraw-art .bmod-atk{ left:3px; } .redraw-art .bmod-shd{ right:3px; } .redraw-art .bmod-hp{ right:3px; }
+      .redraw-art .bmod b{ font-size:1rem; }
+      .redraw-art .bmod-plus b{ font-size:.8rem; }
+      .redraw-texts{ padding:5px 7px 7px; line-height:1.3; }
+      .redraw-name{ font-weight:900; font-size:.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .redraw-meta{ padding-right:54px; font-size:.68rem; font-weight:800; color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .redraw-sel-badge,.redraw-token-badge{
+        position:absolute; top:4px; left:4px; z-index:4; font-size:.64rem; font-weight:900;
+        border-radius:99px; padding:1px 8px; line-height:1.6; pointer-events:none;
+        box-shadow:0 1px 3px rgba(0,0,0,.4);
+      }
+      .redraw-sel-badge{ background:var(--gold); color:#241a00; }
+      .redraw-token-badge{ background:rgba(20,22,44,.88); color:#eef0ff; }
+      .redraw-detail-btn{
+        position:absolute; right:4px; bottom:4px; z-index:4; min-height:30px; height:30px;
+        padding:2px 10px; border-radius:99px; font-size:.72rem; font-weight:900;
+      }
+      .redraw-detail{
+        position:relative; height:284px; overflow-y:auto;
+        background:rgba(14,17,38,.92); border:1px solid rgba(190,200,240,.5);
+        border-radius:14px; color:#eef0ff; padding:8px 9px 10px;
+      }
+      .redraw-detail .cdp-art{ height:148px; }
+      .redraw-detail-placeholder{ color:#c9d2f2; font-size:.82rem; line-height:1.65; text-align:center; padding:34px 8px; }
+      .redraw-actions{ display:flex; gap:8px; margin-top:10px; }
+      .redraw-actions .btn{ flex:1; min-height:48px; font-size:.98rem; }
+      .choice-btns .redraw-actions .btn{ width:auto; }
+      .choice-btns .redraw-detail-btn{ width:auto; min-height:30px; }
       /* Ver. 2026.12.23a：山札・手札枚数をHP欄に戻す（ソウルは左の既存表示のみ） */
       .deck-hand-count{
         display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
@@ -3253,7 +3309,7 @@
     }
     /* 天上の署名：強化するシジルの選択 */
     var pendingSigilChoice = false;
-    var pendingRedraw = null; // リブラの引き直し選択待ち {left, source}（プレイヤーのみ）
+    var pendingRedraw = null; // リブラの引き直し選択待ち {left, max, done, source, selUid, detailUid}（プレイヤーのみ）
     function chooseSigilEnhance(id){
       if(!pendingSigilChoice) return;
       pendingSigilChoice = false;
@@ -3704,7 +3760,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       log(side.key==="player"
         ? "引き直し：「"+inst.def.name+"」を戻し、「"+drawn.def.name+"」を引いた。"
         : "相手は手札を1枚引き直した。", "good");
-      return true;
+      return drawn;
     }
     function autoRedraw(side, n){
       for(var i=0;i<n;i++){
@@ -3717,24 +3773,59 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function startLibraRedraw(side, n, source){
       if(!side || n<=0 || S.winner) return;
       if(side.key!=="player"){ autoRedraw(side, n); return; }
-      pendingRedraw = { left:n, source:source };
-      banner(source+"：引き直したい手札を選んでください（残り"+n+"枚まで）");
+      pendingRedraw = { left:n, max:n, done:0, source:source, selUid:null, detailUid:null };
+      banner(source+"：引き直したい手札を選んでください（最大"+n+"枚まで）");
     }
+    /* 候補タイルのタップ＝選択／解除（詳細も右ペインに出す）。生成カードは
+       選択できないが、詳細だけは見られる。引き直し自体は確定ボタンで1枚ずつ行い、
+       引いたカードを見てから次を選べる従来の流れを保つ。 */
     function chooseRedraw(uid){
       if(!pendingRedraw) return;
+      var inst = null;
+      S.player.hand.forEach(function(c){ if(c.uid===uid) inst=c; });
+      if(!inst) return;
+      pendingRedraw.detailUid = uid;
+      if(inst.def.token){ renderPanel(); return; }
+      pendingRedraw.selUid = (pendingRedraw.selUid===uid) ? null : uid;
+      renderPanel();
+    }
+    /* 「詳細」ボタン＝選択状態を変えずに詳細だけ出す */
+    function showRedrawDetail(uid){
+      if(!pendingRedraw) return;
+      var inst = null;
+      S.player.hand.forEach(function(c){ if(c.uid===uid) inst=c; });
+      if(!inst) return;
+      pendingRedraw.detailUid = uid;
+      renderPanel();
+    }
+    function confirmRedraw(){
+      if(!pendingRedraw || pendingRedraw.selUid==null) return;
       var side = S.player;
       var inst = null;
-      side.hand.forEach(function(c){ if(c.uid===uid) inst=c; });
-      if(!inst || inst.def.token) return;
+      side.hand.forEach(function(c){ if(c.uid===pendingRedraw.selUid) inst=c; });
+      if(!inst || inst.def.token){ pendingRedraw.selUid = null; renderPanel(); return; }
       if(side.deck.length===0){ banner("山札がないので引き直せません"); pendingRedraw = null; render(); return; }
-      redrawOne(side, inst);
+      var drawn = redrawOne(side, inst);
+      if(!drawn){ render(); return; }
+      pendingRedraw.done++;
       pendingRedraw.left--;
-      if(pendingRedraw.left<=0 || S.winner) pendingRedraw = null;
+      pendingRedraw.selUid = null;
+      pendingRedraw.detailUid = drawn.uid;
+      if(pendingRedraw.left<=0 || S.winner){
+        pendingRedraw = null;
+        render();
+        showCardDetailPanel(drawn.uid);
+        return;
+      }
+      banner(pendingRedraw.source+"：あと"+pendingRedraw.left+"枚まで引き直せます");
       render();
     }
     function finishRedraw(){
+      if(!pendingRedraw) return;
+      var keepUid = pendingRedraw.detailUid;
       pendingRedraw = null;
       render();
+      if(keepUid!=null && findHandInst(keepUid)) showCardDetailPanel(keepUid);
     }
     /* リブラ基本能力・覚醒能力＋知識の化身：相手ターン終了時に処理する。
        ターンプレイヤー（相手）側の終了時処理の後に呼ばれ、投射→知識の化身ドローの順。
@@ -5189,12 +5280,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     /* 右側の説明欄は廃止。必須操作だけを、必要な場面で盤面下中央の小さなドックに出す。
        説明文・操作ガイドは常時表示しない（遊び方はタイトル／上部ボタンから）。 */
     /* 選択肢ポップアップ：何を選ぶ時間か見出しで分かる形で画面中央に出す */
-    function showChoicePopup(title, sub, btnsHtml){
+    function showChoicePopup(title, sub, btnsHtml, sheetClass){
       var cp = document.getElementById("choicePopup");
       if(!cp) return;
       document.getElementById("choiceTitle").textContent = title;
       document.getElementById("choiceSub").textContent = sub || "";
       document.getElementById("choiceBtns").innerHTML = btnsHtml;
+      var sheet = cp.querySelector(".choice-sheet");
+      if(sheet) sheet.className = "sheet choice-sheet" + (sheetClass ? " "+sheetClass : "");
       cp.classList.remove("hidden");
     }
     function hideChoicePopup(){
@@ -5206,16 +5299,52 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!p || !S) return;
       function hide(){ p.innerHTML = ""; p.className = "action-dock hidden"; }
       function show(html){ p.innerHTML = html; p.className = "action-dock"; }
-      /* リブラの引き直し：手札から選ぶ中央ポップアップ（生成カード対象外・0枚も可） */
+      /* リブラの引き直し：候補タイル（絵・名前・Lv・タイプ・戦闘修正）＋右の詳細ペイン。
+         タップで選択／解除、「詳細」ボタンで選択を変えずに詳細表示。生成カードは
+         対象外として薄く出し詳細だけ見られる。0枚（終了ボタン）も可。手札10枚でも
+         5列×2行＋詳細ペインで画面内に収める。 */
       if(pendingRedraw){
         hide();
-        var redrawCands = S.player.hand.filter(function(c){ return !c.def.token; });
+        var pr = pendingRedraw;
+        var selInst = null, detailInst = null;
+        S.player.hand.forEach(function(c){
+          if(c.uid===pr.selUid) selInst = c;
+          if(c.uid===pr.detailUid) detailInst = c;
+        });
+        if(pr.selUid!=null && (!selInst || selInst.def.token)){ pr.selUid = null; selInst = null; }
+        var tilesHtml = S.player.hand.length ? S.player.hand.map(function(inst){
+          var c = inst.def; var od = SHIKI_MAP[c.owner];
+          var isSel = pr.selUid===inst.uid;
+          var cls = "redraw-tile" + (c.type==="覚醒" ? " awakening" : "") + (isSel ? " sel" : "") + (c.token ? " token" : "");
+          return '<div class="'+cls+'">' +
+            '<button class="redraw-main" type="button" aria-pressed="'+(isSel?"true":"false")+'" ' +
+              'aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'・'+c.type+(c.token?"・生成カードのため引き直し対象外":"")+'）" ' +
+              'onclick="chooseRedraw('+inst.uid+')">' +
+              '<span class="redraw-art" style="background:'+od.color+'">' +
+                (c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji) + battleModHtml(c) + '</span>' +
+              '<span class="redraw-texts" style="display:block">' +
+                '<span class="redraw-name" style="display:block" title="'+esc(c.name)+'">'+esc(c.name)+'</span>' +
+                '<span class="redraw-meta" style="display:block">'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(cardHasHaste(S.player, c)?"・瞬発":"")+'</span>' +
+              '</span></button>' +
+            (isSel ? '<span class="redraw-sel-badge">選択中</span>' : (c.token ? '<span class="redraw-token-badge">生成・対象外</span>' : '')) +
+            '<button class="btn redraw-detail-btn" type="button" aria-label="'+esc(c.name)+'の詳細を見る" ' +
+              'onclick="showRedrawDetail('+inst.uid+')">詳細</button></div>';
+        }).join("") : '<div class="redraw-empty">手札がありません。</div>';
+        var detailHtml = detailInst
+          ? cardDetailPanelHtml(detailInst, true)
+          : '<p class="redraw-detail-placeholder">カードをタップすると、<br>ここに詳細が出ます。<br>「詳細」ボタンでは<br>選択を変えずに見られます。</p>';
+        var noDeck = S.player.deck.length===0;
         showChoicePopup("引き直す手札を選んでください",
-          pendingRedraw.source+"：あと"+pendingRedraw.left+"枚まで引き直せます",
-          redrawCands.map(function(c){
-            return '<button class="btn primary" type="button" onclick="chooseRedraw('+c.uid+')">'+esc(c.def.name)+'</button>';
-          }).join("") +
-          '<button class="btn" type="button" onclick="finishRedraw()">引き直しを終える</button>');
+          pr.source+"：最大"+pr.max+"枚まで ／ 引き直し済み "+pr.done+"枚 ／ あと"+pr.left+"枚 ／ 選択中 "+(selInst?1:0)+"枚" +
+            (noDeck ? "（山札がないので引き直せません）" : ""),
+          '<div class="redraw-layout"><div class="redraw-grid">'+tilesHtml+'</div>' +
+          '<div class="redraw-detail" aria-live="polite">'+detailHtml+'</div></div>' +
+          '<div class="redraw-actions">' +
+            '<button class="btn primary" type="button" '+((selInst && !noDeck)?"":"disabled")+' onclick="confirmRedraw()">' +
+              (selInst ? '「'+esc(selInst.def.name)+'」を引き直す' : '引き直すカードを選んでください') + '</button>' +
+            '<button class="btn" type="button" onclick="finishRedraw()">' +
+              (pr.done>0 ? '引き直しを終える' : '引き直さずに終える（0枚）') + '</button></div>',
+          "redraw-sheet");
         return;
       }
       /* 天上の署名：強化するシジルの選択は中央ポップアップで */
@@ -5411,9 +5540,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function onCardTap(uid){ openCardDetail(uid); }
     /* 手札詳細は画面左のパネルに、カード画像と説明文だけを出す（本家寄り）。
        使う操作はドックの「使う」ボタン／上ドラッグ。同じカードの再タップ、×ボタンで閉じる。 */
-    function cardDetailPanelHtml(inst){
+    function cardDetailPanelHtml(inst, hideClose){
       var c = inst.def; var od = SHIKI_MAP[c.owner];
-      return '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
+      return (hideClose ? '' : '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>') +
         '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>') +
         battleModHtml(c)+'</div>' +
