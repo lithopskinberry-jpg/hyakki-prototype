@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.26c";
+      window.GAME_VERSION = "Ver. 2026.12.26d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2249,7 +2249,7 @@
         text:"自分のターン開始時と、この形態になったとき、味方1体を3回復する。これを2回行う。", fx:{ form:true, formStats:{ atk:3, hp:7 }, formHeal:{ amount:3, times:2 } } },
       { id:"haz7", owner:"hazel", name:"世界樹の加護", lv:3, type:"法術", count:1, img:GAME_ART[15],
         text:"ハーゼルが気絶していても使用できる。気絶中の味方すべてを復活させる（体力全回復）。その後、味方全体に疾走を与える。", fx:{ reviveAll:true, usableWhileDowned:true, dashAll:true } },
-      { id:"haz8", owner:"hazel", name:"世界樹の巫女", lv:3, type:"覚醒", count:1,
+      { id:"haz8", owner:"hazel", name:"世界樹の名代", lv:3, type:"覚醒", count:1,
         text:"覚醒：ハーゼルが回復した味方は、永続的に攻撃と体力+1される。", fx:{ awaken:{ atk:1, hp:1 } } },
       /* ピュラ（炎の羽を生成・使用する再設計。Lv1×2 / Lv2×3 / Lv3×3） */
       { id:"pyr1", owner:"pyra", name:"火花", lv:1, type:"法術", count:1, target:"unit1", img:GAME_ART[16],
@@ -2266,7 +2266,7 @@
         text:"「炎の羽」を使うたび、ランダムな相手ユニット1体に2ダメージを2回与える。", fx:{ form:true, formStats:{ atk:4, hp:6 } } },
       { id:"pyr7", owner:"pyra", name:"深緋の鳥", lv:3, type:"法術", count:1, img:GAME_ART[22],
         text:"貫通。投射5ダメージ。この対局で「炎の羽」を使った回数だけダメージ+1。", fx:{ enbu:5 } },
-      { id:"pyr8", owner:"pyra", name:"太陽の巫女・ピュラ", lv:2, type:"覚醒", count:1,
+      { id:"pyr8", owner:"pyra", name:"太陽の巫女", lv:2, type:"覚醒", count:1,
         text:"「炎の羽」を1枚手札に加える。自ターン開始時、「炎の羽」を1枚手札に加える（気絶中は発動しない）。", fx:{ awaken:{ atk:1, hp:1 }, addHane:1 } },
       /* ルーナ（Lv1×2戦闘／Lv2×3戦闘／Lv3×3形態・法術・覚醒） */
       { id:"lun1", owner:"luna", name:"雪矢", lv:1, type:"戦闘", count:1, img:GAME_ART[23],
@@ -2283,7 +2283,7 @@
         text:"連撃", fx:{ form:true, formStats:{ atk:3, hp:8 }, formDouble:true } },
       { id:"lun7", owner:"luna", name:"永久凍土", lv:3, type:"法術", count:1, img:GAME_ART[29],
         text:"ルーナのランダムな戦闘カードを3枚手札に加える。", fx:{ addLunaBattle:3 } },
-      { id:"lun8", owner:"luna", name:"冬の女王", lv:3, type:"覚醒", count:1,
+      { id:"lun8", owner:"luna", name:"極寒の狩人", lv:3, type:"覚醒", count:1,
         text:"覚醒:疾走。ルーナが相手プレイヤーに戦闘ダメージを与えたとき、このターンの間、彼女の戦闘カードはソウルを消費しない。", fx:{ awaken:{ atk:1, hp:1 }, dash:true } },
       /* モリガン */
       { id:"mor1", owner:"morrigan", name:"秋風", lv:2, type:"法術", count:1, img:GAME_ART[30],
@@ -2373,7 +2373,7 @@
         text:"", fx:{ battleBuff:{ atk:2 }, buffSelf:{ shield:1 } } },
       { id:"min5", owner:"minori", name:"倒木の余波", lv:2, type:"戦闘", count:1,
         text:"貫通の超過分を、待機区域のランダムな相手ユニット1体にも与える。", fx:{ battleBuff:{ atk:0, spillPierce:true } } },
-      { id:"min6", owner:"minori", name:"覚醒：杣人", lv:2, type:"覚醒", count:1,
+      { id:"min6", owner:"minori", name:"森伐る杣師", lv:2, type:"覚醒", count:1,
         text:"覚醒：貫通。非戦闘ダメージを受けない。", fx:{ awaken:{ atk:1, hp:1 }, nonCombatImmune:true } },
       { id:"min7", owner:"minori", name:"斧投げ", lv:3, type:"戦闘", count:1,
         text:"戦闘前、投射：永続バフ合計分のダメージを与える。", fx:{ battleBuff:{ atk:2 }, projectilePermAtk:true } },
@@ -2409,7 +2409,7 @@
         text:"味方戦闘区域のユニットと相手戦闘区域のユニットを気絶させる。誘発：味方戦闘区域のユニットが攻撃された時、自動的にこのカードを使用する", fx:{ tradeTrigger:true } },
       { id:"kir5", owner:"kirara", name:"冥界しか勝たん！", lv:2, type:"戦闘", count:1,
         text:"必殺。この対局中、相手ユニットを10体気絶させている場合、プレイヤーへの攻撃でも必殺が有効になる", fx:{ battleBuff:{ atk:0, instantKill:true, instantKillPlayerAt:10 } } },
-      { id:"kir6", owner:"kirara", name:"覚醒：冥界デビュー", lv:2, type:"覚醒", count:1, target:"enemy1",
+      { id:"kir6", owner:"kirara", name:"冥界デビュー", lv:2, type:"覚醒", count:1, target:"enemy1",
         text:"相手ユニット1体に攻撃-2/体力-1。覚醒：味方ユニットが相手ユニットを気絶させたとき、あなたは2回復し、相手プレイヤーに2ダメージ", fx:{ awaken:{ atk:1, hp:1 }, kiraraDebuff:true } },
       { id:"kir7", owner:"kirara", name:"成仏してこ？", lv:3, type:"法術", count:1, target:"unit1",
         text:"ユニット1体を気絶させる", fx:{ stunAny:true } },
@@ -3165,7 +3165,7 @@
       /* ログ定型文（24e）：自分の側は生成カード名を出さない。相手側の枚数だけ残す */
       if(added.length>0 && side.key!=="player") log("相手は生成カードを"+added.length+"枚手札に加えた。", "good");
     }
-    /* ルーナの能力／覚醒「冬の女王」：相手プレイヤーに戦闘ダメージ（本体シールドを抜けてHPに入った分）を与えたとき、
+    /* ルーナの能力／覚醒「極寒の狩人」：相手プレイヤーに戦闘ダメージ（本体シールドを抜けてHPに入った分）を与えたとき、
        このターンの間、彼女の戦闘カードは瞬発を得る。覚醒後は基本能力が覚醒能力に置き換わり、
        瞬発付与は消えて、戦闘カードはソウルを消費しない（全無料）だけになる。 */
     function noteLunaPlayerCombatDamage(side, att, hpDamage){
@@ -4112,7 +4112,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       log("キララの能力："+sideName(attKey)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
       damagePlayer(S[foeKey(attKey)], amt, "キララの能力");
     }
-    /* キララの弱体化（病みカワの呪い／覚醒：冥界デビュー使用時）：
+    /* キララの弱体化（病みカワの呪い／冥界デビュー使用時）：
        気絶するまで攻撃-2/体力-1。重ねがけ可。攻撃は0未満にならない（effAtkで下限0）。
        体力は最大値と現在値の両方が1減り、現在値が0以下になれば気絶する
        （ダメージではないので盾・根性・覚醒ミノリの非戦闘ダメージ無効は通らない）。 */
@@ -4877,7 +4877,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var kt = getShiki(foe, targetId);
         if(kt && aliveUnit(kt) && effAtk(kt) <= fx.stunEnemyAtkMax) finalizeStun(key, foe, kt, card.owner);
       }
-      /* キララ：病みカワの呪い／覚醒：冥界デビュー使用時の弱体化 */
+      /* キララ：病みカワの呪い／冥界デビュー使用時の弱体化 */
       if(fx.kiraraDebuff && targetId){
         var kd = getShiki(foe, targetId);
         if(kd && aliveUnit(kd)) applyKiraraDebuff(key, foe, kd, card.owner);
