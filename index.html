@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.26d";
+      window.GAME_VERSION = "Ver. 2026.12.26e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2362,7 +2362,8 @@
         text:"化身。このカード発動時、すべてのシジルを１回強化する。",
         fx:{ awaken:{ atk:1, hp:1 }, keshin:true, awakenSigils:true } },
       /* ミノリ（ミノタウロスの木こり娘：貫通＋永続攻撃バフ。Lv1×2 / Lv2×4（覚醒含む） / Lv3×2。
-         絵があるのは立ち絵・薪割り鍛錬・大木倒し・猛牛の構えのみ。他5枚は絵なし（漢字表示）で、流用しない） */
+         絵があるのは立ち絵・薪割り鍛錬・大木倒し・猛牛の構え・斧投げ・森伐る杣師。
+         斧の素振り・丸太の盾・倒木の余波は絵なし（漢字表示）で、流用しない） */
       { id:"min1", owner:"minori", name:"斧の素振り", lv:1, type:"戦闘", count:1,
         text:"攻撃後、永続的に攻撃+1。", fx:{ battleBuff:{ atk:0, afterAttackPermAtk:1 } } },
       { id:"min2", owner:"minori", name:"薪割り鍛錬", lv:1, type:"法術", count:1,
@@ -2503,19 +2504,24 @@
     SHIKI_MAP.azalea.img = AZALEA_ART.base;
     SHIKI_MAP.azalea.imgAwk = AZALEA_ART.aza8;
     ["aza1","aza2","aza3","aza4","aza5","aza6","aza7","aza8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = AZALEA_ART[id]; });
-    /* ミノリ専用絵4枚（512px WebP data URI。立ち絵・薪割り鍛錬・大木倒し・猛牛の構えのみ。
-       他5枚は絵なし表示とし、立ち絵等を流用しない。覚醒後の立ち絵は通常の立ち絵のまま） */
+    /* ミノリ専用絵6枚（512px WebP data URI。立ち絵・薪割り鍛錬・大木倒し・猛牛の構え・
+       斧投げ・森伐る杣師（覚醒、Ver. 2026.12.26e追加）。
+       斧の素振り・丸太の盾・倒木の余波の3枚は絵なし表示とし、立ち絵等を流用しない） */
     var MINORI_ART = {
       base: GAME_ART[66],
       min2: GAME_ART[67],
       min4: GAME_ART[68],
-      min8: GAME_ART[69]
+      min8: GAME_ART[69],
+      min7: GAME_ART[88],
+      min6: GAME_ART[89]
     };
     SHIKI_MAP.minori.img = MINORI_ART.base;
-    SHIKI_MAP.minori.imgAwk = MINORI_ART.base;
+    SHIKI_MAP.minori.imgAwk = MINORI_ART.min6;
     CARD_MAP.min2.img = MINORI_ART.min2;
     CARD_MAP.min4.img = MINORI_ART.min4;
     CARD_MAP.min8.img = MINORI_ART.min8;
+    CARD_MAP.min7.img = MINORI_ART.min7;
+    CARD_MAP.min6.img = MINORI_ART.min6;
     /* リブラ専用絵9枚（512px WebP data URI。立ち絵・覚醒＋カード7枚で全8枚に絵あり） */
     var LIBRA_ART = {
       base: GAME_ART[70],
