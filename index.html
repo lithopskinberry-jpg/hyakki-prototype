@@ -2531,10 +2531,9 @@
     SHIKI_MAP.libra.img = LIBRA_ART.base;
     SHIKI_MAP.libra.imgAwk = LIBRA_ART.lib2;
     ["lib1","lib2","lib3","lib4","lib5","lib6","lib7","lib8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LIBRA_ART[id]; });
-    /* キララ立ち絵＋カード絵7枚（縦長2:3、512px WebP。盤面・手札では正方形に上寄せ切り取り、
+    /* キララ立ち絵＋カード絵8枚すべて（縦長2:3、512px WebP。盤面・手札では正方形に上寄せ切り取り、
        詳細・カットインでは縦長で大きく表示する混ぜる形の試行。
-       冥界しか勝たん！は絵未確定のため絵なし＝立ち絵フォールバック。
-       成仏してこ？は Ver. 2026.12.26c で採用絵を追加） */
+       成仏してこ？／冥界しか勝たん！は Ver. 2026.12.26c で採用絵を追加） */
     var KIRARA_ART = {
       base: GAME_ART[79],
       kir1: GAME_ART[80],
@@ -2543,11 +2542,12 @@
       kir4: GAME_ART[83],
       kir6: GAME_ART[84],
       kir8: GAME_ART[85],
-      kir7: GAME_ART[86]
+      kir7: GAME_ART[86],
+      kir5: GAME_ART[87]
     };
     SHIKI_MAP.kirara.img = KIRARA_ART.base;
     SHIKI_MAP.kirara.imgAwk = KIRARA_ART.kir6;
-    ["kir1","kir2","kir3","kir4","kir6","kir7","kir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = KIRARA_ART[id]; });
+    ["kir1","kir2","kir3","kir4","kir5","kir6","kir7","kir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = KIRARA_ART[id]; });
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
