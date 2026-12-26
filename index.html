@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.26a";
+      window.GAME_VERSION = "Ver. 2026.12.26b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1845,6 +1845,10 @@
          （object-position:50% 18% の既存指定）、詳細とカットインは縦長で大きく見せる。 */
       .cdp-art.portrait-art{ height:262px; }
       .cdp-art.portrait-art img{ object-fit:contain; }
+      /* Ver. 2026.12.26b：キララカード絵（縦長2:3）も混ぜる形。詳細は縦長大きく、
+         手札は正方形に上寄せ切り取り（顔が切れない位置）。 */
+      .detail-art.portrait-art{ height:320px; }
+      .hand-grid .card .art.portrait img{ width:100%; height:100%; object-fit:cover; object-position:50% 18%; }
       .aura-cutin .cutin-art.portrait{ height:min(88%, 440px); aspect-ratio:auto; }
       .deck-hand-count{
         display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
@@ -2527,10 +2531,21 @@
     SHIKI_MAP.libra.img = LIBRA_ART.base;
     SHIKI_MAP.libra.imgAwk = LIBRA_ART.lib2;
     ["lib1","lib2","lib3","lib4","lib5","lib6","lib7","lib8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LIBRA_ART[id]; });
-    /* キララ立ち絵（縦長 512×748 WebP。盤面・手札では正方形に上寄せ切り取り、
-       詳細・カットインでは縦長で大きく表示する混ぜる形の試行。カード絵はまだ無い） */
-    SHIKI_MAP.kirara.img = GAME_ART[79];
-    SHIKI_MAP.kirara.imgAwk = GAME_ART[79];
+    /* キララ立ち絵＋カード絵6枚（縦長2:3、512px WebP。盤面・手札では正方形に上寄せ切り取り、
+       詳細・カットインでは縦長で大きく表示する混ぜる形の試行。
+       冥界しか勝たん！／成仏してこ？は絵未確定のため絵なし＝立ち絵フォールバック） */
+    var KIRARA_ART = {
+      base: GAME_ART[79],
+      kir1: GAME_ART[80],
+      kir2: GAME_ART[81],
+      kir3: GAME_ART[82],
+      kir4: GAME_ART[83],
+      kir6: GAME_ART[84],
+      kir8: GAME_ART[85]
+    };
+    SHIKI_MAP.kirara.img = KIRARA_ART.base;
+    SHIKI_MAP.kirara.imgAwk = KIRARA_ART.kir6;
+    ["kir1","kir2","kir3","kir4","kir6","kir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = KIRARA_ART[id]; });
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
@@ -2858,7 +2873,7 @@
       var od = SHIKI_MAP[c.owner];
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+((c.owner==="kirara" && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji) + battleModHtml(c) + '</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+' ／ ソウル1</b></p><p>'+esc(displayText(c))+'</p>' +
@@ -3075,7 +3090,8 @@
       var d = owner ? defOf(owner) : (SHIKI_MAP[card.owner] || { name:"", kanji:"？", color:"#888" });
       var art = card.img || null; /* 絵のないカードは所有者の立ち絵を流用せず漢字表示 */
       var portraitCutin = false;
-      if(!art && owner && owner.id==="kirara"){ art = artOf(owner); portraitCutin = !!art; }
+      if(!art && owner && owner.id==="kirara"){ art = artOf(owner); }
+      if(art && card.owner==="kirara") portraitCutin = true;
       el.style.setProperty("--aura", owner ? auraColorOf(owner) : "#e0b34e");
       el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+'">' +
         (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>') +
@@ -3542,7 +3558,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+((c.owner==="kirara" && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+((S && ownerSideKey && cardHasHaste(S[ownerSideKey], c))?"・瞬発":"")+' ／ ソウル'+((S && ownerSideKey) ? cardCostInfo(S[ownerSideKey], c).cost : 1)+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -5404,7 +5420,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var fanRot = hn>1 ? ((hi-fanMid)/Math.max(1,fanMid)) * Math.min(9, 1.6*hn) : 0;
           var fanY = hn>1 ? Math.pow(Math.abs(hi-fanMid)/Math.max(1,fanMid), 2) * 7 : 0;
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" style="--fan-rot:'+fanRot.toFixed(1)+'deg;--fan-y:'+fanY.toFixed(1)+'px;z-index:'+(hi+1)+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
-            '<div class="art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
+            '<div class="art'+((c.owner==="kirara" && c.img) ? " portrait" : "")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
             '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) +
             (hasteReady ? '<span class="haste-badge">瞬発</span>' : '') +
@@ -5748,7 +5764,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function cardDetailPanelHtml(inst, hideClose){
       var c = inst.def; var od = SHIKI_MAP[c.owner];
       return (hideClose ? '' : '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>') +
-        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+((c.owner==="kirara" && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>') +
         battleModHtml(c)+'</div>' +
         '<p class="cdp-name">'+esc(c.name)+'</p>' +
