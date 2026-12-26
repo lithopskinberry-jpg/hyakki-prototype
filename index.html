@@ -3623,7 +3623,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(foeMode==="random" && foeTeamIds)
         log("相手の編成（ランダム）："+foeTeamIds.map(function(id){ return SHIKI_MAP[id].name; }).join("・"), "t");
       // 先手のソウル表示をマリガン中から正しくする（startTurnでも同じ値に設定される）
+      // 後手はソウル2個で開始し、先手の初手から誘発を構えられる（補充は自分のターン開始時）
       S[S.firstKey].maxOnibi = 1; S[S.firstKey].onibi = 1;
+      S[S.secondKey].maxOnibi = 2; S[S.secondKey].onibi = 2;
       render();
       banner("マリガン：引き直したい手札をタップして選んでください（残り"+S.mulliganLeft+"回）");
     }
