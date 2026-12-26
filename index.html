@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.25e";
+      window.GAME_VERSION = "Ver. 2026.12.26a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1841,6 +1841,11 @@
       .choice-btns .redraw-actions .btn{ width:auto; }
       .choice-btns .redraw-detail-btn{ width:auto; min-height:30px; }
       /* Ver. 2026.12.23a：山札・手札枚数をHP欄に戻す（ソウルは左の既存表示のみ） */
+      /* Ver. 2026.12.26a：キララ縦長立ち絵の混ぜる形。盤面タイルは正方形に上寄せ切り取り
+         （object-position:50% 18% の既存指定）、詳細とカットインは縦長で大きく見せる。 */
+      .cdp-art.portrait-art{ height:262px; }
+      .cdp-art.portrait-art img{ object-fit:contain; }
+      .aura-cutin .cutin-art.portrait{ height:min(88%, 440px); aspect-ratio:auto; }
       .deck-hand-count{
         display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
         background:rgba(190,200,240,.2); border:1px solid rgba(190,200,240,.5);
@@ -2066,7 +2071,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で9体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。相手AIはタイトル画面で「固定」（白狼・兵俑・茨木童子・酒呑童子）と「ランダム」（9体からランダムに4体＋ランダムデッキ）を選べます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
+          <li><b>あなたの式神：</b>デッキ構築で10体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIはタイトル画面で「固定」（白狼・兵俑・茨木童子・酒呑童子）と「ランダム」（10体からランダムに4体＋ランダムデッキ）を選べます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2196,7 +2201,9 @@
         { id:"minori", name:"ミノリ", kanji:"杣", color:"#9a6224", atk:3, hp:4,
           passive:"貫通。" },
         { id:"libra", name:"リブラ", kanji:"秤", color:"#6a5a9e", atk:1, hp:5,
-          passive:"相手ターン終了時、自手札＜相手手札なら投射1" }
+          passive:"相手ターン終了時、自手札＜相手手札なら投射1" },
+        { id:"kirara", name:"キララ", kanji:"冥", color:"#c94f7c", atk:2, hp:4,
+          passive:"キララが相手ユニットを気絶させたとき、あなたは1回復し、相手プレイヤーに1ダメージ。" }
       ],
       enemy: [
         { id:"hakurou", name:"白狼", kanji:"狼", color:"#7787a3", atk:3, hp:4,
@@ -2386,6 +2393,24 @@
         text:"他の自ユニットのカードをランダムに三枚手札に加える。自手札＜相手手札なら、このカードはソウルを消費しない", fx:{ libraSaitei:3, libraFreeIfBehind:true } },
       { id:"lib8", owner:"libra", name:"知識の化身", lv:3, type:"形態", count:1,
         text:"自手札＜相手手札のとき、相手ターン終了時、あなたは1ドローする", fx:{ form:true, formStats:{ atk:3, hp:8 }, formLibraDraw:true } },
+      /* キララ（ギャル死霊術師：確定除去と気絶ボーナス。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
+         絵は立ち絵（縦長）のみ。カード絵はまだ無いので絵なし表示とし、流用しない） */
+      { id:"kir1", owner:"kirara", name:"秒で昇天", lv:1, type:"法術", count:1, target:"enemy1",
+        text:"攻撃力が2以下の相手ユニット1体を気絶させる", fx:{ stunEnemyAtkMax:2 } },
+      { id:"kir2", owner:"kirara", name:"病みカワの呪い", lv:1, type:"法術", count:1, target:"enemy1",
+        text:"相手ユニット1体に攻撃-2/体力-1", fx:{ kiraraDebuff:true } },
+      { id:"kir3", owner:"kirara", name:"お墓参りコーデ", lv:1, type:"形態", count:1,
+        text:"相手ユニットが気絶する時限+1", fx:{ form:true, formStats:{ atk:2, hp:6 }, formStunPlus:true } },
+      { id:"kir4", owner:"kirara", name:"好きピと滅！", lv:2, type:"法術", count:1,
+        text:"味方戦闘区域のユニットと相手戦闘区域のユニットを気絶させる。誘発：味方戦闘区域のユニットが攻撃された時、自動的にこのカードを使用する", fx:{ tradeTrigger:true } },
+      { id:"kir5", owner:"kirara", name:"冥界しか勝たん！", lv:2, type:"戦闘", count:1,
+        text:"必殺。この対局中、相手ユニットを10体気絶させている場合、プレイヤーへの攻撃でも必殺が有効になる", fx:{ battleBuff:{ atk:0, instantKill:true, instantKillPlayerAt:10 } } },
+      { id:"kir6", owner:"kirara", name:"覚醒：冥界デビュー", lv:2, type:"覚醒", count:1, target:"enemy1",
+        text:"相手ユニット1体に攻撃-2/体力-1。覚醒：味方ユニットが相手ユニットを気絶させたとき、あなたは2回復し、相手プレイヤーに2ダメージ", fx:{ awaken:{ atk:1, hp:1 }, kiraraDebuff:true } },
+      { id:"kir7", owner:"kirara", name:"成仏してこ？", lv:3, type:"法術", count:1, target:"unit1",
+        text:"ユニット1体を気絶させる", fx:{ stunAny:true } },
+      { id:"kir8", owner:"kirara", name:"デコ盛りデスサイズ", lv:3, type:"形態", count:1,
+        text:"気絶させた相手ユニット1体につき攻撃+1", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkPerStun:true } },
       /* 白狼 */
       { id:"hak1", owner:"hakurou", name:"疾風の矢", lv:1, type:"戦闘", count:2,
         text:"敵戦場の式神に3ダメージ。いなければ相手本体に3ダメージ。", fx:{ dmgEnemy:3 } },
@@ -2502,6 +2527,10 @@
     SHIKI_MAP.libra.img = LIBRA_ART.base;
     SHIKI_MAP.libra.imgAwk = LIBRA_ART.lib2;
     ["lib1","lib2","lib3","lib4","lib5","lib6","lib7","lib8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LIBRA_ART[id]; });
+    /* キララ立ち絵（縦長 512×748 WebP。盤面・手札では正方形に上寄せ切り取り、
+       詳細・カットインでは縦長で大きく表示する混ぜる形の試行。カード絵はまだ無い） */
+    SHIKI_MAP.kirara.img = GAME_ART[79];
+    SHIKI_MAP.kirara.imgAwk = GAME_ART[79];
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
@@ -2606,7 +2635,7 @@
       try{ localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(deckData)); }catch(e){ /* 保存できない環境ではメモリ内のみ */ }
     }
     /* ============ 相手AI編成（固定／ランダム）とランダム生成（Ver.25d） ============
-       ランダム相手はプレイヤーが選べる9体から4体、各8枚・各カード0〜2枚・計32枚。
+       ランダム相手はプレイヤーが選べる10体から4体、各8枚・各カード0〜2枚・計32枚。
        選択はlocalStorageに保持。再戦のたびに編成・デッキを引き直す。 */
     var FOE_MODE_KEY = "hyakkiFoeModeV1";
     var foeMode = "fixed";
@@ -2625,7 +2654,7 @@
       if(r) r.classList.toggle("foe-on", foeMode==="random");
     }
     function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-    /* 9体からランダムに4体＋各8枚（各カード0〜2枚）のcountsを生成する */
+    /* 10体からランダムに4体＋各8枚（各カード0〜2枚）のcountsを生成する */
     function randomTeamAndCounts(){
       var ids = shuffleArr(SHIKI_DEF.player.map(function(sh){ return sh.id; })).slice(0, DECK_TEAM_SIZE);
       var counts = {};
@@ -2904,7 +2933,7 @@
     }
     function makeSide(key){
       return {
-        key:key, hp:25, maxHp:25, onibi:2, maxOnibi:2, playerShield:0, sortied:false,
+        key:key, hp:25, maxHp:25, onibi:0, maxOnibi:2, playerShield:0, sortied:false, stunCount:0,
         battle:null, hand:[], deck:buildDeck(key), turns:0, levelUpsLeft:1, hasteUsed:false, haneUsedTotal:0, haneUsedThisTurn:false, karasuhaUsedTotal:0, lunaBattleHaste:false, lunaBattleFree:false,
         sigilUp:{ aza1:0, aza2:0, aza3:0 }, kobi:0, keshinChance:0, keshinUsedThisTurn:false, sigilUsedThisTurn:{}, sigilAutoCountThisTurn:0,
         shiki: (key==="player" ? activeDeckTeam().map(function(id){ return SHIKI_MAP[id]; })
@@ -2912,7 +2941,7 @@
               : SHIKI_DEF[key]).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
         })
       };
     }
@@ -2949,10 +2978,17 @@
         var foeSide = S[foeKey(S.currentKey)];
         if(mel && !mel.downed && mel.lv>=1 && mel.form==="mel3" && foeSide && foeSide.battle===shiki.id && foeSide.shiki.indexOf(shiki)>=0) auraDown = 2;
       }
-      return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) + (shiki.kobiAtk||0) - (shiki.atkDebuff||0) - auraDown);
+      /* デコ盛りデスサイズ：気絶させた相手ユニット（チーム合計）1体につき攻撃+1 */
+      var stunAtk = 0;
+      if(shiki.form==="kir8" && typeof S!=="undefined" && S){
+        var ownerSide2 = (S.player && S.player.shiki.indexOf(shiki)>=0) ? S.player
+                       : (S.enemy && S.enemy.shiki.indexOf(shiki)>=0) ? S.enemy : null;
+        if(ownerSide2) stunAtk = ownerSide2.stunCount||0;
+      }
+      return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) + (shiki.kobiAtk||0) + stunAtk - (shiki.atkDebuff||0) - (shiki.kiraraAtkDebuff||0) - auraDown);
     }
     /* 実効最大HP：基礎（形態中は形態の数値）＋成長(maxBonus)＋覚醒等の永続(permHp) */
-    function effMaxHp(shiki){ var fs=formStatsOf(shiki); return (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0); }
+    function effMaxHp(shiki){ var fs=formStatsOf(shiki); return Math.max(1, (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0) - (shiki.kiraraHpDebuff||0)); }
     /* リブラの天秤条件：自手札＜相手手札（覚醒後はすべての＜を≦に読み替える） */
     function libraCond(side){
       if(!side || typeof S==="undefined" || !S) return false;
@@ -3010,7 +3046,7 @@
       return (shiki.awakened && d.imgAwk) ? d.imgAwk : (d.img || null);
     }
     /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
-    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0" };
+    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0" };
     function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
     function auraCls(shiki){
       var c = "";
@@ -3038,8 +3074,10 @@
       var card = item.card, owner = item.owner;
       var d = owner ? defOf(owner) : (SHIKI_MAP[card.owner] || { name:"", kanji:"？", color:"#888" });
       var art = card.img || null; /* 絵のないカードは所有者の立ち絵を流用せず漢字表示 */
+      var portraitCutin = false;
+      if(!art && owner && owner.id==="kirara"){ art = artOf(owner); portraitCutin = !!art; }
       el.style.setProperty("--aura", owner ? auraColorOf(owner) : "#e0b34e");
-      el.innerHTML = '<div class="cutin-art">' +
+      el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+'">' +
         (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>') +
         '</div><div class="cutin-label">' + esc(item.label || (d.name + "「" + card.name + "」")) + '</div>' +
         (item.sub ? '<div class="cutin-sub">' + esc(item.sub) + '</div>' : '');
@@ -3417,6 +3455,7 @@
         if(c.id==="lun6" && S && S.player){ var lm = getShiki(S.player, "luna"); if(lm){ fAtk += (lm.permAtk||0); fHp += (lm.permHp||0); } }
         /* ミノリの形態は永続バフを形態数値に上乗せして表示する（丸太の盾の相手ターン0はタイル側の実効値で示す） */
         if((c.id==="min3" || c.id==="min8") && S && S.player){ var mnm = getShiki(S.player, "minori"); if(mnm){ fAtk += (mnm.permAtk||0); fHp += (mnm.permHp||0); } }
+        if(c.id==="kir8" && S && S.player){ fAtk += (S.player.stunCount||0); var krm = getShiki(S.player, "kirara"); if(krm){ fAtk += (krm.permAtk||0); fHp += (krm.permHp||0); } }
         return '<span class="bmod bmod-atk" title="形態の攻撃 '+fAtk+'">'+BMOD_FAN+'<b>'+fAtk+'</b></span>' +
                '<span class="bmod bmod-hp" title="形態の体力 '+fHp+'">'+BMOD_HEART+'<b>'+fHp+'</b></span>';
       }
@@ -3461,7 +3500,9 @@
       }
       if(card && card.id==="aza7" && typeof S!=="undefined" && S && S.player){
         return card.text+"（現在：焦熱"+sigilValue(S.player,"aza1")+"ダメージ／治癒"+sigilValue(S.player,"aza2")+"回復／鼓舞+"+sigilValue(S.player,"aza3")+"蓄積）";
-      } if(card && card.id==="mor6"){ var kn=(typeof S!=="undefined" && S && S.player) ? (S.player.karasuhaUsedTotal||0) : 0; return card.text+"（現在「鴉羽」"+kn+"枚使用：戦闘修正+"+kn+"/+"+kn+"）"; } if(card && card.id==="min7"){ var mn7=(typeof S!=="undefined" && S && S.player) ? getShiki(S.player,"minori") : null; var pn=mn7 ? (mn7.permAtk||0) : 0; return card.text+"（現在：投射"+pn+"ダメージ）"; } if(card && card.id==="pyr7"){ var n=(typeof S!=="undefined" && S && S.player) ? (S.player.haneUsedTotal||0) : 0; return card.text+"（現在「炎の羽」"+n+"枚使用：合計"+(5+n)+"ダメージ）"; } return card ? card.text : ""; }
+      } if(card && card.id==="mor6"){ var kn=(typeof S!=="undefined" && S && S.player) ? (S.player.karasuhaUsedTotal||0) : 0; return card.text+"（現在「鴉羽」"+kn+"枚使用：戦闘修正+"+kn+"/+"+kn+"）"; } if(card && card.id==="min7"){ var mn7=(typeof S!=="undefined" && S && S.player) ? getShiki(S.player,"minori") : null; var pn=mn7 ? (mn7.permAtk||0) : 0; return card.text+"（現在：投射"+pn+"ダメージ）"; } if(card && card.id==="pyr7"){ var n=(typeof S!=="undefined" && S && S.player) ? (S.player.haneUsedTotal||0) : 0; return card.text+"（現在「炎の羽」"+n+"枚使用：合計"+(5+n)+"ダメージ）"; }
+      if(card && (card.id==="kir5" || card.id==="kir8")){ var kn2=(typeof S!=="undefined" && S && S.player) ? (S.player.stunCount||0) : 0; return card.text+"（現在：気絶させた相手 "+kn2+"体"+(card.id==="kir8" ? "／攻撃+"+kn2 : (kn2>=10 ? "／プレイヤーにも必殺有効" : ""))+"）"; }
+      return card ? card.text : ""; }
 function banner(msg){ var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
 
     /* 相手がカードを使ったときの通知：カード名・所有式神・効果を盤面上部に出す。
@@ -3840,7 +3881,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var target = battleShiki(foe);
         if(target && !aliveUnit(target)) target = null;
         log("リブラの能力：投射1！", "dmg");
-        if(target) damageShiki(side.key, foe, target, 1, {});
+        if(target){ var prevSrc = stunSourceOwner; stunSourceOwner = "libra"; damageShiki(side.key, foe, target, 1, {}); stunSourceOwner = prevSrc; }
         else damagePlayer(foe, 1, "リブラの投射");
       }
       if(S.winner) return;
@@ -3868,7 +3909,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       side.shiki.forEach(function(s){
         if(s.downed && s.stun<=0){
           s.downed=false; s.bonus=0; s.maxBonus=0; s.shield=0; s.dazed=false;
-          s.tempAtk=0; s.kobiAtk=0; s.sortieBuff=null; s.atkDebuff=0; s.debuffTurns=0;
+          s.tempAtk=0; s.kobiAtk=0; s.sortieBuff=null; s.atkDebuff=0; s.debuffTurns=0; s.kiraraAtkDebuff=0; s.kiraraHpDebuff=0;
           applyAwakenedMorriganRevive(s);
           s.cur=effMaxHp(s);
           log(defOf(s).name+"が復活した！", "good");
@@ -4006,6 +4047,87 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       healPlayerByMomono(side, amount);
       healSource = null;
     }
+    /* 気絶の共通処理（Ver.26a キララ）：ダメージ・確定除去・弱体化・誘発のどれで気絶しても
+       ここを通し、時限（お墓参りコーデで+1）・チーム合計の気絶数・キララの能力を一括で扱う。
+       attKey は気絶させた側。味方を気絶させた場合（成仏してこ？・好きピと滅！の味方側）は
+       どちらのチームの気絶数にも数えない。stunSourceOwner は発生源ユニットid
+       （キララ自身が気絶させたかの判定用。カード使用・出撃・反撃などで設定する）。 */
+    var stunSourceOwner = null;
+    function finalizeStun(attKey, targetSide, target, sourceOwnerId){
+      if(!target || target.downed || !existsUnit(target)) return false;
+      target.cur = 0; target.downed = true;
+      var oppSide = S[foeKey(targetSide.key)];
+      var oppKirara = oppSide ? getShiki(oppSide, "kirara") : null;
+      var stunPlus = (oppKirara && oppKirara.lv>=1 && !oppKirara.downed && oppKirara.form==="kir3") ? 1 : 0;
+      target.stun = 2 + stunPlus;
+      target.bonus = 0; target.maxBonus = 0; target.shield = 0; target.dazed = false;
+      target.tempAtk = 0; target.kobiAtk = 0; target.sortieBuff = null;
+      target.atkDebuff = 0; target.debuffTurns = 0;
+      target.kiraraAtkDebuff = 0; target.kiraraHpDebuff = 0;
+      target.dash = false; target.guts = false;
+      if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
+      if(targetSide.battle === target.id) targetSide.battle = null;
+      log(defOf(target).name+"は気絶した！"+(stunPlus ? "（お墓参りコーデ：時限+1）" : ""), "dmg");
+      noteFx(targetSide.key, target.id, 0, true);
+      if(attKey && attKey!==targetSide.key && S[attKey]){
+        S[attKey].stunCount = (S[attKey].stunCount||0) + 1;
+        kiraraStunAbility(attKey, sourceOwnerId);
+      }
+      return true;
+    }
+    /* キララ基本能力／覚醒能力：相手ユニットを気絶させたとき発動。
+       基本はキララ自身が気絶させた場合のみ1回復・1ダメージ。
+       覚醒後は味方誰が気絶させても2回復・2ダメージ。キララ気絶中・レベルなしは発動しない。 */
+    function kiraraStunAbility(attKey, sourceOwnerId){
+      if(!S || S.winner) return;
+      var side = S[attKey]; if(!side) return;
+      var kir = getShiki(side, "kirara");
+      if(!kir || kir.lv<1 || kir.downed) return;
+      var amt = 0;
+      if(kir.awakened) amt = 2;
+      else if(sourceOwnerId==="kirara") amt = 1;
+      if(amt<=0) return;
+      var healed = Math.min(side.maxHp - side.hp, amt);
+      side.hp += healed;
+      log("キララの能力："+sideName(attKey)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
+      damagePlayer(S[foeKey(attKey)], amt, "キララの能力");
+    }
+    /* キララの弱体化（病みカワの呪い／覚醒：冥界デビュー使用時）：
+       気絶するまで攻撃-2/体力-1。重ねがけ可。攻撃は0未満にならない（effAtkで下限0）。
+       体力は最大値と現在値の両方が1減り、現在値が0以下になれば気絶する
+       （ダメージではないので盾・根性・覚醒ミノリの非戦闘ダメージ無効は通らない）。 */
+    function applyKiraraDebuff(attKey, targetSide, target, sourceOwnerId){
+      if(!target || !aliveUnit(target)) return;
+      target.kiraraAtkDebuff = (target.kiraraAtkDebuff||0) + 2;
+      target.kiraraHpDebuff = (target.kiraraHpDebuff||0) + 1;
+      target.cur -= 1;
+      log(defOf(target).name+"は気絶するまで攻撃-2/体力-1（現在 攻"+effAtk(target)+"／HP"+Math.max(0,target.cur)+"）。", "dmg");
+      if(target.cur<=0) finalizeStun(attKey, targetSide, target, sourceOwnerId);
+      else noteFx(targetSide.key, target.id, 1, false);
+    }
+    /* 誘発「好きピと滅！」：味方戦闘区域ユニットが攻撃された時、ダメージ計算前に割り込む。
+       手札にあり、キララがLv2以上で気絶しておらず、余らせたソウルが1個以上あれば自動使用し、
+       攻撃側・守備側の両戦闘区域ユニットを気絶させて攻撃を不発にする。
+       AIも同じく自動発動するが、AIは誘発のためにソウルを温存しない。 */
+    function tryTradeTrigger(attKey, att, def){
+      if(!S || S.winner || !att || !def) return false;
+      var defSide = S[foeKey(attKey)];
+      if(!defSide || defSide.battle!==def.id || !aliveUnit(def) || !aliveUnit(att)) return false;
+      var kir = getShiki(defSide, "kirara");
+      if(!kir || kir.lv<2 || kir.downed) return false;
+      if(defSide.onibi < 1) return false;
+      var idx = -1;
+      defSide.hand.forEach(function(c, i){ if(c.def.id==="kir4" && idx<0) idx = i; });
+      if(idx<0) return false;
+      var inst = defSide.hand.splice(idx, 1)[0];
+      defSide.onibi--;
+      log("誘発："+sideName(defSide.key)+"の『好きピと滅！』が自動で使用された！", "t", "kir4");
+      if(defSide.key==="enemy"){ lastFoeCard = { def:inst.def, turn:S.turn }; showFoeToast(inst.def); }
+      showCardCutin(inst.def, kir, defSide.key, "誘発：攻撃を不発にした");
+      finalizeStun(defSide.key, S[attKey], att, "kirara");
+      finalizeStun(defSide.key, defSide, def, "kirara");
+      return true;
+    }
     function damagePlayer(side, amount, why){
       if(S.winner || amount<=0) return 0;
       var rest = amount;
@@ -4056,12 +4178,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(target.id==="shuten" && !target.downed && target.cur>0){
         target.bonus += 1; log("酒呑童子の能力：攻撃+1（現在 攻"+effAtk(target)+"）。");
       }
-      if(target.cur<=0){
-        target.cur = 0; target.downed = true; target.stun = 2; target.bonus = 0; target.maxBonus = 0; target.shield = 0; target.dazed = false;
-        target.tempAtk = 0; target.kobiAtk = 0; target.sortieBuff = null; target.atkDebuff = 0; target.debuffTurns = 0; target.dash = false; target.guts = false;
-        if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
-        if(targetSide.battle === target.id) targetSide.battle = null;
-        log(defOf(target).name+"は気絶した！", "dmg");
+      if(target.cur<=0 && !target.downed){
+        finalizeStun(attKey, targetSide, target, stunSourceOwner);
       }
       if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed);
       checkMotherSea(targetSide, target, beforeShield, formBefore);
@@ -4116,7 +4234,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function reviveShiki(side, r, reviveAtk){
       if(!r || !existsUnit(r) || !r.downed) return;
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
-      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.form=null; r.dash=false;
+      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.form=null; r.dash=false;
       applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
       log(defOf(r).name+"が復活した！", "good");
@@ -4218,6 +4336,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var def = targetId ? getShiki(foe, targetId) : battleShiki(foe);
         if(def && !aliveUnit(def)) def = null; // レベルなし・気絶中は攻撃対象にならない
         if(hit===1 && targetId && !def) return;
+        /* 誘発「好きピと滅！」：戦闘区域ユニットへの攻撃はダメージ計算前に割り込まれ、
+           両戦闘区域ユニットが気絶して攻撃は不発になる（狩猟で待機区域を狙う場合は対象外） */
+        if(def && foe.battle===def.id && tryTradeTrigger(key, att, def)){
+          log(attName+"の攻撃は「好きピと滅！」で不発になった。", "t");
+          return;
+        }
         var pow = (fixedPow!=null) ? fixedPow : effAtk(att);
         if(bb && fixedPow==null){
           pow += (bb.atk||0);
@@ -4228,6 +4352,13 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(!def){
           log(attName+"の直接攻撃！"+(hits>1 ? "（"+hit+"回目）" : ""), "t");
           var hpDmg = damagePlayer(foe, pow, attName+"の攻撃");
+          /* 冥界しか勝たん！：相手ユニットを10体気絶させている場合、プレイヤーへの
+             戦闘ダメージでも必殺が有効（盾で全て防がれた場合はダメージが入っていないので不発） */
+          if(bb && bb.instantKillPlayerAt && (side.stunCount||0) >= bb.instantKillPlayerAt && hpDmg>0 && !S.winner){
+            foe.hp = 0;
+            log("必殺！ "+sideName(fk)+"の本体は倒れた。", "dmg");
+            checkWin();
+          }
           noteLunaPlayerCombatDamage(side, att, hpDmg);
           if(att.id==="momono") momonoFormHeal(side, hpDmg);
           continue;
@@ -4242,7 +4373,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var hasPierce = (att.id==="minori") || !!(bb && bb.pierce);
         var pierceExcess = hasPierce ? pow - (def.shield + def.cur) : 0;
         var defUndamaged = def.cur >= effMaxHp(def);
-        var dealt = damageShiki(key, foe, def, pow, { combat:true, instantKill: !!(bb && bb.instantKillUndamaged && defUndamaged) });
+        var prevSrcA = stunSourceOwner; stunSourceOwner = att.id;
+        var dealt = damageShiki(key, foe, def, pow, { combat:true, instantKill: !!(bb && (bb.instantKill || (bb.instantKillUndamaged && defUndamaged))) });
+        stunSourceOwner = prevSrcA;
         if(att.id==="momono" && dealt>0) momonoFormHeal(side, dealt);
         // 白狼：攻撃で敵式神に戦闘ダメージ → 相手本体にも2
         if(att.id==="hakurou" && dealt>0 && !S.winner){
@@ -4264,7 +4397,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
               var spillPick = spillCands[Math.floor(Math.random()*spillCands.length)];
               var spillDmg = pierceExcess * pierceMult;
               log("倒木の余波："+defOf(spillPick).name+"にも"+spillDmg+"ダメージ！", "dmg");
+              var prevSrcS = stunSourceOwner; stunSourceOwner = att.id;
               damageShiki(key, foe, spillPick, spillDmg, {});
+              stunSourceOwner = prevSrcS;
             }
           }
         }
@@ -4275,7 +4410,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var noCounter = (doubleHit && hit===1) || (bb && bb.nullifyCounter);
         if(!noCounter && counterPow>0 && !att.downed && !S.winner){
           log(defOf(def).name+"の反撃！ "+attName+"は"+counterPow+"ダメージを受ける側になる。", "dmg");
+          var prevSrcC = stunSourceOwner; stunSourceOwner = def.id;
           var counterDealt = damageShiki(fk, side, att, counterPow, { combat:true });
+          stunSourceOwner = prevSrcC;
           if(bb && bb.counterHealPlayer && counterDealt>0){
             healSource = "momono"; healPlayerByMomono(side, counterDealt); healSource = null;
           }
@@ -4314,6 +4451,16 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(card.fx && card.fx.kurohaAttack){
         if(!side.shiki.some(function(s){ return !s.downed && s.lv>=1; })) return { ok:false, reason:"攻撃させられる味方がいない（気絶中・レベルなしは選べません）" };
+      }
+      if(card.fx && card.fx.stunEnemyAtkMax!=null){
+        var foeSide2 = S[foeKey(key)];
+        if(!foeSide2.shiki.some(function(s){ return aliveUnit(s) && effAtk(s) <= card.fx.stunEnemyAtkMax; }))
+          return { ok:false, reason:"攻撃力が"+card.fx.stunEnemyAtkMax+"以下の敵がいない" };
+      }
+      if(card.fx && card.fx.tradeTrigger){
+        var myB = battleShiki(side), foeB2 = battleShiki(S[foeKey(key)]);
+        if(!myB || !aliveUnit(myB) || !foeB2 || !aliveUnit(foeB2))
+          return { ok:false, reason:"両方の戦闘区域にユニットが必要" };
       }
       var cost = cardCostInfo(side, card).cost;
       if(side.onibi < cost) return { ok:false, reason:"ソウルが足りない" };
@@ -4390,7 +4537,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       else if(targetId==="__enemy_player__") cutinTarget = "対象："+sideName(fk)+"の本体";
       else if(targetId){
         var allyTarget = (card.target==="ally" || card.target==="allyOrPlayer" || card.target==="stunnedAlly");
-        var cutinUnit = allyTarget ? (getShiki(side, targetId) || getShiki(foe, targetId))
+        var cutinUnit = null;
+        if(targetId.indexOf(":")>0){ var cp2 = targetId.split(":"); cutinUnit = S[cp2[0]] ? getShiki(S[cp2[0]], cp2[1]) : null; }
+        else cutinUnit = allyTarget ? (getShiki(side, targetId) || getShiki(foe, targetId))
                                    : (getShiki(foe, targetId) || getShiki(side, targetId));
         if(cutinUnit) cutinTarget = "対象："+defOf(cutinUnit).name;
       }
@@ -4546,7 +4695,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
             log(card.name+"：ミノリの永続バフがないため投射は0。");
           }
         }
-        doCardAttack(key, owner, { atk:bbAtk, woundedAtk:fx.battleBuff.woundedAtk||0, koDraw:fx.battleBuff.koDraw||0, pierce:!!fx.battleBuff.pierce, pierceLabel:card.name+"の貫通", spillPierce:!!fx.battleBuff.spillPierce, afterAttackPermAtk:fx.battleBuff.afterAttackPermAtk||0, nullifyCounter:!!fx.battleBuff.nullifyCounter, returnAfterAttack:!!fx.battleBuff.returnAfterAttack, atkPerShield:!!fx.battleBuff.atkPerShield, counterHealPlayer:!!fx.battleBuff.counterHealPlayer, instantKillUndamaged:!!fx.battleBuff.instantKillUndamaged }, null, fx.hunt ? targetId : null);
+        doCardAttack(key, owner, { atk:bbAtk, woundedAtk:fx.battleBuff.woundedAtk||0, koDraw:fx.battleBuff.koDraw||0, pierce:!!fx.battleBuff.pierce, pierceLabel:card.name+"の貫通", spillPierce:!!fx.battleBuff.spillPierce, afterAttackPermAtk:fx.battleBuff.afterAttackPermAtk||0, nullifyCounter:!!fx.battleBuff.nullifyCounter, returnAfterAttack:!!fx.battleBuff.returnAfterAttack, atkPerShield:!!fx.battleBuff.atkPerShield, counterHealPlayer:!!fx.battleBuff.counterHealPlayer, instantKillUndamaged:!!fx.battleBuff.instantKillUndamaged, instantKill:!!fx.battleBuff.instantKill, instantKillPlayerAt:fx.battleBuff.instantKillPlayerAt||0 }, null, fx.hunt ? targetId : null);
       }
       // 形態：気絶で解除される。表示絵は形態カードの絵に変わる（artOf参照）
       if(fx.form){
@@ -4703,6 +4852,29 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         }
         sortHand(side);
       }
+      /* キララ：秒で昇天（攻撃2以下の相手ユニットを気絶） */
+      if(fx.stunEnemyAtkMax!=null && targetId){
+        var kt = getShiki(foe, targetId);
+        if(kt && aliveUnit(kt) && effAtk(kt) <= fx.stunEnemyAtkMax) finalizeStun(key, foe, kt, card.owner);
+      }
+      /* キララ：病みカワの呪い／覚醒：冥界デビュー使用時の弱体化 */
+      if(fx.kiraraDebuff && targetId){
+        var kd = getShiki(foe, targetId);
+        if(kd && aliveUnit(kd)) applyKiraraDebuff(key, foe, kd, card.owner);
+      }
+      /* キララ：好きピと滅！を自分のターンに通常使用（両戦闘区域を気絶） */
+      if(fx.tradeTrigger){
+        var myBattle = battleShiki(side), foeBattle2 = battleShiki(foe);
+        if(foeBattle2 && aliveUnit(foeBattle2)) finalizeStun(key, foe, foeBattle2, card.owner);
+        if(myBattle && aliveUnit(myBattle)) finalizeStun(key, side, myBattle, card.owner);
+      }
+      /* キララ：成仏してこ？（味方・相手どちらも対象。対象は「陣営:id」形式でも受ける） */
+      if(fx.stunAny && targetId){
+        var anySide = foe, anyId = targetId;
+        if(targetId.indexOf(":")>0){ var pp = targetId.split(":"); anySide = S[pp[0]] || foe; anyId = pp[1]; }
+        var at2 = getShiki(anySide, anyId);
+        if(at2 && aliveUnit(at2)) finalizeStun(key, anySide, at2, card.owner);
+      }
       if(fx.draw) drawCards(side, fx.draw, true);
       /* 天魔の魔女：すべてのシジルを1回ずつ強化（強化ごとに投射2） */
       if(fx.awakenSigils && !wasAwakened){
@@ -4730,7 +4902,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(ci.cost===0 && ci.useHaste){ side.hasteUsed = true; log("瞬発：このターンの最初の瞬発カードはソウルを消費しない。", "good"); }
       else if(ci.cost===0){ log("「"+inst.def.name+"」：ソウルを消費しない。", "good"); }
       else side.onibi--;
+      var prevSrcP = stunSourceOwner; stunSourceOwner = inst.def.owner;
       resolveCard(key, inst, targetId);
+      stunSourceOwner = prevSrcP;
       if(!S.winner && (key!=="player" || (!pendingSigilChoice && !pendingRedraw))) keshinRoll(side, 8, "手札使用");
     }
 
@@ -4757,6 +4931,18 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     function aiPickTarget(card){
       var side = S.enemy; var foe = S.player;
+      /* キララ：除去・弱体化は強い相手優先。成仏してこ？は味方には使わない */
+      if(card.fx && (card.fx.stunEnemyAtkMax!=null || card.fx.kiraraDebuff || card.fx.stunAny)){
+        var kfoes = foe.shiki.filter(function(s2){ return aliveUnit(s2) && (card.fx.stunEnemyAtkMax==null || effAtk(s2) <= card.fx.stunEnemyAtkMax); });
+        if(kfoes.length===0) return null;
+        kfoes.sort(function(a,b){
+          var ba = (foe.battle===a.id)?0:1, bb2 = (foe.battle===b.id)?0:1;
+          if(card.fx.kiraraDebuff) return effAtk(b) - effAtk(a);
+          if(ba!==bb2) return ba-bb2;
+          return (effAtk(b)+b.cur) - (effAtk(a)+a.cur);
+        });
+        return kfoes[0].id;
+      }
       if(card.target==="ally"){
         /* 榛の実：山札にそのキャラのカードがある味方だけを選ぶ（不発にしない） */
         if(card.fx.drawAllyCard){
@@ -4815,6 +5001,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(!fb) score = 45 + dmg; // 本体へ
       }
       if(fx.battleBuff) score = 42 + (fx.battleBuff.atk||0)*2 + (fx.battleBuff.woundedAtk||0);
+      /* キララのカード評価（除去は高く、好きピと滅！の通常使用は有利な交換のときだけ） */
+      if(fx.stunAny) score = 88;
+      else if(fx.stunEnemyAtkMax!=null) score = 72;
+      else if(fx.kiraraDebuff && card.type!=="覚醒") score = 52;
+      else if(fx.tradeTrigger){
+        var myBA = battleShiki(side), foeBA = battleShiki(foe);
+        score = (myBA && foeBA && (effAtk(foeBA)+foeBA.cur) > (effAtk(myBA)+myBA.cur) + 2) ? 58 : 6;
+      }
       if(score===0){
         /* プレイヤー用ユニットのカード全般への粗い評価（ランダム相手用） */
         if(card.type==="覚醒") score = 46;
@@ -4943,6 +5137,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.id==="minori" && (s.permAtk||0)>0) h += '<span class="chip bf">永続攻+'+s.permAtk+'</span>';
       if(s.tempAtk>0) h += '<span class="chip bf">攻+'+s.tempAtk+'(今T)</span>';
       if(s.atkDebuff>0) h += '<span class="chip dz">攻-'+s.atkDebuff+'</span>';
+      if((s.kiraraAtkDebuff||0)>0) h += '<span class="chip dz" title="気絶するまで攻撃-'+s.kiraraAtkDebuff+'/体力-'+(s.kiraraHpDebuff||0)+'">呪い攻-'+s.kiraraAtkDebuff+'</span>';
       if(s.form) h += '<span class="chip bf">形態</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
@@ -4988,7 +5183,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var isTgt = false;
       /* レベルなしは存在しないものとして、どの対象選択からも外す */
       if(need==="unit1") isTgt = aliveUnit(s);
-      else if(need==="enemy1" || need==="enemyOrPlayer") isTgt = (sideKey==="enemy" && aliveUnit(s));
+      else if(need==="enemy1" || need==="enemyOrPlayer"){
+        isTgt = (sideKey==="enemy" && aliveUnit(s));
+        /* 秒で昇天：攻撃力が2以下の相手ユニットだけが対象 */
+        if(isTgt && card.fx && card.fx.stunEnemyAtkMax!=null) isTgt = effAtk(s) <= card.fx.stunEnemyAtkMax;
+      }
       else if(sideKey==="player"){
         isTgt = ((need==="ally" || need==="allyOrPlayer") && aliveUnit(s)) || (need==="stunnedAlly" && existsUnit(s) && s.downed);
         if(isTgt && card.fx && card.fx.drawAllyCard)
@@ -5067,7 +5266,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var pct = Math.max(0, Math.round(side.hp/side.maxHp*100));
       var pips = "";
       var maxO = side.maxOnibi || 2;
-      if(key==="player"){ for(var i=0;i<maxO;i++) pips += '<span class="onibi-flame'+(i<side.onibi?" on":" off")+'" aria-hidden="true">🔥</span>'; }
+      for(var i=0;i<maxO;i++) pips += '<span class="onibi-flame'+(i<side.onibi?" on":" off")+'" aria-hidden="true">🔥</span>';
       var shieldHtml = side.playerShield>0 ? '<span class="player-shield shield-big" title="本体の盾'+side.playerShield+'" aria-label="本体の盾'+side.playerShield+'">'+BMOD_SHIELD+'<b>'+side.playerShield+'</b></span>' : '';
       if(key==="player" && side.kobi>0) shieldHtml += '<span class="player-shield" title="鼓舞の蓄積（次の出撃で攻撃力と盾になる）">鼓舞 '+side.kobi+'/'+side.kobi+'</span>';
       var countsHtml = '<span class="deck-hand-count" aria-label="山札 '+side.deck.length+'枚、手札 '+side.hand.length+'枚">山札 '+side.deck.length+'枚 ／ 手札 '+side.hand.length+'枚</span>';
@@ -5076,7 +5275,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<span class="hpnum">HP '+side.hp+'</span>' +
         '<div class="hpbar"><div class="track"><div class="fill" style="width:'+pct+'%"></div></div></div>' +
         '<span class="status-sub">' + shieldHtml +
-        (key==="player" ? '<span class="onibi-row" title="ソウル" aria-label="ソウル 残り'+side.onibi+'個"><span class="onibi-label">ソウル</span>'+pips+'<span class="onibi-num">'+side.onibi+'<small>/'+maxO+'</small></span></span>' : '') +
+        '<span class="onibi-row" title="ソウル（自分ターン開始時に補充。余りは相手ターンの誘発に使える）" aria-label="ソウル 残り'+side.onibi+'個"><span class="onibi-label">ソウル</span>'+pips+'<span class="onibi-num">'+side.onibi+'<small>/'+maxO+'</small></span></span>' +
         countsHtml + '</span>';
     }
     function cardReason(key, inst){
@@ -5443,7 +5642,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           if(us && aliveUnit(us)){
             var instU = pendingTarget.inst;
             pendingTarget = null; selected = null;
-            playCardInstance("player", instU, id);
+            playCardInstance("player", instU, (instU.def.fx && instU.def.fx.stunAny) ? (sideKey+":"+id) : id);
             banner("「"+instU.def.name+"」を使った");
             afterPlayerAction();
           } else if(us){
@@ -5454,6 +5653,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(pendingTarget.card.target==="enemy1" || pendingTarget.card.target==="enemyOrPlayer"){
           if(sideKey!=="enemy") return;
           var es = getShiki(S.enemy, id);
+          if(es && aliveUnit(es) && !isTargetableForCard(pendingTarget.card, "enemy", es)){
+            banner("その敵は対象にできません（緑枠の敵を選んでください）");
+            return;
+          }
           if(es && aliveUnit(es)){
             var instE = pendingTarget.inst;
             pendingTarget = null; selected = null;
@@ -5507,10 +5710,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+'" style="background:'+d.color+'">' +
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+(s.id==="kirara"?" portrait-art":"")+'" style="background:'+d.color+'">' +
         (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>') + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
-        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? ' ／ 気絶中（あと'+Math.max(1,s.stun)+'ターン）' : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+'</p>' +
+        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? ' ／ 気絶中（あと'+Math.max(1,s.stun)+'ターン）' : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
         ((s.awakened && awkCard)
           ? '<p class="cdp-sec">覚醒能力「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(displayText(awkCard))+'</p>'
           : '<p class="cdp-sec">基本能力</p><p class="cdp-text">'+esc(d.passive)+'</p>');
@@ -5757,7 +5960,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var parts = (unitEl.getAttribute("data-sk")||"").split(":");
           var u = S[parts[0]] ? getShiki(S[parts[0]], parts[1]) : null;
           if(u && isTargetableForCard(inst.def, parts[0], u)){
-            dropCand = { el:unitEl, targetId:u.id, label:defOf(u).name };
+            dropCand = { el:unitEl, targetId:(inst.def.fx && inst.def.fx.stunAny) ? (parts[0]+":"+u.id) : u.id, label:defOf(u).name };
             unitEl.classList.add("drop-hover");
           } else overInvalid = true;
           return;
