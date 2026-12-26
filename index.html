@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27a";
+      window.GAME_VERSION = "Ver. 2026.12.27b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -870,7 +870,7 @@
       .shiki.downed .p-img, .shiki.downed .p-kanji{ animation:none !important; filter:none; }
       .shiki.downed .p-art::before, .shiki.downed .p-art::after{ animation:none !important; opacity:0 !important; }
       .shiki.downed.has-awk{ box-shadow:var(--shadow); }
-      /* 気絶中：大きな砂時計＋復帰までの残りターン数（数字は max(1, stun)） */
+      /* 気絶中：大きな砂時計＋気絶時限（所有者ターン開始時に減り、0で復活するので1以上） */
       .shiki.downed{ opacity:1; filter:none; }
       .shiki.downed .p-art img.p-img, .shiki.downed .p-art .p-kanji{ filter:grayscale(.75) brightness(.5); }
       .shiki.downed .nm, .shiki.downed .p-stats{ opacity:.55; }
@@ -2389,7 +2389,7 @@
       { id:"lib1", owner:"libra", name:"蔵書整理", lv:1, type:"法術", count:1,
         text:"手札を3枚まで引き直す。自手札＜相手手札なら瞬発", fx:{ libraRedraw:3, libraHaste:true } },
       { id:"lib2", owner:"libra", name:"傾かざる天秤", lv:1, type:"覚醒", count:1,
-        text:"相手ターン終了時、自手札≦相手手札なら投射1。リブラのカードの＜を≦に読み替える。使用時、手札を2枚まで引き直す", fx:{ awaken:{ atk:0, hp:1 }, libraAwakenRedraw:2 } },
+        text:"相手ターン終了時、自手札≦相手手札なら投射1。リブラのカードの＜を≦に読み替える。使用時、手札を2枚まで引き直す", awakenText:"相手ターン終了時、自手札≦相手手札なら投射1。リブラのカードの＜を≦に読み替える", fx:{ awaken:{ atk:0, hp:1 }, libraAwakenRedraw:2 } },
       { id:"lib3", owner:"libra", name:"叡智は平等に", lv:1, type:"法術", count:1,
         text:"双方のプレイヤーは1ドローする", fx:{ libraBothDraw:1 } },
       { id:"lib4", owner:"libra", name:"調整", lv:2, type:"法術", count:1,
@@ -2399,7 +2399,7 @@
       { id:"lib6", owner:"libra", name:"大図書館の主", lv:2, type:"形態", count:1,
         text:"自手札＜相手手札のとき、ターン開始時、手札一枚を引き直してもよい", fx:{ form:true, formStats:{ atk:2, hp:7 }, formLibraRedraw:true } },
       { id:"lib7", owner:"libra", name:"均衡の裁定", lv:3, type:"法術", count:1,
-        text:"他の自ユニットのカードをランダムに三枚手札に加える。自手札＜相手手札なら、このカードはソウルを消費しない", fx:{ libraSaitei:3, libraFreeIfBehind:true } },
+        text:"他の味方ユニット一体につき、そのユニットのカードをランダムに1枚手札に加える。自手札＜相手手札なら、このカードはソウルを消費しない", fx:{ libraSaitei:3, libraFreeIfBehind:true } },
       { id:"lib8", owner:"libra", name:"知識の化身", lv:3, type:"形態", count:1,
         text:"自手札＜相手手札のとき、相手ターン終了時、あなたは1ドローする", fx:{ form:true, formStats:{ atk:3, hp:8 }, formLibraDraw:true } },
       /* キララ（ギャル死霊術師：確定除去と気絶ボーナス。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
@@ -4074,16 +4074,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       });
       if(S.winner) return;
       if(side.playerShield>0){ log(sideName(key)+"の本体シールド（"+side.playerShield+"）はターン開始で消えた。"); side.playerShield = 0; }
-      // 気絶復帰判定（自分のターンを2回やり過ごし、stunが0になっていれば復帰）
+      // 気絶時限は所有者のターン開始時に1減り、0になったらその場で復活して
+      // そのターンから行動できる（時限3なら所有者ターンを2回やり過ごし、3回目の所有者ターン開始で復活）。相手ターンには減らない
       side.shiki.forEach(function(s){
-        if(s.downed && s.stun<=0){
-          s.downed=false; s.bonus=0; s.maxBonus=0; s.shield=0; s.dazed=false;
-          s.tempAtk=0; s.kobiAtk=0; s.sortieBuff=null; s.atkDebuff=0; s.debuffTurns=0; s.kiraraAtkDebuff=0; s.kiraraHpDebuff=0;
-          applyAwakenedMorriganRevive(s);
-          s.cur=effMaxHp(s);
-          log(defOf(s).name+"が復活した！", "good");
-          if(grantLunaDash(s)) log("覚醒したルーナ：疾走を得た。", "good");
-          grantGutsOnRevive(s);
+        if(s.downed){
+          s.stun--;
+          if(s.stun<=0) reviveShiki(side, s, 0);
         }
       });
       side.hasteUsed = false;
@@ -4141,7 +4137,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       side.lunaBattleFree = false;
       side.shiki.forEach(function(s){
         if(s.dazed){ s.dazed=false; }
-        if(s.downed && s.stun>0){ s.stun--; }
         s.tempAtk = 0; // 「このターン」限定の攻撃上昇はターン終了で消える
         // 攻撃低下は「次の相手ターン終了まで」：受けた側のターンが終わるタイミングで解ける
         if(s.debuffTurns>0){ s.debuffTurns--; if(s.debuffTurns<=0 && s.atkDebuff>0){ s.atkDebuff=0; log(defOf(s).name+"の攻撃低下が解けた。"); } }
@@ -4238,7 +4233,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var oppSide = S[foeKey(targetSide.key)];
       var oppKirara = oppSide ? getShiki(oppSide, "kirara") : null;
       var stunPlus = (oppKirara && oppKirara.lv>=1 && !oppKirara.downed && oppKirara.form==="kir3") ? 1 : 0;
-      target.stun = 2 + stunPlus;
+      target.stun = 3 + stunPlus; // 気絶時限3（お墓参りコーデで+1）
       target.bonus = 0; target.maxBonus = 0; target.shield = 0; target.dazed = false;
       target.tempAtk = 0; target.kobiAtk = 0; target.sortieBuff = null;
       target.atkDebuff = 0; target.debuffTurns = 0;
@@ -4814,6 +4809,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(r && existsUnit(r) && r.downed && fx.hasten){
           r.stun = Math.max(0, r.stun - 1);
           log(defOf(r).name+"の復帰が早まった。", "good");
+          if(r.stun<=0) reviveShiki(side, r, 0); // 時限0=復活
         }
         if(r && existsUnit(r) && r.downed && fx.revive){
           reviveShiki(side, r, fx.reviveAtk||0);
@@ -4987,8 +4983,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(fx.addLunaBattle) addLunaBattleCards(side, fx.addLunaBattle);
       /* リブラ：蔵書整理（引き直し） */
       if(fx.libraRedraw) startLibraRedraw(side, fx.libraRedraw, card.name);
-      /* リブラ：覚醒の使用時引き直し（初回のみ。重ねがけは数値のみ） */
-      if(fx.libraAwakenRedraw && !wasAwakened) startLibraRedraw(side, fx.libraAwakenRedraw, card.name);
+      /* リブラ：覚醒の使用時引き直し（使用時効果なので重ねがけでも毎回発動） */
+      if(fx.libraAwakenRedraw) startLibraRedraw(side, fx.libraAwakenRedraw, card.name);
       /* リブラ：叡智は平等に（使用者から先に引く） */
       if(fx.libraBothDraw){
         drawCards(side, fx.libraBothDraw, true);
@@ -5016,18 +5012,19 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           }
         }
       }
-      /* リブラ：均衡の裁定（デッキ外から他の自ユニットのカードを完全ランダムに3枚。重複可・レベル不問） */
+      /* リブラ：均衡の裁定（デッキ外から、他の味方ユニット一体につきそのユニットのカードを
+         ランダムに1枚ずつ。同一キャラのカードが2枚以上来ない。レベル不問） */
       if(fx.libraSaitei){
-        var otherOwners = {};
-        side.shiki.forEach(function(s2){ if(s2.id!=="libra") otherOwners[s2.id]=true; });
-        var pool = CARD_DEFS.filter(function(c){ return otherOwners[c.owner] && !c.token; });
-        for(var si=0; si<fx.libraSaitei && pool.length>0; si++){
-          if(side.hand.length>=HAND_LIMIT){ log(sideName(key)+"は手札が上限のため加えられない。"); break; }
+        side.shiki.forEach(function(s2){
+          if(s2.id==="libra") return;
+          if(side.hand.length>=HAND_LIMIT){ log(sideName(key)+"は手札が上限のため加えられない。"); return; }
+          var pool = CARD_DEFS.filter(function(c){ return c.owner===s2.id && !c.token; });
+          if(pool.length===0) return;
           var added = { uid:uidSeq++, def:pool[Math.floor(Math.random()*pool.length)] };
           side.hand.push(added);
           if(key==="player"){ markJustDrawn(added); log("均衡の裁定：「"+added.def.name+"」を手札に加えた。", "good"); }
           else log("均衡の裁定：相手はカードを1枚手札に加えた。");
-        }
+        });
         sortHand(side);
       }
       /* キララ：秒で昇天（攻撃2以下の相手ユニットを気絶） */
@@ -5352,12 +5349,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!keshinActive(s)) return "";
       return '<span class="keshin-badge" title="化身の発動確率">化身 '+(S.player.keshinChance||0)+'％</span>';
     }
-    /* 気絶オーバーレイ：砂時計の上に復帰までの残りターン数。
-       数字は max(1, stun)。stunは自軍ターン終了ごとに1減り、0になった次の自軍ターン開始時に復帰する
-       （stun=0 のときは次の自ターンで復帰するため1と表示）。 */
+    /* 気絶オーバーレイ：砂時計の上に気絶時限をそのまま表示。
+       stunは所有者のターン開始ごとに1減り、0になったらその場で復活するので0表示はない。 */
     function stunOverlayHtml(s){
       if(!s.downed) return "";
-      var n = Math.max(1, s.stun);
+      var n = s.stun;
       return '<div class="stun-overlay" aria-hidden="true">' +
         '<svg viewBox="0 0 48 64" fill="none" aria-hidden="true">' +
         '<path d="M8 4h32M8 60h32" stroke="#e8c15a" stroke-width="5" stroke-linecap="round"/>' +
@@ -5429,7 +5425,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt="">' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '')+(s.downed ? ' 気絶中 あと'+Math.max(1,s.stun)+'ターンで復帰' : '')+'">' +
+      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+'">' +
         '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'</div>' +
         unitNameBarHtml(s, false) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:56px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
@@ -5952,9 +5948,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+(s.id==="kirara"?" portrait-art":"")+'" style="background:'+d.color+'">' +
         (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>') + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
-        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? ' ／ 気絶中（あと'+Math.max(1,s.stun)+'ターン）' : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
+        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' ／ 気絶中（あと'+s.stun+'ターン）' : ' ／ 気絶中（次の自ターンで復帰）') : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
         ((s.awakened && awkCard)
-          ? '<p class="cdp-sec">覚醒能力「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(displayText(awkCard))+'</p>'
+          ? '<p class="cdp-sec">覚醒能力「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(awkCard.awakenText || displayText(awkCard))+'</p>'
           : '<p class="cdp-sec">基本能力</p><p class="cdp-text">'+esc(d.passive)+'</p>');
       if(formCard){
         html += '<p class="cdp-sec">形態「'+esc(formCard.name)+'」</p><p class="cdp-text">'+esc(displayText(formCard))+'</p>';
