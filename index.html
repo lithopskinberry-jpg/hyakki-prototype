@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27d";
+      window.GAME_VERSION = "Ver. 2026.12.27e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1949,18 +1949,50 @@
       .banner{ pointer-events:none; }
       /* Ver. 2026.12.27a：夢郷タイル（HP欄の下に最古→最新で並ぶ。左端がダメージを受ける前） */
       .yumegou-row{ display:flex; align-items:center; gap:4px; flex-wrap:nowrap; min-height:34px; }
-      .yumegou-label{ font-size:.62rem; font-weight:900; color:#cdbcf5; white-space:nowrap; }
+      .yumegou-label{ font-size:.62rem; font-weight:900; color:#b9b2d6; white-space:nowrap; }
       .yumegou-tile{ position:relative; flex:1 1 0; min-width:0; height:34px; padding:0; overflow:hidden;
-        border:1.5px solid rgba(205,188,245,.85); border-radius:7px; background:#3a2d5e; color:#fff;
+        border:1.5px solid rgba(141,134,184,.9); border-radius:7px; background:#38345c; color:#fff;
         cursor:pointer; font:inherit; }
       .yumegou-tile img{ width:100%; height:100%; object-fit:cover; object-position:50% 18%; display:block; }
       .yumegou-tile .yg-kanji{ display:flex; align-items:center; justify-content:center; height:100%;
         font-size:1rem; font-weight:900; }
-      .yumegou-tile .yg-dur{ position:absolute; right:1px; bottom:1px; z-index:2;
-        background:rgba(20,12,44,.88); border:1px solid rgba(205,188,245,.9); color:#fff;
-        font-size:.62rem; font-weight:900; line-height:1.35; border-radius:99px; padding:0 5px; white-space:nowrap; }
-      .yumegou-tile.yg-front{ border-color:#ffd75e; box-shadow:0 0 0 1px rgba(255,215,94,.55); }
-      .hand-grid .card.type-yumegou{ outline:2px solid rgba(180,150,255,.9); outline-offset:-2px; }
+      .yumegou-tile.yg-front{ border-color:#e3c878; box-shadow:0 0 0 1px rgba(227,200,120,.5); }
+      /* ===== Ver. 2026.12.27e：夢郷カードの見た目（戻すときはこのブロックと
+         yumegou / yumegou-art / bmod-moon / yg-moon クラス追加、BMOD_MOON を消す） =====
+         落ち着いた藍〜紫の淡い二重枠（内側は霧っぽい破線）＋三日月の耐久バッジ。
+         覚醒の金枠など他タイプには触らない。 */
+      .hand-grid .card.type-yumegou, .deck-card.yumegou, .redraw-tile.yumegou{
+        border-color:#7d76a8;
+        background:linear-gradient(165deg, rgba(96,88,150,.20), rgba(70,76,128,.10) 55%, rgba(96,88,150,.16)), var(--cardface, var(--panel2));
+        box-shadow:inset 0 0 0 1px rgba(168,160,205,.35), inset 0 0 14px rgba(96,88,150,.28), var(--shadow);
+      }
+      .hand-grid .card.type-yumegou::after, .deck-card.yumegou::after, .redraw-tile.yumegou::after,
+      .detail-art.yumegou-art::after, .cdp-art.yumegou-art::after, .yumegou-tile::after{
+        content:""; position:absolute; inset:3px; z-index:5; pointer-events:none;
+        border:1.5px dashed rgba(178,170,214,.6); border-radius:9px;
+      }
+      .deck-card.yumegou, .redraw-tile.yumegou{ position:relative; }
+      .deck-mini.yumegou{ box-shadow:inset 0 0 0 2px #7d76a8, inset 0 0 8px rgba(96,88,150,.5); }
+      .foe-last .fl-art.yumegou-art{ position:relative; border:2px solid #7d76a8; border-radius:8px; }
+      .redraw-tile.yumegou.sel{ border-color:var(--gold); }
+      .detail-art.yumegou-art, .cdp-art.yumegou-art{
+        border:2px solid #7d76a8; border-radius:10px;
+        box-shadow:inset 0 0 0 1px rgba(168,160,205,.35), inset 0 0 18px rgba(96,88,150,.35);
+      }
+      .aura-cutin .cutin-art.yumegou-art img{
+        filter:drop-shadow(0 0 16px rgba(141,134,184,.85)) brightness(1.05);
+        border:2px solid rgba(141,134,184,.85); border-radius:12px;
+        box-shadow:inset 0 0 0 1px rgba(178,170,214,.4);
+      }
+      /* 三日月の耐久バッジ：数字は月の窪み（右寄り）に置く */
+      .bmod-moon b{ color:#43360f; text-shadow:0 1px 0 rgba(255,244,200,.8); transform:translate(18%,0); }
+      .yumegou-tile .yg-moon{ position:absolute; right:0; bottom:0; z-index:6; width:27px; height:27px;
+        display:block; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+      .yumegou-tile .yg-moon svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+      .yumegou-tile .yg-moon b{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        color:#43360f; font-size:.8rem; font-weight:900; line-height:1; transform:translate(18%,0);
+        text-shadow:0 1px 0 rgba(255,244,200,.8); }
+      /* ===== 夢郷の見た目ここまで ===== */
       /* drag-arrow (Ver. 2026.12.24b): ドラッグ中の矢印表示。戻すときはこのCSSと
          JSの drag-arrow ブロック、updateDragArrow/hideDragArrow の呼び出しを消す。 */
       #dragArrow{ position:fixed; inset:0; width:100vw; height:100vh; z-index:90;
@@ -2778,7 +2810,7 @@
       var cardsEl = document.getElementById("deckCards");
       cardsEl.innerHTML = buildableCardsOf(viewSh.id).map(function(c){
         var n = deckEditCounts[c.id] || 0;
-        return '<div class="deck-card'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+'" data-card="'+c.id+'" title="タップで詳細">' +
+        return '<div class="deck-card'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+(c.type==="夢郷"?" yumegou":"")+'" data-card="'+c.id+'" title="タップで詳細">' +
           '<div class="dc-img-wrap">' + (c.img ? '<img class="dc-img" src="'+c.img+'" alt=""'+cropStyle(c)+'>' : '<div class="dc-kanji" style="background:'+viewSh.color+'">'+esc(viewSh.kanji)+'</div>') + battleModHtml(c) + '</div>' +
           '<div class="dc-name">'+esc(c.name)+'</div>' +
           '<div class="dc-sub">Lv'+c.lv+'・'+esc(c.type)+'</div>' +
@@ -2821,7 +2853,7 @@
         var tsh = SHIKI_MAP[tid];
         var minis = buildableCardsOf(tid).map(function(c){
           var n = deckEditCounts[c.id] || 0;
-          return '<div class="deck-mini'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+'" data-mini="'+c.id+'" title="'+esc(c.name)+'">' +
+          return '<div class="deck-mini'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+(c.type==="夢郷"?" yumegou":"")+'" data-mini="'+c.id+'" title="'+esc(c.name)+'">' +
             (c.img ? '<img src="'+c.img+'" alt=""'+cropStyle(c)+'>' : '') +
             (c.type==="覚醒" && c.fx && c.fx.awaken ? '<span class="dm-awk">+'+(c.fx.awaken.atk||0)+'/+'+(c.fx.awaken.hp||0)+'</span>' : '') +
             '<span class="dm-num">×'+n+'</span></div>';
@@ -2865,7 +2897,7 @@
       var od = SHIKI_MAP[c.owner];
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji) + battleModHtml(c) + '</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+' ／ ソウル1</b></p><p>'+esc(displayText(c))+'</p>' +
@@ -3103,7 +3135,7 @@
       if(!art && owner && (owner.id==="kirara" || owner.id==="lilian")){ art = artOf(owner); }
       if(art && (card.owner==="kirara" || card.owner==="lilian" || card.portraitArt)) portraitCutin = true;
       el.style.setProperty("--aura", owner ? auraColorOf(owner) : "#e0b34e");
-      el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+'">' +
+      el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+(card.type==="夢郷" ? " yumegou-art" : "")+'">' +
         (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>') +
         '</div><div class="cutin-label">' + esc(item.label || (d.name + "「" + card.name + "」")) + '</div>' +
         (item.sub ? '<div class="cutin-sub">' + esc(item.sub) + '</div>' : '');
@@ -3472,11 +3504,12 @@
     var BMOD_FAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 L1.4 9.9 A15 15 0 0 1 22.6 9.9 Z" fill="#c2452d" stroke="#8a6a2a" stroke-width="1.3" stroke-linejoin="round"/><path d="M3.6 10.6 A12.4 12.4 0 0 1 20.4 10.6" fill="none" stroke="#e8b13c" stroke-width="1" opacity=".65"/><path d="M12 20.5 L4.4 8.6 M12 20.5 L19.6 8.6" stroke="#93331f" stroke-width=".8" opacity=".45"/><circle cx="12" cy="20.5" r="1.5" fill="#e8b13c" stroke="#8a6a2a" stroke-width=".8"/></svg>';
     var BMOD_SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 L20 5 V11 C20 16.6 16.6 20.2 12 22 C7.4 20.2 4 16.6 4 11 V5 Z" fill="#7fa8d9" stroke="#3d5a80" stroke-width="1.4"/><path d="M12 4.4 L17.8 6.4 V11 C17.8 15.2 15.3 18.1 12 19.6 C8.7 18.1 6.2 15.2 6.2 11 V6.4 Z" fill="#a9c6e8"/></svg>';
     var BMOD_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C5 15.5 2.6 12.2 2.6 8.6 C2.6 5.6 4.9 3.4 7.7 3.4 C9.5 3.4 11.1 4.4 12 5.8 C12.9 4.4 14.5 3.4 16.3 3.4 C19.1 3.4 21.4 5.6 21.4 8.6 C21.4 12.2 19 15.5 12 21 Z" fill="#e05a6b" stroke="#93333f" stroke-width="1.4"/><path d="M6.2 6.4 C5.2 7.2 4.7 8.4 4.9 9.8" fill="none" stroke="#f6c3ca" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    var BMOD_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 2.2 A9.8 9.8 0 1 0 16.5 21.8 A7.6 7.6 0 1 1 16.5 2.2 Z" fill="#d9c27a" stroke="#8a7434" stroke-width="1.2" stroke-linejoin="round"/></svg>';
     function battleModHtml(c){
-      /* 夢郷カード：耐久度を盾マークで右下に出す */
+      /* 夢郷カード：耐久度を三日月バッジで右下に出す（Ver. 2026.12.27e） */
       if(c && isYumegouCard(c)){
         var yd = (yumegouSpecOf(c) || {}).durability || 1;
-        return '<span class="bmod bmod-hp" title="夢郷の耐久度 '+yd+'">'+BMOD_SHIELD+'<b>'+yd+'</b></span>';
+        return '<span class="bmod bmod-hp bmod-moon" title="夢郷の耐久度 '+yd+'">'+BMOD_MOON+'<b>'+yd+'</b></span>';
       }
       /* 形態カード：形態数値があるものだけ左下=扇（攻）／右下=ハート（体力）。
          数値を持たない形態（鴉形態など）は表示なし。 */
@@ -3567,7 +3600,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function foeCardHtml(){
       if(!lastFoeCard) return "";
       var c = lastFoeCard.def; var od = SHIKI_MAP[c.owner];
-      return '<div class="foe-last"><div class="fl-art" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="">' : od.kanji)+'</div>' +
+      return '<div class="foe-last"><div class="fl-art'+(c.type==="夢郷"?" yumegou-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="">' : od.kanji)+'</div>' +
         '<div class="fl-texts"><div class="fl-title">相手の直近カード：'+od.name+'の『'+esc(c.name)+'』（Lv'+c.lv+'・'+c.type+'）</div>' +
         '<div class="fl-sub">'+esc(displayText(c))+'</div></div>' +
         '<button class="btn small" type="button" onclick="showCardInfoById(\''+c.id+'\')">詳細</button></div>';
@@ -3581,7 +3614,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+((S && ownerSideKey && cardHasHaste(S[ownerSideKey], c))?"・瞬発":"")+' ／ ソウル'+((S && ownerSideKey) ? cardCostInfo(S[ownerSideKey], c).cost : 1)+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -5672,7 +5705,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           'aria-label="夢郷 '+esc(y.def.name)+' 耐久度 '+y.durability+'/'+y.maxDurability+(i===0 ? "（一番前。本体ダメージで耐久度が減る）" : "")+'" ' +
           'onclick="event.stopPropagation();showYumegouDetail(\''+key+'\','+y.uid+')">' +
           (art ? '<img src="'+art+'" alt="">' : '<span class="yg-kanji" style="background:'+od.color+'">'+esc(od.kanji)+'</span>') +
-          '<span class="yg-dur">耐久 '+y.durability+'</span></button>';
+          '<span class="yg-moon" title="耐久度 '+y.durability+'">'+BMOD_MOON+'<b>'+y.durability+'</b></span></button>';
       }).join("");
       return '<div class="yumegou-row"><span class="yumegou-label">夢郷</span>'+tiles+'</div>';
     }
@@ -5682,7 +5715,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var idx = side.yumegou.indexOf(y);
       var art = y.def.img || null;
       return '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art" style="background:'+od.color+'">' +
+        '<div class="cdp-art yumegou-art" style="background:'+od.color+'">' +
         (art ? '<img src="'+art+'" alt="'+esc(y.def.name)+'のカード絵">' : '<span class="p-kanji">'+esc(od.kanji)+'</span>') +
         battleModHtml(y.def)+'</div>' +
         '<p class="cdp-name">'+esc(y.def.name)+'</p>' +
@@ -5957,7 +5990,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var tilesHtml = S.player.hand.length ? S.player.hand.map(function(inst){
           var c = inst.def; var od = SHIKI_MAP[c.owner];
           var isSel = pr.selUid===inst.uid;
-          var cls = "redraw-tile" + (c.type==="覚醒" ? " awakening" : "") + (isSel ? " sel" : "") + (c.token ? " token" : "");
+          var cls = "redraw-tile" + (c.type==="覚醒" ? " awakening" : "") + (c.type==="夢郷" ? " yumegou" : "") + (isSel ? " sel" : "") + (c.token ? " token" : "");
           return '<div class="'+cls+'">' +
             '<button class="redraw-main" type="button" aria-pressed="'+(isSel?"true":"false")+'" ' +
               'aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'・'+c.type+(c.token?"・生成カードのため引き直し対象外":"")+'）" ' +
@@ -6189,7 +6222,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function cardDetailPanelHtml(inst, hideClose){
       var c = inst.def; var od = SHIKI_MAP[c.owner];
       return (hideClose ? '' : '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>') +
-        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>') +
         battleModHtml(c)+'</div>' +
         '<p class="cdp-name">'+esc(c.name)+'</p>' +
