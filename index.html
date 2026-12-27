@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27g";
+      window.GAME_VERSION = "Ver. 2026.12.27h";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1850,14 +1850,14 @@
       .detail-art.portrait-art{ height:320px; }
       .hand-grid .card .art.portrait img{ width:100%; height:100%; object-fit:cover; object-position:50% 18%; }
       .aura-cutin .cutin-art.portrait{ height:min(88%, 440px); aspect-ratio:auto; }
-      /* Ver. 2026.12.27g：キララ覚醒「冥界デビュー」リグアニメーション。
+      /* 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h）。
          詳細欄・カットインの大表示のみ。盤面・手札タイルは静止画のまま。
          読み込み前は下の静止画が見え、パーツがそろったらcanvasが覆う。 */
-      .kirara-rig-canvas{
+      .rig-canvas{
         position:absolute; inset:0; width:100%; height:100%;
         object-fit:contain; display:block; pointer-events:none;
       }
-      .aura-cutin .cutin-art .kirara-rig-canvas{
+      .aura-cutin .cutin-art .rig-canvas{
         filter:drop-shadow(0 0 22px var(--aura,#e0b34e)) brightness(1.1);
       }
       .deck-hand-count{
@@ -2210,7 +2210,7 @@
           <li><b>出撃＝攻撃：</b>ソウル1個で出撃すると、式神は戦場へ出てそのまま攻撃します（出撃は1ターンに1回まで）。相手の戦場に式神がいれば互いに攻撃力分のダメージを受け合います（ダメージは同時発生で、守備側が倒れても反撃は発生し、両方が同時に気絶することもあり得ます。盾は両者とも吸収します）。相手の戦場が空なら相手本体へ直接攻撃します（反撃はありません）。別の式神と交代させれば、その式神が攻撃します。</li>
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
-          <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
+          <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「紡ぐ生命」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
           <li><b>あなたの式神：</b>デッキ構築で11体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは11体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
@@ -2313,6 +2313,7 @@
 
     <script src="./art.js"></script>
     <script src="./art2.js"></script>
+    <script src="./art3.js"></script>
     <script>
     "use strict";
     /* 背景画像（旧CSS --bg-img の data URI）は art.js の先頭要素 */
@@ -2363,38 +2364,38 @@
        haste:true=瞬発（そのターン最初の1枚はソウル0） / healAlly / buffAlly:{atk,shield,tempAtk} */
     var CARD_DEFS = [
       /* ハーゼル（桃の精意識の純支援：回復・復活・盾・ドロー。Lv1×3 / Lv2×2 / Lv3×3） */
-      { id:"haz1", owner:"hazel", name:"若葉の息吹", lv:1, type:"法術", count:1, target:"allyOrPlayer", img:GAME_ART[9],
+      { id:"haz1", owner:"hazel", name:"若葉の息吹", lv:1, type:"法術", count:1, target:"allyOrPlayer", portraitArt:true, cropPos:"50% 20%",
         text:"味方1体（本体を含む）を5回復する。", fx:{ healAlly:5, healPlayerTarget:5 } },
-      { id:"haz2", owner:"hazel", name:"榛の実", lv:1, type:"法術", count:1, target:"ally", haste:true, img:GAME_ART[10],
+      { id:"haz2", owner:"hazel", name:"榛の実", lv:1, type:"法術", count:1, target:"ally", haste:true, portraitArt:true, cropPos:"50% 25%",
         text:"瞬発。味方キャラ1体を選ぶ。そのキャラのカードを山札からランダムに1枚引く。", fx:{ drawAllyCard:true } },
-      { id:"haz3", owner:"hazel", name:"根の槍", lv:1, type:"形態", count:1, img:GAME_ART[11],
+      { id:"haz3", owner:"hazel", name:"紡ぐ生命", lv:1, type:"形態", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"自分のターン開始時と、この形態になったとき、味方1体を2回復する。", fx:{ form:true, formStats:{ atk:1, hp:6 }, formHeal:{ amount:2, times:1 } } },
-      { id:"haz4", owner:"hazel", name:"花曇り", lv:2, type:"法術", count:1, target:"stunnedAlly", img:GAME_ART[12],
+      { id:"haz4", owner:"hazel", name:"花曇り", lv:2, type:"法術", count:1, target:"stunnedAlly", portraitArt:true, cropPos:"50% 20%",
         text:"気絶した味方1体を復活させる（体力全回復）。その後疾走を与える。", fx:{ revive:true, dashRevived:true } },
-      { id:"haz5", owner:"hazel", name:"森の加護", lv:2, type:"法術", count:1, img:GAME_ART[13],
+      { id:"haz5", owner:"hazel", name:"森の加護", lv:2, type:"法術", count:1, portraitArt:true, cropPos:"50% 45%",
         text:"味方全体にシールド2を与える。ハーゼルを戦闘区域に移動させる。", fx:{ shieldAll:2, moveToBattle:true } },
-      { id:"haz6", owner:"hazel", name:"樹霊形態", lv:3, type:"形態", count:1, img:GAME_ART[14],
+      { id:"haz6", owner:"hazel", name:"樹霊形態", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"自分のターン開始時と、この形態になったとき、味方1体を3回復する。これを2回行う。", fx:{ form:true, formStats:{ atk:3, hp:7 }, formHeal:{ amount:3, times:2 } } },
-      { id:"haz7", owner:"hazel", name:"世界樹の加護", lv:3, type:"法術", count:1, img:GAME_ART[15],
+      { id:"haz7", owner:"hazel", name:"世界樹の加護", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 35%",
         text:"ハーゼルが気絶していても使用できる。気絶中の味方すべてを復活させる（体力全回復）。その後、味方全体に疾走を与える。", fx:{ reviveAll:true, usableWhileDowned:true, dashAll:true } },
-      { id:"haz8", owner:"hazel", name:"世界樹の名代", lv:3, type:"覚醒", count:1,
+      { id:"haz8", owner:"hazel", name:"世界樹の名代", lv:3, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"覚醒：ハーゼルが回復した味方は、永続的に攻撃と体力+1される。", fx:{ awaken:{ atk:1, hp:1 } } },
       /* ピュラ（炎の羽を生成・使用する再設計。Lv1×2 / Lv2×3 / Lv3×3） */
-      { id:"pyr1", owner:"pyra", name:"火花", lv:1, type:"法術", count:1, target:"unit1", img:GAME_ART[16],
+      { id:"pyr1", owner:"pyra", name:"火花", lv:1, type:"法術", count:1, target:"unit1", portraitArt:true, cropPos:"50% 25%",
         text:"ユニット1体に2ダメージ。気絶させたら「炎の羽」を2枚手札に加える。", fx:{ dmgOne:2, koAddHane:2 } },
-      { id:"pyr3", owner:"pyra", name:"灼翼", lv:1, type:"戦闘", count:1, img:GAME_ART[17],
+      { id:"pyr3", owner:"pyra", name:"灼翼", lv:1, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 30%",
         text:"このカードの攻撃力は、この対局中に使った「炎の羽」1枚につき+1される。", fx:{ battleBuff:{ atkPerHane:1 } } },
-      { id:"pyr4", owner:"pyra", name:"燎原", lv:2, type:"法術", count:1, img:GAME_ART[18],
+      { id:"pyr4", owner:"pyra", name:"燎原", lv:2, type:"法術", count:1, portraitArt:true, cropPos:"50% 65%",
         text:"相手ユニット全体に2ダメージ。「炎の羽」を1枚手札に加える。", fx:{ dmgAll:2, addHane:1 } },
-      { id:"pyr5", owner:"pyra", name:"太陽の炎", lv:2, type:"法術", count:1, target:"unit1", img:GAME_ART[19],
+      { id:"pyr5", owner:"pyra", name:"太陽の炎", lv:2, type:"法術", count:1, target:"unit1", portraitArt:true, cropPos:"50% 30%",
         text:"ユニット1体に5ダメージ。", fx:{ dmgOne:5 } },
-      { id:"pyr9", owner:"pyra", name:"焔の羽ばたき", lv:2, type:"戦闘", count:1, img:GAME_ART[20],
+      { id:"pyr9", owner:"pyra", name:"焔の羽ばたき", lv:2, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 30%",
         text:"「炎の羽」を使用したターン中、このカードはソウルを消費しない。このカードは「炎の羽」として扱う。", fx:{ battleBuff:{ atk:1 }, isHane:true, freeIfHane:true } },
-      { id:"pyr6", owner:"pyra", name:"陽炎の踊り子", lv:3, type:"形態", count:1, img:GAME_ART[21],
+      { id:"pyr6", owner:"pyra", name:"陽炎の踊り子", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"「炎の羽」を使うたび、ランダムな相手ユニット1体に2ダメージを2回与える。", fx:{ form:true, formStats:{ atk:4, hp:6 } } },
-      { id:"pyr7", owner:"pyra", name:"深緋の鳥", lv:3, type:"法術", count:1, img:GAME_ART[22],
+      { id:"pyr7", owner:"pyra", name:"深緋の鳥", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 45%",
         text:"貫通。投射5ダメージ。この対局で「炎の羽」を使った回数だけダメージ+1。", fx:{ enbu:5 } },
-      { id:"pyr8", owner:"pyra", name:"太陽の巫女", lv:2, type:"覚醒", count:1,
+      { id:"pyr8", owner:"pyra", name:"太陽の巫女", lv:2, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 30%",
         text:"「炎の羽」を1枚手札に加える。自ターン開始時、「炎の羽」を1枚手札に加える（気絶中は発動しない）。", fx:{ awaken:{ atk:1, hp:1 }, addHane:1 } },
       /* ルーナ（Lv1×2戦闘／Lv2×3戦闘／Lv3×3形態・法術・覚醒） */
       { id:"lun1", owner:"luna", name:"雪矢", lv:1, type:"戦闘", count:1, img:GAME_ART[23],
@@ -2672,6 +2673,17 @@
     SHIKI_MAP.lilian.img = LILIAN_ART.base;
     SHIKI_MAP.lilian.imgAwk = LILIAN_ART.base;
     ["lil1","lil2","lil3","lil4","lil5","lil6","lil7","lil8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LILIAN_ART.base; });
+    /* Ver. 2026.12.27h：ハーゼル・ピュラ縦長描き直し（立ち絵＋8枚ずつ、炎の羽は既存絵のまま） */
+    var HAZEL_ART = { base: GAME_ART[94], haz1: GAME_ART[95], haz2: GAME_ART[96], haz3: GAME_ART[97],
+      haz4: GAME_ART[98], haz5: GAME_ART[99], haz6: GAME_ART[100], haz7: GAME_ART[101], haz8: GAME_ART[102] };
+    SHIKI_MAP.hazel.img = HAZEL_ART.base;
+    SHIKI_MAP.hazel.imgAwk = HAZEL_ART.haz8;
+    ["haz1","haz2","haz3","haz4","haz5","haz6","haz7","haz8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = HAZEL_ART[id]; });
+    var PYURA_ART = { base: GAME_ART[103], pyr1: GAME_ART[104], pyr3: GAME_ART[105], pyr4: GAME_ART[106],
+      pyr5: GAME_ART[107], pyr9: GAME_ART[108], pyr6: GAME_ART[109], pyr7: GAME_ART[110], pyr8: GAME_ART[111] };
+    SHIKI_MAP.pyra.img = PYURA_ART.base;
+    SHIKI_MAP.pyra.imgAwk = PYURA_ART.pyr8;
+    ["pyr1","pyr3","pyr4","pyr5","pyr9","pyr6","pyr7","pyr8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = PYURA_ART[id]; });
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
@@ -2988,7 +3000,7 @@
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
         '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
-        (isKiraraAwakeningCard(c) ? kiraraRigHtml(c.img, c.name+'のカード絵') :
+        (isRigAwakeningCard(c) ? rigHtmlForCard(c, c.img, c.name+'のカード絵') :
           (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)) + battleModHtml(c) + '</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+' ／ ソウル1</b></p><p>'+esc(displayText(c))+'</p>' +
@@ -3082,7 +3094,7 @@
     function existsUnit(u){ return !!(u && u.lv>=1); }
     function aliveUnit(u){ return existsUnit(u) && !u.downed; }
     function defOf(shiki){ return SHIKI_MAP[shiki.id]; }
-    /* 形態の基礎数値（根の槍1/6・樹霊形態3/7など）。数値のない形態は基礎数値のまま */
+    /* 形態の基礎数値（紡ぐ生命1/6・樹霊形態3/7など）。数値のない形態は基礎数値のまま */
     function formStatsOf(shiki){
       if(!shiki.form) return null;
       var fc = CARD_MAP[shiki.form];
@@ -3204,84 +3216,117 @@
     }
     function auraStyle(shiki){ return "--aura:" + auraColorOf(shiki) + ";"; }
 
-    /* ============ キララ覚醒「冥界デビュー」リグ（Ver. 2026.12.27g） ============
+    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h） ============
        パーツ分けしたレイヤーを支点で動かす待機アニメーション。詳細欄と
        カットインの大表示のみで使い、盤面・手札の小さいタイルは静止画。
-       パーツ（rig-kirara.js、約650KB）はキララが編成にいる対戦開始時か
-       最初の大表示で遅延読み込みし、通常の初期表示・通信量を増やさない。
-       本体artifactでは KIRARA_RIG_PARTS が埋め込み済みの場合も同じ経路で動く。
+       パーツは編成にいる対戦開始時か最初の大表示で遅延読み込みし、
+       通常の初期表示・通信量を増やさない。本体artifactでは各 *_RIG_PARTS が
+       埋め込み済みの場合も同じ経路で動く。動きの強さは試作の200%（本人の指定）。
        表示されていないcanvas・非表示タブでは描画を止め、約30fpsに間引く。 */
-    var kiraraRig = { loading:false, ready:false, failed:false, imgs:{}, raf:0, last:0 };
-    function ensureKiraraRig(){
-      if(kiraraRig.ready || kiraraRig.loading || kiraraRig.failed) return;
-      if(window.KIRARA_RIG_PARTS){ loadKiraraRigParts(); return; }
-      kiraraRig.loading = true;
+    var RIG_DEFS = {
+      kir6: { owner:"kirara", file:"./rig-kirara.js", global:"KIRARA_RIG_PARTS", w:1024, h:1536, label:"キララ「冥界デビュー」" },
+      haz8: { owner:"hazel", file:"./rig-hazel.js", global:"HAZEL_RIG_PARTS", w:1280, h:1920, label:"ハーゼル「世界樹の名代」" },
+      pyr8: { owner:"pyra", file:"./rig-pyura.js", global:"PYURA_RIG_PARTS", w:1280, h:1920, label:"ピュラ「太陽の巫女」" }
+    };
+    var rigState = {};
+    Object.keys(RIG_DEFS).forEach(function(k){ rigState[k] = { loading:false, ready:false, failed:false, imgs:{} }; });
+    var rigLoop = { raf:0, last:0 };
+    function rigKeyForUnit(ownerId){
+      var found = null;
+      Object.keys(RIG_DEFS).forEach(function(k){ if(RIG_DEFS[k].owner === ownerId) found = k; });
+      return found;
+    }
+    function isRigAwakeningCard(c){ return !!c && !!RIG_DEFS[c.id]; }
+    function ensureRig(key){
+      var def = RIG_DEFS[key], st = rigState[key];
+      if(!def || st.ready || st.loading || st.failed) return;
+      if(window[def.global]){ loadRigParts(key); return; }
+      st.loading = true;
       var sc = document.createElement("script");
-      sc.src = "./rig-kirara.js";
-      sc.onload = function(){ kiraraRig.loading = false; loadKiraraRigParts(); };
-      sc.onerror = function(){ kiraraRig.loading = false; kiraraRig.failed = true; };
+      sc.src = def.file;
+      sc.onload = function(){ st.loading = false; loadRigParts(key); };
+      sc.onerror = function(){ st.loading = false; st.failed = true; };
       document.head.appendChild(sc);
     }
-    function loadKiraraRigParts(){
-      var parts = window.KIRARA_RIG_PARTS;
-      if(!parts || kiraraRig.ready) return;
+    function loadRigParts(key){
+      var def = RIG_DEFS[key], st = rigState[key], parts = window[def.global];
+      if(!parts || st.ready) return;
       var names = Object.keys(parts), left = names.length;
       names.forEach(function(n){
         var im = new Image();
         im.onload = im.onerror = function(){
-          if(--left <= 0){ kiraraRig.ready = true; startKiraraRigLoop(); }
+          if(--left <= 0){ st.ready = true; startRigLoop(); }
         };
         im.src = parts[n].src;
-        kiraraRig.imgs[n] = im;
+        st.imgs[n] = im;
       });
     }
-    function kiraraRigHtml(imgSrc, alt){
-      ensureKiraraRig();
+    function rigHtml(key, imgSrc, alt){
+      var def = RIG_DEFS[key]; if(!def) return "";
+      ensureRig(key);
       return (imgSrc ? '<img src="'+imgSrc+'" alt="'+esc(alt||"")+'">' : '') +
-        '<canvas class="kirara-rig-canvas" width="512" height="768" data-rig-key="kir6" aria-label="キララ「冥界デビュー」"></canvas>';
+        '<canvas class="rig-canvas" width="512" height="768" data-rig-key="'+key+'" aria-label="'+esc(def.label)+'"></canvas>';
     }
-    function isKiraraAwakeningCard(c){ return !!c && c.id === "kir6"; }
-    function startKiraraRigLoop(){
-      if(kiraraRig.raf) return;
+    function rigHtmlForCard(c, imgSrc, alt){ return rigHtml(c.id, imgSrc, alt); }
+    function rigHtmlForUnit(s, imgSrc, alt){ return rigHtml(rigKeyForUnit(s.id), imgSrc, alt); }
+    function ensureRigsForBattle(){
+      Object.keys(RIG_DEFS).forEach(function(k){
+        var owner = RIG_DEFS[k].owner;
+        if(getShiki(S.player, owner) || getShiki(S.enemy, owner)) ensureRig(k);
+      });
+    }
+    function startRigLoop(){
+      if(rigLoop.raf) return;
       var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var step = function(now){
-        kiraraRig.raf = requestAnimationFrame(step);
-        if(!kiraraRig.ready || document.hidden) return;
-        if(now - kiraraRig.last < 33) return; /* 約30fps */
-        kiraraRig.last = now;
-        var list = document.querySelectorAll("canvas.kirara-rig-canvas");
+        rigLoop.raf = requestAnimationFrame(step);
+        if(document.hidden) return;
+        if(now - rigLoop.last < 33) return; /* 約30fps */
+        rigLoop.last = now;
+        var list = document.querySelectorAll("canvas.rig-canvas");
         for(var i=0;i<list.length;i++){
           var cv = list[i];
           if(!cv.getClientRects().length) continue; /* 非表示なら描かない */
-          drawKiraraRig(cv, reduced ? 0 : now/1000);
+          drawRig(cv, reduced ? 0 : now/1000);
         }
-        if(reduced && list.length){ cancelAnimationFrame(kiraraRig.raf); kiraraRig.raf = 0; }
+        if(reduced && list.length){ cancelAnimationFrame(rigLoop.raf); rigLoop.raf = 0; }
       };
-      kiraraRig.raf = requestAnimationFrame(step);
+      rigLoop.raf = requestAnimationFrame(step);
     }
-    function drawKiraraRig(cv, t){
-      var parts = window.KIRARA_RIG_PARTS, imgs = kiraraRig.imgs;
-      if(!parts) return;
-      var ctx = cv.getContext("2d");
-      var D = Math.PI/180, w = 2*Math.PI/3.6; /* 呼吸3.6秒周期（試作どおり） */
-      var S = 2; /* 動きの強さ：試作スライダー200%相当（本人の指定） */
-      var br = Math.sin(w*t);
-      ctx.setTransform(cv.width/1024, 0, 0, cv.height/1536, 0, 0);
-      ctx.clearRect(0, 0, 1024, 1536);
-      function draw(name, dx, dy, rot, sy){
+    function rigDrawer(ctx, parts, imgs){
+      return function(name, dx, dy, rot, alpha, sy){
         var p = parts[name]; if(!p || !imgs[name]) return;
         var b = p.bbox, pv = p.pivot;
         ctx.save();
+        ctx.globalAlpha = (alpha == null ? 1 : alpha);
         ctx.translate(pv[0]+dx, pv[1]+dy); ctx.rotate(rot||0);
         if(sy) ctx.scale(1, sy);
         ctx.drawImage(imgs[name], b[0]-pv[0], b[1]-pv[1], b[2]-b[0], b[3]-b[1]);
         ctx.restore();
-      }
+      };
+    }
+    function drawRig(cv, t){
+      var key = cv.getAttribute("data-rig-key"), def = RIG_DEFS[key], st = rigState[key];
+      if(!def || !st || !st.ready) return;
+      var parts = window[def.global];
+      if(!parts) return;
+      var ctx = cv.getContext("2d");
+      ctx.setTransform(cv.width/def.w, 0, 0, cv.height/def.h, 0, 0);
+      ctx.clearRect(0, 0, def.w, def.h);
+      var draw = rigDrawer(ctx, parts, st.imgs);
+      if(key === "kir6") drawKiraraRig(ctx, draw, t);
+      else if(key === "haz8") drawHazelRig(ctx, draw, t);
+      else if(key === "pyr8") drawPyuraRig(ctx, draw, t);
+    }
+    function drawKiraraRig(ctx, draw, t){
+      var D = Math.PI/180, w = 2*Math.PI/3.6; /* 呼吸3.6秒周期（試作どおり） */
+      var S = 2; /* 動きの強さ：試作スライダー200%相当（本人の指定） */
+      var br = Math.sin(w*t);
       draw("bg", 0, 0, 0);
       draw("train", 5*S*Math.sin(w*t-1.4), 3*S*Math.sin(w*t-1.1), 0.7*S*D*Math.sin(w*t-1.4));
       draw("armRaised", 0, 2*S*Math.sin(w*t-0.6), 0.8*S*D*Math.sin(w*t-0.8)); /* 指差し固定、待機の小動きのみ */
       draw("hairL", -4*S*Math.sin(w*t-1.1), 2*S*Math.sin(w*t-0.9), -0.9*S*D*Math.sin(w*t-1.1));
-      draw("body", 0, 3*S*br, 0, 1+0.004*S*br);
+      draw("body", 0, 3*S*br, 0, 1, 1+0.004*S*br);
       draw("skirt", 3*S*Math.sin(w*t-1.2), 2*S*Math.sin(w*t-1.0), 0.5*S*D*Math.sin(w*t-1.2));
       draw("hairR", 4*S*Math.sin(w*t-1.3), 2*S*Math.sin(w*t-1.0), 0.9*S*D*Math.sin(w*t-1.3));
       var micDy = 2.5*S*Math.sin(w*t-0.3);
@@ -3293,12 +3338,97 @@
         draw(g[0], 0, amp*Math.sin(w*1.4*t+g[1]), 0.8*S*D*Math.sin(w*1.4*t+g[1]+0.7));
       });
     }
+    /* ハーゼル「世界樹の名代」：浮遊・髪/ヴェール/裾/三つ編みの遅れ揺れ・
+       魔法陣発光・舞う葉（下端まで落ち切って見切れる、途中でフェードアウトしない）。
+       動きは試作 hazel-rig-full.html の frame() が正。 */
+    function drawHazelRig(ctx, draw, t){
+      var D = Math.PI/180, S = 2;
+      var wf = 2*Math.PI/4.2, wb = 2*Math.PI/3.6;
+      var fl = 7*Math.sin(wf*t)*S;               /* float bob */
+      var br = Math.sin(wb*t);
+      draw("bg", 0, 0, 0);
+      draw("back_hair_left", -4*Math.sin(wf*t-1.1)*S, fl+2*Math.sin(wb*t-0.9)*S, -0.5*D*Math.sin(wf*t-1.1)*S);
+      draw("back_hair_right", 4*Math.sin(wf*t-1.3)*S, fl+2*Math.sin(wb*t-1.0)*S, 0.5*D*Math.sin(wf*t-1.3)*S);
+      draw("veil_left", -5*Math.sin(wf*t-1.5)*S, fl+3*Math.sin(wf*t-1.2)*S, -0.8*D*Math.sin(wf*t-1.5)*S);
+      draw("veil_right", 5*Math.sin(wf*t-1.7)*S, fl+3*Math.sin(wf*t-1.4)*S, 0.8*D*Math.sin(wf*t-1.7)*S);
+      draw("skirt_left", -4*Math.sin(wf*t-1.6)*S, fl+2*Math.sin(wf*t-1.3)*S, -0.6*D*Math.sin(wf*t-1.6)*S);
+      draw("skirt_right", 4*Math.sin(wf*t-1.8)*S, fl+2*Math.sin(wf*t-1.5)*S, 0.6*D*Math.sin(wf*t-1.8)*S);
+      draw("body", 0, fl+2*br*S, 0, 1, 1+0.003*br*S);
+      draw("braid", 3*Math.sin(wf*t-1.9)*S, fl+2*Math.sin(wb*t-0.7)*S, 0.75*D*Math.sin(wf*t-1.9)*S);
+      draw("staff_arms", 0, fl+1.5*br*S, 0.2*D*Math.sin(wf*t-0.8)*S);
+      draw("head", 0, fl+1.5*Math.sin(wb*t-0.6)*S, 0.55*D*Math.sin(wb*t-0.5)*S);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      draw("magic_glow", 0, 0, 0, 0.20+0.16*Math.sin(2*Math.PI/2.8*t));
+      ctx.restore();
+      /* 舞う葉18枚（試作のCSSアニメーションをcanvasで再現） */
+      var cols = ["#a8e07a","#7cc24a","#d8f2a0","#5da23c"];
+      for(var i=0;i<18;i++){
+        var dur = 6 + ((i*37)%70)/10, ph = ((t/dur) + i*0.618) % 1;
+        var sz = (7 + ((i*29)%90)/10) * 2.6;
+        var x = (3 + ((i*53.7)%94))/100*1280 + Math.sin(ph*Math.PI*2 + i)*34;
+        var y = -80 + ph*2080;
+        ctx.save();
+        ctx.globalAlpha = ph < 0.06 ? (ph/0.06)*0.9 : 0.85;
+        ctx.translate(x, y); ctx.rotate(ph*6.8 + i);
+        ctx.fillStyle = cols[i%4];
+        ctx.beginPath(); ctx.ellipse(0, 0, sz/2, sz*0.36, 0, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+    }
+    /* ピュラ「太陽の巫女」：炎の羽の小さな羽ばたき・髪/赤布/裾の遅れ揺れ・
+       太陽発光パルス・火の粉（上端まで昇り切る）と羽（下端まで落ち切る）。
+       動きは試作 pyura-rig-full.html の frame() が正。 */
+    function drawPyuraRig(ctx, draw, t){
+      var D = Math.PI/180, S = 2;
+      var wf = 2*Math.PI/4.6, wb = 2*Math.PI/3.6;
+      var br = Math.sin(wb*t);
+      draw("bg", 0, 0, 0);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      draw("sun_glow", 0, 0, 0, 0.10+0.08*Math.sin(2*Math.PI/3.2*t));
+      ctx.restore();
+      draw("wing_left", 0, 2*Math.sin(wf*t-0.6)*S, 0.6*D*Math.sin(wf*t)*S);
+      draw("wing_right", 0, 2*Math.sin(wf*t-0.6)*S, -0.6*D*Math.sin(wf*t)*S);
+      draw("back_hair", -4*Math.sin(wf*t-1.2)*S, 1.5*Math.sin(wb*t-0.9)*S, -0.5*D*Math.sin(wf*t-1.2)*S);
+      draw("skirt", -3*Math.sin(wf*t-1.6)*S, 1.5*Math.sin(wf*t-1.3)*S, -0.5*D*Math.sin(wf*t-1.6)*S);
+      draw("red_cloth", -5*Math.sin(wf*t-1.8)*S, 2*Math.sin(wf*t-1.5)*S, -0.8*D*Math.sin(wf*t-1.8)*S);
+      draw("body", 0, 1.5*br*S, 0, 1, 1+0.003*br*S);
+      draw("arm_raised", 0, 1.5*Math.sin(wb*t-0.4)*S, 0.7*D*Math.sin(wf*t-0.7)*S);
+      draw("head", 0, 1.5*Math.sin(wb*t-0.6)*S, 0.55*D*Math.sin(wb*t-0.5)*S);
+      /* 火の粉22個（上端まで昇り切る） */
+      var cols = ["#ffb347","#ff7a2a","#ffd97a","#ff5a1c"];
+      for(var i=0;i<22;i++){
+        var dur = 5 + ((i*41)%60)/10, ph = ((t/dur) + i*0.618) % 1;
+        var sz = (3 + ((i*23)%50)/10) * 2.6;
+        var x = (3 + ((i*47.3)%94))/100*1280 + Math.sin(ph*Math.PI*2 + i*1.7)*26;
+        var y = 1980 - ph*2080;
+        ctx.save();
+        ctx.globalAlpha = ph < 0.05 ? (ph/0.05)*0.95 : 0.9;
+        ctx.shadowColor = "rgba(255,150,50,.8)"; ctx.shadowBlur = 16;
+        ctx.fillStyle = cols[i%4];
+        ctx.beginPath(); ctx.arc(x, y, sz/2, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+      /* 羽8枚（下端まで落ち切る） */
+      var fcols = ["#fff4e0","#ffd9b0","#3a2a2a","#ffb37a"];
+      for(var j=0;j<8;j++){
+        var fdur = 8 + ((j*53)%70)/10, fph = ((t/fdur) + j*0.618) % 1;
+        var fsz = (9 + ((j*31)%110)/10) * 2.6;
+        var fx = (3 + ((j*61.7)%94))/100*1280 + Math.sin(fph*Math.PI*2 + j*2.1)*40;
+        var fy = -100 + fph*2120;
+        ctx.save();
+        ctx.globalAlpha = fph < 0.06 ? (fph/0.06)*0.9 : 0.85;
+        ctx.translate(fx, fy); ctx.rotate(fph*7 + j);
+        ctx.fillStyle = fcols[j%4];
+        ctx.beginPath(); ctx.ellipse(0, 0, fsz/2, fsz*0.21, 0, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+    }
     /* 詳細パネル再描画でリグcanvasを作り直さない（ちらつき・再起動防止） */
     function setPanelHtmlPreservingRig(panel, html){
-      var old = panel.querySelector ? panel.querySelector("canvas.kirara-rig-canvas") : null;
+      var old = panel.querySelector ? panel.querySelector("canvas.rig-canvas") : null;
       panel.innerHTML = html;
       if(old){
-        var ph = panel.querySelector("canvas.kirara-rig-canvas");
+        var ph = panel.querySelector("canvas.rig-canvas");
         if(ph && ph.getAttribute("data-rig-key") === old.getAttribute("data-rig-key")){
           ph.parentNode.replaceChild(old, ph);
         }
@@ -3328,7 +3458,7 @@
       if(art && (card.owner==="kirara" || card.owner==="lilian" || card.portraitArt)) portraitCutin = true;
       el.style.setProperty("--aura", owner ? auraColorOf(owner) : "#e0b34e");
       el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+(card.type==="夢郷" ? " yumegou-art" : "")+'">' +
-        (isKiraraAwakeningCard(card) ? kiraraRigHtml(art, "") :
+        (isRigAwakeningCard(card) ? rigHtmlForCard(card, art, "") :
           (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>')) +
         '</div><div class="cutin-label">' + esc(item.label || (d.name + "「" + card.name + "」")) + '</div>' +
         (item.sub ? '<div class="cutin-sub">' + esc(item.sub) + '</div>' : '');
@@ -3807,7 +3937,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(isKiraraAwakeningCard(c) ? kiraraRigHtml(c.img, c.name+'のカード絵') : (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji))+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(isRigAwakeningCard(c) ? rigHtmlForCard(c, c.img, c.name+'のカード絵') : (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji))+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+((S && ownerSideKey && cardHasHaste(S[ownerSideKey], c))?"・瞬発":"")+' ／ ソウル'+((S && ownerSideKey) ? cardCostInfo(S[ownerSideKey], c).cost : 1)+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -3876,7 +4006,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       S = { turn:1, phase:"mulligan", mulliganLeft:3, mulliganSel:null, winner:null, winReason:null, gameId:gameSeq,
             firstKey: playerFirst ? "player" : "enemy", secondKey: playerFirst ? "enemy" : "player",
             firstTurnActive:true, player:makeSide("player"), enemy:makeSide("enemy") };
-      if(getShiki(S.player, "kirara") || getShiki(S.enemy, "kirara")) ensureKiraraRig();
+      ensureRigsForBattle();
       drawCards(S.player, 5, true); drawCards(S.enemy, 5, true);
       grantStartLevel("player"); grantStartLevel("enemy");
       S[S.secondKey].playerShield = 5;
@@ -4033,7 +4163,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       S.firstTurnActive = false;
     }
-    /* ハーゼルの形態回復（根の槍／樹霊形態）：ターン開始時と形態が場に出たとき（入場時）に、
+    /* ハーゼルの形態回復（紡ぐ生命／樹霊形態）：ターン開始時と形態が場に出たとき（入場時）に、
        最も傷ついた味方を回復する（樹霊形態は2回。同じ味方に2回当たることもある）。
        回復対象の自動選択はどちらも同じ基準。 */
     function hazelFormHeal(side){
@@ -6380,8 +6510,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
-        ((s.id==="kirara" && s.awakened && !formCard) ? kiraraRigHtml(art, d.name+'の絵') :
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
+        ((s.awakened && !formCard && rigKeyForUnit(s.id)) ? rigHtmlForUnit(s, art, d.name+'の絵') :
           (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>')) + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
         '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' ／ 気絶中（あと'+s.stun+'ターン）' : ' ／ 気絶中（次の自ターンで復帰）') : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
@@ -6418,7 +6548,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var c = inst.def; var od = SHIKI_MAP[c.owner];
       return (hideClose ? '' : '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>') +
         '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+(c.type==="夢郷"?" yumegou-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
-        (isKiraraAwakeningCard(c) ? kiraraRigHtml(c.img, c.name+'のカード絵') :
+        (isRigAwakeningCard(c) ? rigHtmlForCard(c, c.img, c.name+'のカード絵') :
           (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>')) +
         battleModHtml(c)+'</div>' +
         '<p class="cdp-name">'+esc(c.name)+'</p>' +
