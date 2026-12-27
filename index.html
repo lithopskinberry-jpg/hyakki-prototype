@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27c";
+      window.GAME_VERSION = "Ver. 2026.12.27d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2089,7 +2089,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「根の槍」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で10体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは10体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
+          <li><b>あなたの式神：</b>デッキ構築で11体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは11体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2178,7 +2178,7 @@
         <p class="title-sub">式神4体とソウル2個で奏でる、青燐の対戦</p>
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
-        <div class="title-foe"><span>相手AI：10体からランダムに4体（再戦ごとに引き直し）</span></div>
+        <div class="title-foe"><span>相手AI：11体からランダムに4体（再戦ごとに引き直し）</span></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
           <button class="btn" id="deckBtn" type="button">デッキ構築</button>
@@ -2221,7 +2221,9 @@
         { id:"libra", name:"リブラ", kanji:"秤", color:"#6a5a9e", atk:1, hp:5,
           passive:"相手ターン終了時、自手札＜相手手札なら投射1" },
         { id:"kirara", name:"キララ", kanji:"冥", color:"#c94f7c", atk:2, hp:4,
-          passive:"キララが相手ユニットを気絶させたとき、あなたは1回復し、相手プレイヤーに1ダメージ。" }
+          passive:"キララが相手ユニットを気絶させたとき、あなたは1回復し、相手プレイヤーに1ダメージ。" },
+        { id:"lilian", name:"リリアン", kanji:"夢", color:"#7a3a6e", atk:2, hp:5,
+          passive:"相手プレイヤーにダメージを与えたとき、相手デッキのランダムなカード1枚に悪夢を付ける。" }
       ]
     };
 
@@ -2420,6 +2422,29 @@
         text:"ユニット1体を気絶させる", fx:{ stunAny:true } },
       { id:"kir8", owner:"kirara", name:"デコ盛りデスサイズ", lv:3, type:"形態", count:1,
         text:"気絶させた相手ユニット1体につき攻撃+1", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkPerStun:true } },
+      /* リリアン（夢魔：悪夢と夢郷。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
+         絵は立ち絵（縦長）のみ。カード絵はまだ無いので立ち絵フォールバック） */
+      { id:"lil1", owner:"lilian", name:"甘い囁き", lv:1, type:"夢郷", count:1, portraitArt:true,
+        text:"相手ターン終了時、相手デッキのカード1枚に悪夢を付ける",
+        fx:{ yumegou:{ durability:4, persistent:{ timing:"foeTurnEnd", effect:{ nightmare:1 } } } } },
+      { id:"lil2", owner:"lilian", name:"誘惑", lv:1, type:"戦闘", count:1, portraitArt:true,
+        text:"誘発:相手が悪夢を引いたとき、瞬発を得て、このカードを使用する。",
+        fx:{ battleBuff:{ atk:1 }, nightmareTrigger:true } },
+      { id:"lil3", owner:"lilian", name:"まどろみ", lv:1, type:"法術", count:1, target:"enemy1", portraitArt:true,
+        text:"相手ユニット1体に-2/0。相手デッキのカード3枚に悪夢を付ける", fx:{ lilianMadoromi:true } },
+      { id:"lil4", owner:"lilian", name:"永遠に葬れ", lv:2, type:"夢郷", count:1, portraitArt:true,
+        text:"味方ターン終了時、相手デッキのカード1枚に悪夢を付ける。悪夢を引いたとき、そのユニットは気絶する。",
+        fx:{ yumegou:{ durability:6, nightmareStun:true, persistent:{ timing:"ownerTurnEnd", effect:{ nightmare:1 } } } } },
+      { id:"lil5", owner:"lilian", name:"ゆめうつつ", lv:2, type:"形態", count:1, portraitArt:true,
+        text:"相手デッキの悪夢1枚につき攻撃+1/体力+1", fx:{ form:true, formStats:{ atk:3, hp:5 }, formNightmareStats:true } },
+      { id:"lil6", owner:"lilian", name:"甘美な添い寝", lv:2, type:"覚醒", count:1, portraitArt:true,
+        text:"相手ターン終了時、また相手プレイヤーにダメージを与えたとき、相手デッキのカード1枚に悪夢を付ける。",
+        fx:{ awaken:{ atk:1, hp:1 } } },
+      { id:"lil7", owner:"lilian", name:"夢みたあとで", lv:3, type:"法術", count:1, portraitArt:true,
+        text:"相手デッキのカード3枚に悪夢を付ける。相手デッキの悪夢の数だけプレイヤーを回復。", fx:{ lilianYumemita:true } },
+      { id:"lil8", owner:"lilian", name:"据え膳食わぬは", lv:3, type:"形態", count:1, portraitArt:true,
+        text:"入場時と味方ターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
+        fx:{ form:true, formStats:{ atk:4, hp:8 }, formSuezen:true } },
       /* モリガンの能力で得られる生成カード */
       { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, token:true, img:GAME_ART[37],
         text:"モリガンに永続的に攻撃と体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
@@ -2520,6 +2545,11 @@
     SHIKI_MAP.kirara.img = KIRARA_ART.base;
     SHIKI_MAP.kirara.imgAwk = KIRARA_ART.kir6;
     ["kir1","kir2","kir3","kir4","kir5","kir6","kir7","kir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = KIRARA_ART[id]; });
+    /* リリアン立ち絵（縦長2:3、512×768 WebP。カード絵はまだ無いので全カード立ち絵フォールバック） */
+    var LILIAN_ART = { base: GAME_ART[93] };
+    SHIKI_MAP.lilian.img = LILIAN_ART.base;
+    SHIKI_MAP.lilian.imgAwk = LILIAN_ART.base;
+    ["lil1","lil2","lil3","lil4","lil5","lil6","lil7","lil8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LILIAN_ART.base; });
     SHIKI_MAP.momono.img = MOMONO_ART.base;
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
@@ -2835,7 +2865,7 @@
       var od = SHIKI_MAP[c.owner];
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji) + battleModHtml(c) + '</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+' ／ ソウル1</b></p><p>'+esc(displayText(c))+'</p>' +
@@ -2918,7 +2948,7 @@
         shiki: (key==="player" ? activeDeckTeam() : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
         })
       };
     }
@@ -2974,10 +3004,15 @@
           if(ps && ps.allyAtk) yumegouAtk += ps.allyAtk;
         });
       }
-      return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) + (shiki.kobiAtk||0) + stunAtk + yumegouAtk - (shiki.atkDebuff||0) - (shiki.kiraraAtkDebuff||0) - auraDown);
+      /* ゆめうつつ：相手デッキの悪夢1枚につき攻撃+1 */
+      var nightmareAtk = (shiki.form==="lil5") ? nightmareCountInDeck(foeSideOfUnit(shiki)) : 0;
+      return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) + (shiki.kobiAtk||0) + stunAtk + yumegouAtk + nightmareAtk - (shiki.atkDebuff||0) - (shiki.kiraraAtkDebuff||0) - (shiki.nightmareDebuff||0) - (shiki.madoromiDebuff||0) - auraDown);
     }
     /* 実効最大HP：基礎（形態中は形態の数値）＋成長(maxBonus)＋覚醒等の永続(permHp) */
-    function effMaxHp(shiki){ var fs=formStatsOf(shiki); return Math.max(1, (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0) - (shiki.kiraraHpDebuff||0)); }
+    function effMaxHp(shiki){ var fs=formStatsOf(shiki);
+      /* ゆめうつつ：相手デッキの悪夢1枚につき体力+1 */
+      var nightmareHp = (shiki.form==="lil5") ? nightmareCountInDeck(foeSideOfUnit(shiki)) : 0;
+      return Math.max(1, (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0) + nightmareHp - (shiki.kiraraHpDebuff||0)); }
     /* リブラの天秤条件：自手札＜相手手札（覚醒後はすべての＜を≦に読み替える） */
     function libraCond(side){
       if(!side || typeof S==="undefined" || !S) return false;
@@ -3036,7 +3071,7 @@
     /* 縦長絵の正方形切り取り位置（カードごとのcropPos。顔・主題が切れない位置） */
     function cropStyle(c){ return (c && c.cropPos) ? ' style="object-position:'+c.cropPos+'"' : ""; }
     /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
-    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0" };
+    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0", lilian:"#e08ac8" };
     function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
     function auraCls(shiki){
       var c = "";
@@ -3065,8 +3100,8 @@
       var d = owner ? defOf(owner) : (SHIKI_MAP[card.owner] || { name:"", kanji:"？", color:"#888" });
       var art = card.img || null; /* 絵のないカードは所有者の立ち絵を流用せず漢字表示 */
       var portraitCutin = false;
-      if(!art && owner && owner.id==="kirara"){ art = artOf(owner); }
-      if(art && (card.owner==="kirara" || card.portraitArt)) portraitCutin = true;
+      if(!art && owner && (owner.id==="kirara" || owner.id==="lilian")){ art = artOf(owner); }
+      if(art && (card.owner==="kirara" || card.owner==="lilian" || card.portraitArt)) portraitCutin = true;
       el.style.setProperty("--aura", owner ? auraColorOf(owner) : "#e0b34e");
       el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+'">' +
         (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>') +
@@ -3452,6 +3487,7 @@
         /* ミノリの形態は永続バフを形態数値に上乗せして表示する（エンシエロの相手ターン0はタイル側の実効値で示す） */
         if((c.id==="min3" || c.id==="min8") && S && S.player){ var mnm = getShiki(S.player, "minori"); if(mnm){ fAtk += (mnm.permAtk||0); fHp += (mnm.permHp||0); } }
         if(c.id==="kir8" && S && S.player){ fAtk += (S.player.stunCount||0); var krm = getShiki(S.player, "kirara"); if(krm){ fAtk += (krm.permAtk||0); fHp += (krm.permHp||0); } }
+        if(c.id==="lil5" && S && S.player && S.enemy){ var nn5 = nightmareCountInDeck(S.enemy); fAtk += nn5; fHp += nn5; var lilm = getShiki(S.player, "lilian"); if(lilm){ fAtk += (lilm.permAtk||0); fHp += (lilm.permHp||0); } }
         return '<span class="bmod bmod-atk" title="形態の攻撃 '+fAtk+'">'+BMOD_FAN+'<b>'+fAtk+'</b></span>' +
                '<span class="bmod bmod-hp" title="形態の体力 '+fHp+'">'+BMOD_HEART+'<b>'+fHp+'</b></span>';
       }
@@ -3498,6 +3534,9 @@
         return card.text+"（現在：焦熱"+sigilValue(S.player,"aza1")+"ダメージ／治癒"+sigilValue(S.player,"aza2")+"回復／鼓舞+"+sigilValue(S.player,"aza3")+"蓄積）";
       } if(card && card.id==="mor6"){ var kn=(typeof S!=="undefined" && S && S.player) ? (S.player.karasuhaUsedTotal||0) : 0; return card.text+"（現在「鴉羽」"+kn+"枚使用：戦闘修正+"+kn+"/+"+kn+"）"; } if(card && card.id==="min7"){ var mn7=(typeof S!=="undefined" && S && S.player) ? getShiki(S.player,"minori") : null; var pn=mn7 ? (mn7.permAtk||0) : 0; return card.text+"（現在：投射"+pn+"ダメージ）"; } if(card && card.id==="pyr7"){ var n=(typeof S!=="undefined" && S && S.player) ? (S.player.haneUsedTotal||0) : 0; return card.text+"（現在「炎の羽」"+n+"枚使用：合計"+(5+n)+"ダメージ）"; }
       if(card && (card.id==="kir5" || card.id==="kir8")){ var kn2=(typeof S!=="undefined" && S && S.player) ? (S.player.stunCount||0) : 0; return card.text+"（現在：気絶させた相手 "+kn2+"体"+(card.id==="kir8" ? "／攻撃+"+kn2 : (kn2>=10 ? "／プレイヤーにも必殺有効" : ""))+"）"; }
+      if(card && (card.id==="lil5" || card.id==="lil7") && typeof S!=="undefined" && S && S.enemy){
+        return card.text+"（現在：相手デッキの悪夢 "+nightmareCountInDeck(S.enemy)+"枚）";
+      }
       if(card && isYumegouCard(card)){
         var yspec2 = yumegouSpecOf(card) || {};
         return card.text+"（夢郷：耐久度"+(yspec2.durability||1)+"。1人5枚まで置け、6枚目で一番古いものが消滅。本体がHPダメージを受けると一番古い夢郷の耐久度が同じだけ減り、0で消滅）";
@@ -3542,7 +3581,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+((S && ownerSideKey && cardHasHaste(S[ownerSideKey], c))?"・瞬発":"")+' ／ ソウル'+((S && ownerSideKey) ? cardCostInfo(S[ownerSideKey], c).cost : 1)+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -3745,6 +3784,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(S && S.phase && S.phase!=="mulligan" && !S.winner){
           if(side.key==="player"){ markJustDrawn(drawn); log("「"+drawn.def.name+"」を引いた。", "good"); }
           else log("相手はカードを1枚引いた。");
+          onCardDrawn(side, drawn);
         }
       }
       sortHand(side);
@@ -3798,6 +3838,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       log(side.key==="player"
         ? "引き直し：「"+inst.def.name+"」を戻し、「"+drawn.def.name+"」を引いた。"
         : "相手は手札を1枚引き直した。", "good");
+      onCardDrawn(side, drawn);
       return drawn;
     }
     function autoRedraw(side, n){
@@ -3921,9 +3962,145 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(sideName(side.key)+"の味方全体は攻撃+"+eff.atkAllies+"（気絶するまで）。", "good");
       }
       healSource = prevHealSource;
+      if(eff.nightmare && !S.winner) attachNightmare(side, eff.nightmare, y ? y.def.name : "夢郷");
       if(eff.damageFoePlayer && !S.winner){
         damagePlayer(foe, eff.damageFoePlayer, y ? "夢郷『"+y.def.name+"』" : "夢郷");
       }
+    }
+    /* ============ 悪夢（Ver. 2026.12.27d リリアン） ============
+       相手デッキのカードに付く印（インスタンスの nightmare 数）。
+       引いたとき、そのカードのユニットはこのターン攻撃-2（所有者のターン終了で解ける）。
+       相手側に「永遠に葬れ」がある場合は代わりに気絶する（気絶でデバフも消える）。
+       レベルなしユニットのカードでは何も起きない。悪夢は引いた時点で消える。
+       付与先は付いていないカードを優先し、全て付いていれば重ねて付ける。 */
+    function foeSideOfUnit(shiki){
+      if(typeof S==="undefined" || !S || !shiki) return null;
+      if(S.player && S.player.shiki.indexOf(shiki)>=0) return S.enemy;
+      if(S.enemy && S.enemy.shiki.indexOf(shiki)>=0) return S.player;
+      return null;
+    }
+    function nightmareCountInDeck(side){
+      if(!side || !side.deck) return 0;
+      var n = 0;
+      side.deck.forEach(function(c){ n += (c.nightmare||0); });
+      return n;
+    }
+    function attachNightmare(fromSide, count, sourceLabel){
+      if(!fromSide || !S || S.winner || !(count>0)) return 0;
+      var foe = S[foeKey(fromSide.key)];
+      if(!foe || foe.deck.length===0) return 0;
+      var attached = 0;
+      for(var i=0;i<count;i++){
+        var fresh = foe.deck.filter(function(c){ return !(c.nightmare>0); });
+        var pool = fresh.length>0 ? fresh : foe.deck;
+        var pick = pool[Math.floor(Math.random()*pool.length)];
+        pick.nightmare = (pick.nightmare||0) + 1;
+        attached++;
+      }
+      log((sourceLabel ? sourceLabel+"：" : "")+sideName(foe.key)+"のデッキのカード"+attached+"枚に悪夢が付いた（デッキ内の悪夢 合計"+nightmareCountInDeck(foe)+"枚）。", "dmg");
+      return attached;
+    }
+    /* リリアン基本能力／覚醒能力：相手プレイヤーにHPダメージを与えたとき悪夢1枚。
+       盾で全て防がれた場合はダメージが入っていないので発動しない。気絶中・レベルなしは発動しない。 */
+    function lilianPlayerDamage(side, att, hpDamage){
+      if(!att || att.id!=="lilian" || att.lv<1 || att.downed || !(hpDamage>0) || !S || S.winner) return;
+      log("リリアンの能力：悪夢を付ける。", "dmg");
+      attachNightmare(side, 1, null);
+    }
+    var nightmareTriggerBusy = false;
+    /* 誘発「誘惑」：相手が悪夢を引いたとき、手札にあればソウル消費なしで自動使用して攻撃する。
+       出撃権は消費しない（戦闘カードの通常の扱い）。攻撃先は通常どおり戦闘区域の相手ユニット、
+       いなければ相手プレイヤー。リリアンが気絶中・レベル不足のときは発動しない。 */
+    function tryNightmareTrigger(drawerSide){
+      if(!S || S.winner || nightmareTriggerBusy) return false;
+      var side = S[foeKey(drawerSide.key)];
+      var lil = getShiki(side, "lilian");
+      if(!lil || lil.lv<1 || lil.downed || lil.dazed) return false;
+      var idx = -1;
+      side.hand.forEach(function(c, i){ if(c.def.id==="lil2" && idx<0) idx = i; });
+      if(idx<0) return false;
+      var inst = side.hand.splice(idx, 1)[0];
+      nightmareTriggerBusy = true;
+      log("誘発："+sideName(side.key)+"の『誘惑』が自動で使用された！（ソウル消費なし）", "t", "lil2");
+      if(side.key==="enemy"){ lastFoeCard = { def:inst.def, turn:S.turn }; showFoeToast(inst.def); }
+      showCardCutin(inst.def, lil, side.key, "誘発：悪夢を引いた相手へ攻撃");
+      var prevSrc = stunSourceOwner; stunSourceOwner = "lilian";
+      doCardAttack(side.key, lil, { atk:1 }, null, null, "「誘惑」");
+      stunSourceOwner = prevSrc;
+      nightmareTriggerBusy = false;
+      return true;
+    }
+    /* カードを引いたときの悪夢解決。opts.forced は据え膳食わぬはの強制ドローで、
+       気絶中ユニットのカードなら気絶時限+1もここで扱う。 */
+    function onCardDrawn(side, inst, opts){
+      if(!S || S.winner || !side || !inst || !(inst.nightmare>0)) return;
+      if(S.phase==="mulligan") return;
+      var marks = inst.nightmare;
+      inst.nightmare = 0;
+      var foe = S[foeKey(side.key)];
+      var unit = getShiki(side, inst.def.owner);
+      var unitName = SHIKI_MAP[inst.def.owner] ? SHIKI_MAP[inst.def.owner].name : "ユニット";
+      /* 相手手札のカード名は出さない既存方針のため、悪夢を引いたことと対象ユニット名だけを出す */
+      log(sideName(side.key)+"は悪夢の付いたカードを引いた！（"+unitName+"のカード）", "dmg");
+      if(unit && existsUnit(unit)){
+        if(unit.downed){
+          if(opts && opts.forced){
+            unit.stun = (unit.stun||0) + 1;
+            log("据え膳食わぬは：気絶中の"+unitName+"の気絶時限が+1された（時限"+unit.stun+"）。", "dmg");
+          }
+        } else {
+          var hasBanish = !!(foe && foe.yumegou && foe.yumegou.some(function(y){
+            var sp = yumegouSpecOf(y.def); return !!(sp && sp.nightmareStun);
+          }));
+          if(hasBanish){
+            log("永遠に葬れ："+unitName+"は悪夢に葬られる！", "dmg", "lil4");
+            finalizeStun(foe.key, side, unit, "lilian");
+          } else {
+            unit.nightmareDebuff = (unit.nightmareDebuff||0) + 2 * marks;
+            log(unitName+"は悪夢でこのターン攻撃-"+(2*marks)+"（現在 攻"+effAtk(unit)+"）。", "dmg");
+          }
+        }
+      }
+      /* ゆめうつつの体力上限が下がった分、現在HPを上限に合わせる */
+      if(foe){
+        var lilF = getShiki(foe, "lilian");
+        if(lilF && lilF.form==="lil5" && !lilF.downed) lilF.cur = Math.min(lilF.cur, effMaxHp(lilF));
+      }
+      if(!S.winner) tryNightmareTrigger(side);
+    }
+    /* 据え膳食わぬは：相手は悪夢が付与されたカードを1枚引く（ランダム）。
+       相手デッキに悪夢カードが無い／手札が上限のときは何も起きない。 */
+    function suezenForceDraw(side){
+      if(!S || S.winner) return;
+      var lil = getShiki(side, "lilian");
+      if(!lil || lil.lv<1 || lil.downed || lil.form!=="lil8") return;
+      var foe = S[foeKey(side.key)];
+      var cands = [];
+      foe.deck.forEach(function(c, i){ if(c.nightmare>0) cands.push(i); });
+      if(cands.length===0){ log("据え膳食わぬは："+sideName(foe.key)+"のデッキに悪夢のカードがない。"); return; }
+      if(foe.hand.length>=HAND_LIMIT){ log("据え膳食わぬは："+sideName(foe.key)+"は手札が上限のため引けない。"); return; }
+      var pickIdx = cands[Math.floor(Math.random()*cands.length)];
+      var drawn = foe.deck.splice(pickIdx, 1)[0];
+      foe.hand.push(drawn);
+      if(foe.key==="player") markJustDrawn(drawn);
+      sortHand(foe);
+      log("据え膳食わぬは："+sideName(foe.key)+"は悪夢の付いたカードを引かされた。", "dmg", "lil8");
+      onCardDrawn(foe, drawn, { forced:true });
+    }
+    /* 覚醒リリアン「甘美な添い寝」：相手ターン終了時の自動付与エントリ。
+       ターンプレイヤー側の効果より後（runTimingEffectsの並び替えで保証）。 */
+    function lilianEndEntries(turnKey){
+      var entries = [];
+      if(!S || S.winner) return entries;
+      var side = S[foeKey(turnKey)];
+      var lil = getShiki(side, "lilian");
+      if(!lil || lil.lv<1 || lil.downed || !lil.awakened) return entries;
+      entries.push({ sideKey:side.key, order:15, label:"甘美な添い寝", run:function(){
+        if(S.winner || lil.downed) return;
+        log("甘美な添い寝：悪夢を付ける。", "dmg", "lil6");
+        attachNightmare(side, 1, null);
+      }});
+      return entries;
     }
     /* 夢郷を置く。5枚ある状態で置くときは最古が先に消滅する（消滅時効果つき）。
        戻り値は置かれた夢郷インスタンス。 */
@@ -4120,6 +4297,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           startLibraRedraw(side, 1, "大図書館の主");
         }
       }});
+      entries.push({ sideKey:key, order:55, label:"据え膳食わぬは", run:function(){ suezenForceDraw(side); }});
       entries.push({ sideKey:key, order:60, label:"化身", run:function(){
         side.keshinUsedThisTurn = false;
         side.sigilUsedThisTurn = {};
@@ -4139,6 +4317,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         s.tempAtk = 0; // 「このターン」限定の攻撃上昇はターン終了で消える
         // 攻撃低下は「次の相手ターン終了まで」：受けた側のターンが終わるタイミングで解ける
         if(s.debuffTurns>0){ s.debuffTurns--; if(s.debuffTurns<=0 && s.atkDebuff>0){ s.atkDebuff=0; log(defOf(s).name+"の攻撃低下が解けた。"); } }
+        if(s.nightmareDebuff>0){ s.nightmareDebuff=0; log(defOf(s).name+"の悪夢による攻撃低下が解けた。"); }
       });
     }
     /* ターン終了時の同時タイミング効果：ターンプレイヤー側の後始末（endTurnCleanup）を
@@ -4146,7 +4325,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
        ターンプレイヤー側から先に処理する（全体ルール）。 */
     function processTurnEndEffects(key){
       endTurnCleanup(key);
-      var entries = yumegouTimingEntries("turnEnd", key).concat(libraEndEntries(key));
+      var entries = yumegouTimingEntries("turnEnd", key).concat(libraEndEntries(key)).concat(lilianEndEntries(key));
       runTimingEffects(key, "ターン終了時", entries);
     }
 
@@ -4237,6 +4416,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       target.tempAtk = 0; target.kobiAtk = 0; target.sortieBuff = null;
       target.atkDebuff = 0; target.debuffTurns = 0;
       target.kiraraAtkDebuff = 0; target.kiraraHpDebuff = 0;
+      target.nightmareDebuff = 0; target.madoromiDebuff = 0;
       target.dash = false; target.guts = false;
       if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
       if(targetSide.battle === target.id) targetSide.battle = null;
@@ -4406,7 +4586,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function reviveShiki(side, r, reviveAtk){
       if(!r || !existsUnit(r) || !r.downed) return;
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
-      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.form=null; r.dash=false;
+      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.dash=false;
       applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
       log(defOf(r).name+"が復活した！", "good");
@@ -4532,6 +4712,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
             checkWin();
           }
           noteLunaPlayerCombatDamage(side, att, hpDmg);
+          lilianPlayerDamage(side, att, hpDmg);
           if(att.id==="momono") momonoFormHeal(side, hpDmg);
           continue;
         }
@@ -4557,6 +4738,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var pierceLabel = (bb && bb.pierceLabel) ? bb.pierceLabel : (attName+"の貫通");
           var pierceHpDmg = damagePlayer(foe, pierceToPlayer, pierceLabel);
           noteLunaPlayerCombatDamage(side, att, pierceHpDmg);
+          lilianPlayerDamage(side, att, pierceHpDmg);
           /* 倒木の余波：超過分を待機区域のランダムな相手ユニット1体にも与える
              （レベルなし・気絶中は対象外。陽炎の踊り子等のランダム対象と同じ流儀） */
           if(bb && bb.spillPierce && !S.winner){
@@ -4754,6 +4936,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
               if(key==="player") markJustDrawn(drawn);
               sortHand(side);
               log(key==="player" ? "「"+drawn.def.name+"」を引いた。" : "相手はカードを1枚引いた。", "good");
+              onCardDrawn(side, drawn);
             }
           }
           // 黒羽：選んだ味方に+1/+1を与え、その味方に攻撃させる（出撃権は消費しない。戦場の味方も可。気絶中・レベルなしは対象にできない）
@@ -4879,6 +5062,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(defOf(owner).name+"は「"+card.name+"」になった。", "good", card.id);
         /* ハーゼルの形態は入場時（形態カード使用時）にも回復が発動する */
         if(fx.formHeal) hazelFormHeal(side);
+        /* 据え膳食わぬは：入場時にも相手に悪夢カードを引かせる */
+        if(fx.formSuezen && !S.winner) suezenForceDraw(side);
       }
       // 覚醒：永続強化（気絶しても残る）。立ち絵も覚醒絵に置き換わる。
       // 重ねがけ可：2枚目以降はスタッツのみ重なり、能力は重複発動しない
@@ -5049,6 +5234,25 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var at2 = getShiki(anySide, anyId);
         if(at2 && aliveUnit(at2)) finalizeStun(key, anySide, at2, card.owner);
       }
+      /* リリアン：まどろみ（気絶するまで攻撃-2＋悪夢3枚） */
+      if(fx.lilianMadoromi && targetId){
+        var md = getShiki(foe, targetId);
+        if(md && aliveUnit(md)){
+          md.madoromiDebuff = (md.madoromiDebuff||0) + 2;
+          log(defOf(md).name+"は気絶するまで攻撃-2（現在 攻"+effAtk(md)+"）。", "dmg");
+        }
+        if(!S.winner) attachNightmare(side, 3, card.name);
+      }
+      /* リリアン：夢みたあとで（悪夢3枚＋相手デッキの悪夢総数だけ回復） */
+      if(fx.lilianYumemita){
+        attachNightmare(side, 3, card.name);
+        var healAmt = nightmareCountInDeck(foe);
+        if(healAmt>0 && !S.winner){
+          var healedY = Math.min(side.maxHp - side.hp, healAmt);
+          side.hp += healedY;
+          log(card.name+"：相手デッキの悪夢"+healAmt+"枚分、"+sideName(key)+"の本体が"+healedY+"回復（HP "+side.hp+"）。", "good");
+        }
+      }
       if(fx.draw) drawCards(side, fx.draw, true);
       /* 天魔の魔女：すべてのシジルを1回ずつ強化（強化ごとに投射2） */
       if(fx.awakenSigils && !wasAwakened){
@@ -5176,7 +5380,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(fx.battleBuff) score = 42 + (fx.battleBuff.atk||0)*2 + (fx.battleBuff.woundedAtk||0);
       /* キララのカード評価（除去は高く、好きピと滅！の通常使用は有利な交換のときだけ） */
-      if(fx.stunAny) score = 88;
+      if(fx.lilianMadoromi) score = 54;
+      else if(fx.lilianYumemita) score = side.hp<=16 ? 52 : 42;
+      else if(fx.stunAny) score = 88;
       else if(fx.stunEnemyAtkMax!=null) score = 72;
       else if(fx.kiraraDebuff && card.type!=="覚醒") score = 52;
       else if(fx.tradeTrigger){
@@ -5190,7 +5396,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var yv = 30 + Math.min(10, (yspec.durability||1) * 3);
         function yEffVal(e){
           if(!e || typeof e!=="object") return 4;
-          return (e.draw||0)*7 + (e.healPlayer||0)*3 + (e.damageFoePlayer||0)*5
+          return (e.draw||0)*7 + (e.healPlayer||0)*3 + (e.damageFoePlayer||0)*5 + (e.nightmare||0)*9
                + (e.healAllies||0)*4 + (e.shieldAllies||0)*3 + (e.shieldPlayer||0)*2 + (e.atkAllies||0)*5;
         }
         yv += yEffVal(yspec.onEnter) + yEffVal(yspec.onVanish) * 0.6;
@@ -5329,6 +5535,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.tempAtk>0) h += '<span class="chip bf">攻+'+s.tempAtk+'(今T)</span>';
       if(s.atkDebuff>0) h += '<span class="chip dz">攻-'+s.atkDebuff+'</span>';
       if((s.kiraraAtkDebuff||0)>0) h += '<span class="chip dz" title="気絶するまで攻撃-'+s.kiraraAtkDebuff+'/体力-'+(s.kiraraHpDebuff||0)+'">呪い攻-'+s.kiraraAtkDebuff+'</span>';
+      if((s.nightmareDebuff||0)>0) h += '<span class="chip dz" title="悪夢：このターン攻撃-'+s.nightmareDebuff+'">悪夢攻-'+s.nightmareDebuff+'</span>';
+      if((s.madoromiDebuff||0)>0) h += '<span class="chip dz" title="まどろみ：気絶するまで攻撃-'+s.madoromiDebuff+'">まどろみ攻-'+s.madoromiDebuff+'</span>';
       if(s.form) h += '<span class="chip bf">形態</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
@@ -5636,7 +5844,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var fanRot = hn>1 ? ((hi-fanMid)/Math.max(1,fanMid)) * Math.min(9, 1.6*hn) : 0;
           var fanY = hn>1 ? Math.pow(Math.abs(hi-fanMid)/Math.max(1,fanMid), 2) * 7 : 0;
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" style="--fan-rot:'+fanRot.toFixed(1)+'deg;--fan-y:'+fanY.toFixed(1)+'px;z-index:'+(hi+1)+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
-            '<div class="art'+(((c.owner==="kirara"||c.portraitArt) && c.img) ? " portrait" : "")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy"'+cropStyle(c)+'>' : od.kanji)+'</div>' +
+            '<div class="art'+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img) ? " portrait" : "")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy"'+cropStyle(c)+'>' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
             '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) +
             (hasteReady ? '<span class="haste-badge">瞬発</span>' : '') +
@@ -5944,7 +6152,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
         (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>') + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
         '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' ／ 気絶中（あと'+s.stun+'ターン）' : ' ／ 気絶中（次の自ターンで復帰）') : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
@@ -5980,7 +6188,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function cardDetailPanelHtml(inst, hideClose){
       var c = inst.def; var od = SHIKI_MAP[c.owner];
       return (hideClose ? '' : '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>') +
-        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.owner==="lilian"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>') +
         battleModHtml(c)+'</div>' +
         '<p class="cdp-name">'+esc(c.name)+'</p>' +
