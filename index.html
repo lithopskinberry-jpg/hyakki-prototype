@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27b";
+      window.GAME_VERSION = "Ver. 2026.12.27c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2366,17 +2366,17 @@
         text:"化身。このカード発動時、すべてのシジルを１回強化する。",
         fx:{ awaken:{ atk:1, hp:1 }, keshin:true, awakenSigils:true } },
       /* ミノリ（ミノタウロスの木こり娘：貫通＋永続攻撃バフ。Lv1×2 / Lv2×4（覚醒含む） / Lv3×2。
-         絵があるのは立ち絵・薪割り鍛錬・大木倒し・猛牛の構え・斧投げ・森伐る杣師。
-         斧の素振り・丸太の盾・倒木の余波は絵なし（漢字表示）で、流用しない） */
-      { id:"min1", owner:"minori", name:"斧の素振り", lv:1, type:"戦闘", count:1,
+         立ち絵＋8枚すべて絵あり（Ver. 2026.12.27cで一振りごとに・エンシエロ・倒木の余波を追加。
+         この3枚は縦長2:3で、詳細・カットインは縦長大きく、手札・盤面は正方形切り取り） */
+      { id:"min1", owner:"minori", name:"一振りごとに", lv:1, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 8%",
         text:"攻撃後、永続的に攻撃+1。", fx:{ battleBuff:{ atk:0, afterAttackPermAtk:1 } } },
       { id:"min2", owner:"minori", name:"薪割り鍛錬", lv:1, type:"法術", count:1,
         text:"ミノリは永続的に攻撃+1。ミノリ以外の味方全員は攻撃+1。", fx:{ minoriTraining:true } },
-      { id:"min3", owner:"minori", name:"丸太の盾", lv:2, type:"形態", count:1,
+      { id:"min3", owner:"minori", name:"エンシエロ", lv:2, type:"形態", count:1, portraitArt:true, cropPos:"50% 18%",
         text:"相手ターンの間、このユニットの攻撃力は0になる。", fx:{ form:true, formStats:{ atk:6, hp:9 }, formZeroAtkFoeTurn:true } },
       { id:"min4", owner:"minori", name:"大木倒し", lv:2, type:"戦闘", count:1,
         text:"", fx:{ battleBuff:{ atk:2 }, buffSelf:{ shield:1 } } },
-      { id:"min5", owner:"minori", name:"倒木の余波", lv:2, type:"戦闘", count:1,
+      { id:"min5", owner:"minori", name:"倒木の余波", lv:2, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 55%",
         text:"貫通の超過分を、待機区域のランダムな相手ユニット1体にも与える。", fx:{ battleBuff:{ atk:0, spillPierce:true } } },
       { id:"min6", owner:"minori", name:"森伐る杣師", lv:2, type:"覚醒", count:1,
         text:"覚醒：貫通。非戦闘ダメージを受けない。", fx:{ awaken:{ atk:1, hp:1 }, nonCombatImmune:true } },
@@ -2472,24 +2472,22 @@
     SHIKI_MAP.azalea.img = AZALEA_ART.base;
     SHIKI_MAP.azalea.imgAwk = AZALEA_ART.aza8;
     ["aza1","aza2","aza3","aza4","aza5","aza6","aza7","aza8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = AZALEA_ART[id]; });
-    /* ミノリ専用絵6枚（512px WebP data URI。立ち絵・薪割り鍛錬・大木倒し・猛牛の構え・
-       斧投げ・森伐る杣師（覚醒、Ver. 2026.12.26e追加）。
-       斧の素振り・丸太の盾・倒木の余波の3枚は絵なし表示とし、立ち絵等を流用しない） */
+    /* ミノリ専用絵9枚（立ち絵＋カード8枚すべて。既存6枚は512px正方形WebP、
+       一振りごとに・エンシエロ・倒木の余波は縦長2:3・512×768 WebP、Ver. 2026.12.27c追加） */
     var MINORI_ART = {
       base: GAME_ART[66],
       min2: GAME_ART[67],
       min4: GAME_ART[68],
       min8: GAME_ART[69],
       min7: GAME_ART[88],
-      min6: GAME_ART[89]
+      min6: GAME_ART[89],
+      min1: GAME_ART[90],
+      min3: GAME_ART[91],
+      min5: GAME_ART[92]
     };
     SHIKI_MAP.minori.img = MINORI_ART.base;
     SHIKI_MAP.minori.imgAwk = MINORI_ART.min6;
-    CARD_MAP.min2.img = MINORI_ART.min2;
-    CARD_MAP.min4.img = MINORI_ART.min4;
-    CARD_MAP.min8.img = MINORI_ART.min8;
-    CARD_MAP.min7.img = MINORI_ART.min7;
-    CARD_MAP.min6.img = MINORI_ART.min6;
+    ["min1","min2","min3","min4","min5","min6","min7","min8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = MINORI_ART[id]; });
     /* リブラ専用絵9枚（512px WebP data URI。立ち絵・覚醒＋カード7枚で全8枚に絵あり） */
     var LIBRA_ART = {
       base: GAME_ART[70],
@@ -2751,7 +2749,7 @@
       cardsEl.innerHTML = buildableCardsOf(viewSh.id).map(function(c){
         var n = deckEditCounts[c.id] || 0;
         return '<div class="deck-card'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+'" data-card="'+c.id+'" title="タップで詳細">' +
-          '<div class="dc-img-wrap">' + (c.img ? '<img class="dc-img" src="'+c.img+'" alt="">' : '<div class="dc-kanji" style="background:'+viewSh.color+'">'+esc(viewSh.kanji)+'</div>') + battleModHtml(c) + '</div>' +
+          '<div class="dc-img-wrap">' + (c.img ? '<img class="dc-img" src="'+c.img+'" alt=""'+cropStyle(c)+'>' : '<div class="dc-kanji" style="background:'+viewSh.color+'">'+esc(viewSh.kanji)+'</div>') + battleModHtml(c) + '</div>' +
           '<div class="dc-name">'+esc(c.name)+'</div>' +
           '<div class="dc-sub">Lv'+c.lv+'・'+esc(c.type)+'</div>' +
           '<div class="dc-ctrl">' +
@@ -2794,7 +2792,7 @@
         var minis = buildableCardsOf(tid).map(function(c){
           var n = deckEditCounts[c.id] || 0;
           return '<div class="deck-mini'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+'" data-mini="'+c.id+'" title="'+esc(c.name)+'">' +
-            (c.img ? '<img src="'+c.img+'" alt="">' : '') +
+            (c.img ? '<img src="'+c.img+'" alt=""'+cropStyle(c)+'>' : '') +
             (c.type==="覚醒" && c.fx && c.fx.awaken ? '<span class="dm-awk">+'+(c.fx.awaken.atk||0)+'/+'+(c.fx.awaken.hp||0)+'</span>' : '') +
             '<span class="dm-num">×'+n+'</span></div>';
         }).join("");
@@ -2837,7 +2835,7 @@
       var od = SHIKI_MAP[c.owner];
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+((c.owner==="kirara" && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji) + battleModHtml(c) + '</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+' ／ ソウル1</b></p><p>'+esc(displayText(c))+'</p>' +
@@ -2939,7 +2937,7 @@
     }
     /* 実効攻撃：基礎（形態中は形態の数値）＋強化(bonus)＋覚醒等の永続(permAtk)＋このターン限定(tempAtk)－攻撃低下(atkDebuff) */
     function effAtk(shiki){
-      /* 丸太の盾：相手ターンの間、攻撃力は0（永続バフ込みで0。反撃も0になる） */
+      /* エンシエロ：相手ターンの間、攻撃力は0（永続バフ込みで0。反撃も0になる） */
       if(shiki.form && typeof S!=="undefined" && S && S.currentKey){
         var zfc = CARD_MAP[shiki.form];
         if(zfc && zfc.fx && zfc.fx.formZeroAtkFoeTurn){
@@ -3029,13 +3027,14 @@
       var d = defOf(shiki);
       if(shiki.form){
         var fc = CARD_MAP[shiki.form];
-        /* 形態カードに絵があればそれを優先する（猛牛の構えなど）。
-           絵のない形態（丸太の盾）は、カード自体は絵なし表示のまま、
-           ユニットタイルでは通常の立ち絵を保つ */
+        /* 形態カードに絵があればそれを優先する（猛牛の構え・エンシエロなど）。
+           絵のない形態は、ユニットタイルでは通常の立ち絵を保つ */
         if(fc && fc.img) return fc.img;
       }
       return (shiki.awakened && d.imgAwk) ? d.imgAwk : (d.img || null);
     }
+    /* 縦長絵の正方形切り取り位置（カードごとのcropPos。顔・主題が切れない位置） */
+    function cropStyle(c){ return (c && c.cropPos) ? ' style="object-position:'+c.cropPos+'"' : ""; }
     /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
     var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0" };
     function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
@@ -3067,7 +3066,7 @@
       var art = card.img || null; /* 絵のないカードは所有者の立ち絵を流用せず漢字表示 */
       var portraitCutin = false;
       if(!art && owner && owner.id==="kirara"){ art = artOf(owner); }
-      if(art && card.owner==="kirara") portraitCutin = true;
+      if(art && (card.owner==="kirara" || card.portraitArt)) portraitCutin = true;
       el.style.setProperty("--aura", owner ? auraColorOf(owner) : "#e0b34e");
       el.innerHTML = '<div class="cutin-art'+(portraitCutin ? " portrait" : "")+'">' +
         (art ? '<img src="' + art + '" alt="">' : '<span class="cutin-kanji">' + d.kanji + '</span>') +
@@ -3450,7 +3449,7 @@
         var fAtk = c.fx.formStats.atk, fHp = c.fx.formStats.hp;
         if(c.id==="mor7" && S && S.player){ var mm = getShiki(S.player, "morrigan"); if(mm){ fAtk += (mm.permAtk||0); fHp += (mm.permHp||0); } }
         if(c.id==="lun6" && S && S.player){ var lm = getShiki(S.player, "luna"); if(lm){ fAtk += (lm.permAtk||0); fHp += (lm.permHp||0); } }
-        /* ミノリの形態は永続バフを形態数値に上乗せして表示する（丸太の盾の相手ターン0はタイル側の実効値で示す） */
+        /* ミノリの形態は永続バフを形態数値に上乗せして表示する（エンシエロの相手ターン0はタイル側の実効値で示す） */
         if((c.id==="min3" || c.id==="min8") && S && S.player){ var mnm = getShiki(S.player, "minori"); if(mnm){ fAtk += (mnm.permAtk||0); fHp += (mnm.permHp||0); } }
         if(c.id==="kir8" && S && S.player){ fAtk += (S.player.stunCount||0); var krm = getShiki(S.player, "kirara"); if(krm){ fAtk += (krm.permAtk||0); fHp += (krm.permHp||0); } }
         return '<span class="bmod bmod-atk" title="形態の攻撃 '+fAtk+'">'+BMOD_FAN+'<b>'+fAtk+'</b></span>' +
@@ -3543,7 +3542,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var ownerNow = (S && ownerSideKey) ? getShiki(S[ownerSideKey], c.owner) : null;
       detailUid = null; infoOnlyDetail = true;
       document.getElementById("cardDetailBody").innerHTML =
-        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+((c.owner==="kirara" && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
+        '<div class="detail-flex"><div class="detail-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : od.kanji)+battleModHtml(c)+'</div>' +
         '<div class="detail-texts"><h2>'+esc(c.name)+'</h2>' +
         '<p><b>'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+((S && ownerSideKey && cardHasHaste(S[ownerSideKey], c))?"・瞬発":"")+' ／ ソウル'+((S && ownerSideKey) ? cardCostInfo(S[ownerSideKey], c).cost : 1)+'</b></p><p>'+esc(displayText(c))+'</p>' +
         '<p class="sub" style="color:var(--ink-dim);font-size:.8rem;">所有式神：'+od.name+(ownerNow ? '（現在 '+lvText(ownerNow)+'）' : '')+'</p></div></div>';
@@ -4587,7 +4586,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           }
         }
       }
-      /* 斧の素振り：攻撃後に永続的に攻撃+1（反撃で気絶していても付く） */
+      /* 一振りごとに：攻撃後に永続的に攻撃+1（反撃で気絶していても付く） */
       if(bb && bb.afterAttackPermAtk){
         att.permAtk = (att.permAtk||0) + bb.afterAttackPermAtk;
         log(attName+"は永続的に攻撃+"+bb.afterAttackPermAtk+"（ミノリの永続バフ合計+"+att.permAtk+"）。", "good");
@@ -5424,7 +5423,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var pct = Math.max(0, Math.round(s.cur/maxHp*100));
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
-      var artInner = art ? '<img class="p-img" src="'+art+'" alt="">' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
+      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : null)+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
       return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+'">' +
         '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'</div>' +
         unitNameBarHtml(s, false) +
@@ -5444,7 +5443,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var hit = hitMap[sideKey+":"+s.id];
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
-      var artInner = art ? '<img class="p-img" src="'+art+'" alt="">' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
+      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : null)+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
       return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+stunOverlayHtml(s)+'</div>' +
         unitNameBarHtml(s, true) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:64px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
@@ -5637,7 +5636,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var fanRot = hn>1 ? ((hi-fanMid)/Math.max(1,fanMid)) * Math.min(9, 1.6*hn) : 0;
           var fanY = hn>1 ? Math.pow(Math.abs(hi-fanMid)/Math.max(1,fanMid), 2) * 7 : 0;
           return '<div class="'+cls+'" data-uid="'+inst.uid+'" style="--fan-rot:'+fanRot.toFixed(1)+'deg;--fan-y:'+fanY.toFixed(1)+'px;z-index:'+(hi+1)+'" role="button" aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'）">' +
-            '<div class="art'+((c.owner==="kirara" && c.img) ? " portrait" : "")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji)+'</div>' +
+            '<div class="art'+(((c.owner==="kirara"||c.portraitArt) && c.img) ? " portrait" : "")+'" style="background:'+od.color+'">'+(c.img ? '<img src="'+c.img+'" alt="" loading="lazy"'+cropStyle(c)+'>' : od.kanji)+'</div>' +
             '<span class="lv-badge">Lv'+c.lv+'</span>' +
             '<span class="owner-badge" style="background:'+od.color+'">'+od.name+'</span>' + battleModHtml(c) +
             (hasteReady ? '<span class="haste-badge">瞬発</span>' : '') +
@@ -5755,7 +5754,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
               'aria-label="'+esc(c.name)+'（'+od.name+' Lv'+c.lv+'・'+c.type+(c.token?"・生成カードのため引き直し対象外":"")+'）" ' +
               'onclick="chooseRedraw('+inst.uid+')">' +
               '<span class="redraw-art" style="background:'+od.color+'">' +
-                (c.img ? '<img src="'+c.img+'" alt="" loading="lazy">' : od.kanji) + battleModHtml(c) + '</span>' +
+                (c.img ? '<img src="'+c.img+'" alt="" loading="lazy"'+cropStyle(c)+'>' : od.kanji) + battleModHtml(c) + '</span>' +
               '<span class="redraw-texts" style="display:block">' +
                 '<span class="redraw-name" style="display:block" title="'+esc(c.name)+'">'+esc(c.name)+'</span>' +
                 '<span class="redraw-meta" style="display:block">'+od.name+' ／ Lv'+c.lv+' ／ '+c.type+(cardHasHaste(S.player, c)?"・瞬発":"")+'</span>' +
@@ -5945,7 +5944,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+(s.id==="kirara"?" portrait-art":"")+'" style="background:'+d.color+'">' +
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
         (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>') + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
         '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' ／ 気絶中（あと'+s.stun+'ターン）' : ' ／ 気絶中（次の自ターンで復帰）') : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
@@ -5981,7 +5980,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function cardDetailPanelHtml(inst, hideClose){
       var c = inst.def; var od = SHIKI_MAP[c.owner];
       return (hideClose ? '' : '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>') +
-        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+((c.owner==="kirara" && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
+        '<div class="cdp-art'+(c.type==="覚醒"?" awakening-art":"")+(((c.owner==="kirara"||c.portraitArt) && c.img)?" portrait-art":"")+'" style="background:'+od.color+'">' +
         (c.img ? '<img src="'+c.img+'" alt="'+esc(c.name)+'のカード絵">' : '<span class="p-kanji">'+od.kanji+'</span>') +
         battleModHtml(c)+'</div>' +
         '<p class="cdp-name">'+esc(c.name)+'</p>' +
