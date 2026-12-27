@@ -2013,15 +2013,30 @@
         opacity:.8;
         filter:grayscale(.12) brightness(.97) drop-shadow(0 0 1.8px #7d76a8) drop-shadow(0 2px 3px rgba(0,0,0,.28));
       }
-      /* デッキ構築・引き直し：カード全体を波縁に（操作部が切れないよう振幅は控えめ） */
+      /* デッキ構築・引き直し：カード全体を波縁に（操作部が切れないよう振幅は控えめ）。
+         clip-pathとdrop-shadowを同じ要素に付けると輪郭が切り取られてしまうため、
+         形は背景層（::before）と絵に付け、輪郭は親のdrop-shadowで出す */
       .deck-card.yumegou, .redraw-tile.yumegou{
-        position:relative; border-color:#7d76a8; border-radius:0;
+        position:relative; border:none; border-radius:0; background:transparent;
+        overflow:visible; box-shadow:none;
+        filter:drop-shadow(0 0 1.8px #7d76a8) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .deck-card.yumegou::before, .redraw-tile.yumegou::before{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
         background:linear-gradient(165deg, rgba(96,88,150,.20), rgba(70,76,128,.10) 55%, rgba(96,88,150,.16)), var(--cardface, var(--panel2));
         clip-path:var(--yg-wave-soft);
-        filter:drop-shadow(0 0 1.8px #7d76a8);
+      }
+      .deck-card.yumegou .dc-img-wrap, .deck-card.yumegou .dc-name,
+      .deck-card.yumegou .dc-sub, .deck-card.yumegou .dc-ctrl,
+      .redraw-tile.yumegou .redraw-main{ position:relative; z-index:1; }
+      .redraw-tile.yumegou .redraw-art{
+        clip-path:polygon(0 3.5%,7% 0,16% 3.5%,25% 0,34% 3.5%,43% 0,52% 3.5%,61% 0,70% 3.5%,79% 0,88% 3.5%,100% 0,100% 100%,0 100%);
       }
       .deck-card.yumegou .dc-img-wrap .bmod-moon, .redraw-tile.yumegou .bmod-moon{ bottom:5px; }
-      .redraw-tile.yumegou.sel{ filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 1.8px var(--gold)); }
+      .redraw-tile.yumegou.sel{
+        box-shadow:none;
+        filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 1.8px var(--gold));
+      }
       .deck-mini.yumegou{ clip-path:var(--yg-wave); box-shadow:inset 0 0 8px rgba(96,88,150,.5); }
       /* 詳細・相手通知・カットイン：絵を波縁に */
       .detail-art.yumegou-art, .cdp-art.yumegou-art{
@@ -2036,11 +2051,14 @@
       }
       /* 盤面タイル：小さいので振幅を大きくして波を見せる */
       .yumegou-tile{
-        border:none; border-radius:0;
-        clip-path:polygon(0 9%,8% 0,18% 9%,28% 0,38% 9%,48% 0,58% 9%,68% 0,78% 9%,88% 0,100% 9%,100% 91%,90% 100%,80% 91%,70% 100%,60% 91%,50% 100%,40% 91%,30% 100%,20% 91%,10% 100%,0 91%);
+        border:none; border-radius:0; background:transparent; overflow:visible;
         filter:drop-shadow(0 0 1.5px rgba(141,134,184,.9));
       }
-      .yumegou-tile.yg-front{ filter:drop-shadow(0 0 2.5px rgba(227,200,120,.95)); }
+      .yumegou-tile img, .yumegou-tile .yg-kanji{
+        position:absolute; inset:0; width:100%; height:100%;
+        clip-path:polygon(0 9%,8% 0,18% 9%,28% 0,38% 9%,48% 0,58% 9%,68% 0,78% 9%,88% 0,100% 9%,100% 91%,90% 100%,80% 91%,70% 100%,60% 91%,50% 100%,40% 91%,30% 100%,20% 91%,10% 100%,0 91%);
+      }
+      .yumegou-tile.yg-front{ box-shadow:none; filter:drop-shadow(0 0 2.5px rgba(227,200,120,.95)); }
       /* 三日月の耐久バッジ：数字は白で縁取り、月の窪み（右寄り）に置く */
       .bmod-moon b{
         color:#fff; transform:translate(18%,0);
