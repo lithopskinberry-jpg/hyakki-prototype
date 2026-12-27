@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27i";
+      window.GAME_VERSION = "Ver. 2026.12.28a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -886,6 +886,11 @@
       }
       .slot .stun-overlay svg{ max-height:120px; }
       .slot .stun-num{ font-size:2.3rem; }
+      /* 気絶以外の時限（守護妖精など）：小さな時計バッジをタイル右上に。気絶の大きな砂時計と区別する */
+      .timer-badge{ position:absolute; top:3px; right:3px; z-index:7; display:flex; align-items:center; gap:1px;
+        background:rgba(24,20,48,.82); border:1.5px solid #cdbcf5; border-radius:99px; padding:1px 5px 1px 3px;
+        color:#fff; font-size:.62rem; font-weight:900; line-height:1.2; pointer-events:none; }
+      .timer-badge svg{ width:11px; height:11px; }
       @keyframes formFloat{
         0%,100%{ transform:translateY(1.5px); }
         50%{ transform:translateY(-2.5px); }
@@ -1204,14 +1209,14 @@
       .deck-slot-btn{ height:38px; padding:0 8px; border-radius:9px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .deck-slot-btn.editing{ outline:3px solid var(--gold); outline-offset:-3px; }
       .deck-slot-btn .active-mark{ color:var(--accent); font-size:.72rem; margin-left:5px; }
-      .deck-name-row{ display:grid; grid-template-columns:58px 170px minmax(0,1fr) 88px 104px 136px 136px; align-items:center; gap:8px; height:36px; }
+      .deck-name-row{ display:grid; grid-template-columns:58px 150px minmax(110px,1fr) 84px 96px 112px 142px 132px; align-items:center; gap:7px; height:36px; }
       .deck-name-row label{ font-weight:900; white-space:nowrap; }
-      .deck-name-row input{ font:inherit; font-weight:800; padding:0 9px; height:36px; border-radius:8px; border:2px solid var(--line, #555); background:rgba(0,0,0,.25); color:inherit; width:170px; }
+      .deck-name-row input{ font:inherit; font-weight:800; padding:0 9px; height:36px; border-radius:8px; border:2px solid var(--line, #555); background:rgba(0,0,0,.25); color:inherit; width:150px; }
       .deck-status{ font-weight:900; font-size:.9rem; height:36px; line-height:36px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
       .deck-status .ok{ color:var(--good); }
       .deck-status .ng{ color:var(--bad); }
       .deck-actions{ display:contents; }
-      .deck-actions .btn{ height:36px; padding:0 4px; border-radius:9px; font-weight:900; font-size:.84rem; white-space:nowrap; overflow:hidden; }
+      .deck-actions .btn{ height:36px; padding:0 3px; border-radius:9px; font-weight:900; font-size:.78rem; white-space:nowrap; overflow:hidden; }
       .deck-actions .btn:disabled{ opacity:.42; }
       .deck-main{ display:grid; grid-template-columns:128px minmax(0,1fr) 196px; gap:8px; min-height:0; }
       /* 左：ユニット一覧（増えたらスクロール） */
@@ -2547,7 +2552,7 @@
         text:"ユニット1体を気絶させる", fx:{ stunAny:true } },
       { id:"kir8", owner:"kirara", name:"デコ盛りデスサイズ", lv:3, type:"形態", count:1,
         text:"気絶させた相手ユニット1体につき攻撃+1", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkPerStun:true } },
-      /* リリアン（夢魔：悪夢と夢郷。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
+      /* リリアン（夢魔：悪夢と夢郷。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。ゆめうつつLv3・夢みたあとでLv2（28a調整）。
          絵は立ち絵（縦長）のみ。カード絵はまだ無いので立ち絵フォールバック） */
       { id:"lil1", owner:"lilian", name:"甘い囁き", lv:1, type:"夢郷", count:1, portraitArt:true,
         text:"相手ターン終了時、相手デッキのカード1枚に悪夢を付ける",
@@ -2560,12 +2565,12 @@
       { id:"lil4", owner:"lilian", name:"永遠に葬れ", lv:2, type:"夢郷", count:1, portraitArt:true,
         text:"味方ターン終了時、相手デッキのカード1枚に悪夢を付ける。悪夢を引いたとき、そのユニットは気絶する。",
         fx:{ yumegou:{ durability:6, nightmareStun:true, persistent:{ timing:"ownerTurnEnd", effect:{ nightmare:1 } } } } },
-      { id:"lil5", owner:"lilian", name:"ゆめうつつ", lv:2, type:"形態", count:1, portraitArt:true,
-        text:"相手デッキの悪夢1枚につき攻撃+1/体力+1", fx:{ form:true, formStats:{ atk:3, hp:5 }, formNightmareStats:true } },
+      { id:"lil5", owner:"lilian", name:"ゆめうつつ", lv:3, type:"形態", count:1, portraitArt:true,
+        text:"入場時、相手デッキの悪夢1枚につき攻撃+1/体力+1", fx:{ form:true, formStats:{ atk:3, hp:5 }, formNightmareStats:true } },
       { id:"lil6", owner:"lilian", name:"甘美な添い寝", lv:2, type:"覚醒", count:1, portraitArt:true,
         text:"相手ターン終了時、また相手プレイヤーにダメージを与えたとき、相手デッキのカード1枚に悪夢を付ける。",
         fx:{ awaken:{ atk:1, hp:1 } } },
-      { id:"lil7", owner:"lilian", name:"夢みたあとで", lv:3, type:"法術", count:1, portraitArt:true,
+      { id:"lil7", owner:"lilian", name:"夢みたあとで", lv:2, type:"法術", count:1, portraitArt:true,
         text:"相手デッキのカード3枚に悪夢を付ける。相手デッキの悪夢の数だけプレイヤーを回復。", fx:{ lilianYumemita:true } },
       { id:"lil8", owner:"lilian", name:"据え膳食わぬは", lv:3, type:"形態", count:1, portraitArt:true,
         text:"入場時と味方ターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
@@ -3108,7 +3113,7 @@
         shiki: (key==="player" ? activeDeckTeam() : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, formTimer:0 };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, formTimer:0, formNightmareCount:0 };
         })
       };
     }
@@ -3164,14 +3169,14 @@
           if(ps && ps.allyAtk) yumegouAtk += ps.allyAtk;
         });
       }
-      /* ゆめうつつ：相手デッキの悪夢1枚につき攻撃+1 */
-      var nightmareAtk = (shiki.form==="lil5") ? nightmareCountInDeck(foeSideOfUnit(shiki)) : 0;
+      /* ゆめうつつ：入場時の相手デッキの悪夢1枚につき攻撃+1（入場時に確定） */
+      var nightmareAtk = (shiki.form==="lil5") ? (shiki.formNightmareCount||0) : 0;
       return Math.max(0, (fs?fs.atk:defOf(shiki).atk) + shiki.bonus + (shiki.permAtk||0) + (shiki.tempAtk||0) + (shiki.kobiAtk||0) + stunAtk + yumegouAtk + nightmareAtk - (shiki.atkDebuff||0) - (shiki.kiraraAtkDebuff||0) - (shiki.nightmareDebuff||0) - (shiki.madoromiDebuff||0) - auraDown);
     }
     /* 実効最大HP：基礎（形態中は形態の数値）＋成長(maxBonus)＋覚醒等の永続(permHp) */
     function effMaxHp(shiki){ var fs=formStatsOf(shiki);
-      /* ゆめうつつ：相手デッキの悪夢1枚につき体力+1 */
-      var nightmareHp = (shiki.form==="lil5") ? nightmareCountInDeck(foeSideOfUnit(shiki)) : 0;
+      /* ゆめうつつ：入場時の相手デッキの悪夢1枚につき体力+1（入場時に確定） */
+      var nightmareHp = (shiki.form==="lil5") ? (shiki.formNightmareCount||0) : 0;
       return Math.max(1, (fs?fs.hp:defOf(shiki).hp) + (shiki.maxBonus||0) + (shiki.permHp||0) + nightmareHp - (shiki.kiraraHpDebuff||0)); }
     /* リブラの天秤条件：自手札＜相手手札（覚醒後はすべての＜を≦に読み替える） */
     function libraCond(side){
@@ -3921,10 +3926,6 @@
       if(card && (card.id==="lil5" || card.id==="lil7") && typeof S!=="undefined" && S && S.enemy){
         return card.text+"（現在：相手デッキの悪夢 "+nightmareCountInDeck(S.enemy)+"枚）";
       }
-      if(card && isYumegouCard(card)){
-        var yspec2 = yumegouSpecOf(card) || {};
-        return card.text+"（夢郷：耐久度"+(yspec2.durability||1)+"。1人5枚まで置け、6枚目で一番古いものが消滅。本体がHPダメージを受けると一番古い夢郷の耐久度が同じだけ減り、0で消滅）";
-      }
       return card ? card.text : ""; }
 function banner(msg){ var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
 
@@ -4447,11 +4448,6 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           }
         }
       }
-      /* ゆめうつつの体力上限が下がった分、現在HPを上限に合わせる */
-      if(foe){
-        var lilF = getShiki(foe, "lilian");
-        if(lilF && lilF.form==="lil5" && !lilF.downed) lilF.cur = Math.min(lilF.cur, effMaxHp(lilF));
-      }
       if(!S.winner) tryNightmareTrigger(side);
     }
     /* 据え膳食わぬは：相手は悪夢が付与されたカードを1枚引く（ランダム）。
@@ -4550,7 +4546,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var spec = yumegouSpecOf(card) || {};
       var dur = Math.max(1, spec.durability || 1);
       var y = { uid:yumegouSeq++, cardId:card.id, def:card, ownerId:ownerId || card.owner,
-                durability:dur, maxDurability:dur };
+                durability:dur };
       side.yumegou.push(y);
       log(sideName(side.key)+"の夢郷『"+card.name+"』が置かれた（耐久度"+dur+"・"+side.yumegou.length+"枚目）。", "t", CARD_MAP[card.id] ? card.id : null);
       if(spec.onEnter && !(S && S.winner)){
@@ -4586,7 +4582,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       var y = side.yumegou[0];
       y.durability -= amount;
-      log(sideName(side.key)+"の夢郷『"+y.def.name+"』の耐久度が"+amount+"減った（残り"+Math.max(0, y.durability)+"/"+y.maxDurability+"）。", "dmg");
+      log(sideName(side.key)+"の夢郷『"+y.def.name+"』の耐久度が"+amount+"減った（残り"+Math.max(0, y.durability)+"）。", "dmg");
       if(y.durability<=0) vanishYumegou(side, y, "耐久度0");
     }
     /* 同時タイミングの処理順（全体ルール）:
@@ -4709,7 +4705,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           s.formTimer--;
           if(s.formTimer<=0){
             var lostForm = CARD_MAP[s.form];
-            s.form = null; s.formTimer = 0;
+            s.form = null; s.formTimer = 0; s.formNightmareCount = 0;
             s.cur = effMaxHp(s);
             log(defOf(s).name+"は時限が切れて形態「"+(lostForm?lostForm.name:"")+"」を失った（ダメージはリセット）。", "t", lostForm?lostForm.id:null);
           } else {
@@ -4876,7 +4872,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       target.atkDebuff = 0; target.debuffTurns = 0;
       target.kiraraAtkDebuff = 0; target.kiraraHpDebuff = 0;
       target.nightmareDebuff = 0; target.madoromiDebuff = 0;
-      target.dash = false; target.guts = false; target.formTimer = 0;
+      target.dash = false; target.guts = false; target.formTimer = 0; target.formNightmareCount = 0;
       if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
       if(targetSide.battle === target.id) targetSide.battle = null;
       log(defOf(target).name+"は気絶した！"+(stunPlus ? "（お墓参りコーデ：時限+1）" : ""), "dmg");
@@ -5055,7 +5051,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function reviveShiki(side, r, reviveAtk){
       if(!r || !existsUnit(r) || !r.downed) return;
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
-      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.formTimer=0; r.dash=false;
+      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.formTimer=0; r.formNightmareCount=0; r.dash=false;
       applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
       log(defOf(r).name+"が復活した！", "good");
@@ -5183,8 +5179,8 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           /* 冥界しか勝たん！：相手ユニットを10体気絶させている場合、プレイヤーへの
              戦闘ダメージでも必殺が有効（盾で全て防がれた場合はダメージが入っていないので不発） */
           if(bb && bb.instantKillPlayerAt && (side.stunCount||0) >= bb.instantKillPlayerAt && hpDmg>0 && !S.winner){
-            if(hasAvalon(foe)){ foe.hp = Math.max(1, foe.hp); log("アヴァロン：必殺でも体力は1未満にならない。", "good", "ele8"); }
-            else { foe.hp = 0; log("必殺！ "+sideName(fk)+"の本体は倒れた。", "dmg"); checkWin(); }
+            /* アヴァロンは必殺を防げない（ダメージを受けるため必殺が発動する） */
+            foe.hp = 0; log("必殺！ "+sideName(fk)+"の本体は倒れた。", "dmg"); checkWin();
           }
           noteLunaPlayerCombatDamage(side, att, hpDmg);
           lilianPlayerDamage(side, att, hpDmg);
@@ -5394,8 +5390,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         (side.yumegou||[]).forEach(function(y){ if(y.uid===blessUid) blessY = y; });
         if(blessY){
           blessY.durability += fx.elaineBlessing;
-          blessY.maxDurability += fx.elaineBlessing;
-          log("湖面の加護：夢郷『"+blessY.def.name+"』の耐久が+"+fx.elaineBlessing+"された（耐久度"+blessY.durability+"/"+blessY.maxDurability+"）。", "good", card.id);
+          log("湖面の加護：夢郷『"+blessY.def.name+"』の耐久が+"+fx.elaineBlessing+"された（耐久度"+blessY.durability+"）。", "good", card.id);
         }
       }
       /* エレイン：英雄を探して（デッキからランダムな夢郷カードを手札に加える） */
@@ -5574,7 +5569,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var prevForm = owner.form ? CARD_MAP[owner.form] : null;
         owner.form = card.id;
         owner.formTimer = fx.formTimer || 0;
+        owner.formNightmareCount = fx.formNightmareStats ? nightmareCountInDeck(foe) : 0;
         owner.cur = effMaxHp(owner);
+        if(fx.formNightmareStats) log("ゆめうつつ：入場時の悪夢"+owner.formNightmareCount+"枚分、攻撃/体力+"+owner.formNightmareCount+"。", "good", card.id);
         showAuraCutin(card, owner);
         log(defOf(owner).name+"は「"+card.name+"」になった。", "good", card.id);
         /* ハーゼルの形態は入場時（形態カード使用時）にも回復が発動する */
@@ -6059,13 +6056,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.lv<1) h += '<span class="chip st">レベルなし</span>';
       if(s.dazed) h += '<span class="chip dz">目眩</span>';
       if(s.bonus>0) h += '<span class="chip bf">攻+'+s.bonus+'</span>';
-      if(s.id==="minori" && (s.permAtk||0)>0) h += '<span class="chip bf">永続攻+'+s.permAtk+'</span>';
       if(s.tempAtk>0) h += '<span class="chip bf">攻+'+s.tempAtk+'(今T)</span>';
       if(s.atkDebuff>0) h += '<span class="chip dz">攻-'+s.atkDebuff+'</span>';
       if((s.kiraraAtkDebuff||0)>0) h += '<span class="chip dz" title="気絶するまで攻撃-'+s.kiraraAtkDebuff+'/体力-'+(s.kiraraHpDebuff||0)+'">呪い攻-'+s.kiraraAtkDebuff+'</span>';
       if((s.nightmareDebuff||0)>0) h += '<span class="chip dz" title="悪夢：このターン攻撃-'+s.nightmareDebuff+'">悪夢攻-'+s.nightmareDebuff+'</span>';
       if((s.madoromiDebuff||0)>0) h += '<span class="chip dz" title="まどろみ：気絶するまで攻撃-'+s.madoromiDebuff+'">まどろみ攻-'+s.madoromiDebuff+'</span>';
-      if(s.form) h += '<span class="chip bf">形態'+((s.formTimer||0)>0 ? ' 時限'+s.formTimer : '')+'</span>';
+      if(s.form) h += '<span class="chip bf">形態</span>';
       var chipSide = sideOfUnit(s);
       if(chipSide && isSealedUnit(chipSide, s)) h += '<span class="chip dz" title="水底の封印：出撃できず、カードを使えない">封印中</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
@@ -6088,6 +6084,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     /* 気絶オーバーレイ：砂時計の上に気絶時限をそのまま表示。
        stunは所有者のターン開始ごとに1減り、0になったらその場で復活するので0表示はない。 */
+    function timerBadgeHtml(s){
+      if(!s || s.downed || !(s.formTimer>0)) return "";
+      return '<span class="timer-badge" title="形態の時限'+s.formTimer+'" aria-label="形態の時限'+s.formTimer+'">' +
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="#cdbcf5" stroke-width="2.4"/><path d="M12 8v5l3.5 2M9 2.5h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' +
+        s.formTimer + '</span>';
+    }
     function stunOverlayHtml(s){
       if(!s.downed) return "";
       var n = s.stun;
@@ -6163,7 +6165,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : null)+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
       return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+'">' +
-        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+'</div>' +
+        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
         unitNameBarHtml(s, false) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:56px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
         unitStatsBarHtml(s) +
@@ -6182,7 +6184,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : null)+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+stunOverlayHtml(s)+'</div>' +
+      return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
         unitNameBarHtml(s, true) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:64px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
         unitStatsBarHtml(s) +
@@ -6198,7 +6200,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var od = SHIKI_MAP[y.ownerId] || { name:"", kanji:"夢", color:"#3a2d5e" };
         var art = y.def.img || null;
         return '<button class="yumegou-tile'+(i===0 ? " yg-front" : "")+'" type="button" ' +
-          'aria-label="夢郷 '+esc(y.def.name)+' 耐久度 '+y.durability+'/'+y.maxDurability+(i===0 ? "（一番前。本体ダメージで耐久度が減る）" : "")+(y.sealedId && SHIKI_MAP[y.sealedId] ? "（"+SHIKI_MAP[y.sealedId].name+"を封印中）" : "")+'" ' +
+          'aria-label="夢郷 '+esc(y.def.name)+' 耐久度 '+y.durability+(i===0 ? "（一番前。本体ダメージで耐久度が減る）" : "")+(y.sealedId && SHIKI_MAP[y.sealedId] ? "（"+SHIKI_MAP[y.sealedId].name+"を封印中）" : "")+'" ' +
           'onclick="event.stopPropagation();showYumegouDetail(\''+key+'\','+y.uid+')">' +
           (art ? '<img src="'+art+'" alt="">' : '<span class="yg-kanji" style="background:'+od.color+'">'+esc(od.kanji)+'</span>') +
           '<span class="yg-moon" title="耐久度 '+y.durability+'">'+BMOD_MOON+'<b>'+y.durability+'</b></span></button>';
@@ -6216,7 +6218,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         battleModHtml(y.def)+'</div>' +
         '<p class="cdp-name">'+esc(y.def.name)+'</p>' +
         '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+'の夢郷 ／ '+od.name+' ／ Lv'+y.def.lv+' ／ 夢郷' +
-        ' ／ 耐久度 '+y.durability+'/'+y.maxDurability +
+        ' ／ 耐久度 '+y.durability +
         ' ／ 前から'+(idx+1)+'番目'+(idx===0 ? '（一番前：本体HPダメージで耐久度が減る）' : '')+(y.sealedId && SHIKI_MAP[y.sealedId] ? ' ／ '+SHIKI_MAP[y.sealedId].name+'を封印中' : '')+'</p>' +
         '<p class="cdp-text">'+esc(displayText(y.def))+'</p>';
     }
@@ -6536,7 +6538,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         hide();
         showChoicePopup("耐久を上げる夢郷を選んでください", "湖面の加護：選んだ夢郷の耐久が＋5されます",
           (S.player.yumegou||[]).map(function(y, yi){
-            return '<button class="btn primary" type="button" onclick="chooseYumegouTarget('+y.uid+')">'+esc(y.def.name)+'（耐久度'+y.durability+'/'+y.maxDurability+(yi===0 ? '・一番前' : '')+'）</button>';
+            return '<button class="btn primary" type="button" onclick="chooseYumegouTarget('+y.uid+')">'+esc(y.def.name)+'（耐久度'+y.durability+(yi===0 ? '・一番前' : '')+'）</button>';
           }).join("") +
           '<button class="btn" type="button" onclick="cancelTarget()">キャンセル</button>');
         return;
