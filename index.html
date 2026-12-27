@@ -2429,7 +2429,7 @@
         fx:{ yumegou:{ durability:4, persistent:{ timing:"foeTurnEnd", effect:{ nightmare:1 } } } } },
       { id:"lil2", owner:"lilian", name:"誘惑", lv:1, type:"戦闘", count:1, portraitArt:true,
         text:"誘発:相手が悪夢を引いたとき、瞬発を得て、このカードを使用する。",
-        fx:{ battleBuff:{ atk:1 }, nightmareTrigger:true } },
+        fx:{ battleBuff:{ atk:1 }, buffSelf:{ shield:1 }, nightmareTrigger:true } },
       { id:"lil3", owner:"lilian", name:"まどろみ", lv:1, type:"法術", count:1, target:"enemy1", portraitArt:true,
         text:"相手ユニット1体に-2/0。相手デッキのカード3枚に悪夢を付ける", fx:{ lilianMadoromi:true } },
       { id:"lil4", owner:"lilian", name:"永遠に葬れ", lv:2, type:"夢郷", count:1, portraitArt:true,
@@ -4024,6 +4024,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       log("誘発："+sideName(side.key)+"の『誘惑』が自動で使用された！（ソウル消費なし）", "t", "lil2");
       if(side.key==="enemy"){ lastFoeCard = { def:inst.def, turn:S.turn }; showFoeToast(inst.def); }
       showCardCutin(inst.def, lil, side.key, "誘発：悪夢を引いた相手へ攻撃");
+      addShield(lil, 1); /* +1/+1の盾分（通常使用時のbuffSelfと同じ） */
       var prevSrc = stunSourceOwner; stunSourceOwner = "lilian";
       doCardAttack(side.key, lil, { atk:1 }, null, null, "「誘惑」");
       stunSourceOwner = prevSrc;
