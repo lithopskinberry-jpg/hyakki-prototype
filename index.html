@@ -2581,7 +2581,7 @@
         text:"デッキからランダムな夢郷カードを手札に加える", fx:{ elaineSearchYumegou:true } },
       { id:"ele4", owner:"elaine", name:"眠る聖剣", lv:2, type:"夢郷", count:1,
         text:"味方ユニットが攻撃するとき、攻撃+1。相手プレイヤーに戦闘ダメージを与えたとき、あなたは1回復する",
-        fx:{ yumegou:{ durability:5, passive:{ allyAtk:1 }, swordHeal:1 } } },
+        fx:{ yumegou:{ durability:5, swordAtk:1, swordHeal:1 } } },
       { id:"ele5", owner:"elaine", name:"守護妖精", lv:2, type:"形態", count:1,
         text:"あなたの夢郷の耐久は減らない。時限3：この形態を失う。",
         fx:{ form:true, formStats:{ atk:2, hp:5 }, formTimer:3, formYumegouImmune:true } },
@@ -3709,6 +3709,8 @@
     function keshinRoll(side, addPct, why){
       if(!side || S.winner) return;
       if(!hasKeshin(side)) return;
+      var azK = azaleaOf(side);
+      if(azK && isSealedUnit(side, azK)) return; /* 水底の封印中は化身も発動しない */
       side.keshinChance = Math.min(100, (side.keshinChance||0) + addPct);
       if(side.keshinUsedThisTurn) return;
       var pool = SIGIL_IDS.slice();
@@ -3728,6 +3730,7 @@
       if(whenLabel && whenLabel.indexOf("開始")<0) return;
       var az = azaleaOf(side);
       if(!az || az.downed || az.lv<1 || az.form!=="aza6" || S.winner) return;
+      if(isSealedUnit(side, az)) return; /* 水底の封印中は自動使用しない */
       var id = SIGIL_IDS[Math.floor(Math.random()*SIGIL_IDS.length)];
       var card = CARD_MAP[id];
       if(pendingTarget){ pendingTarget = null; banner("化身が優先され、対象選択は取り消されました"); }
@@ -4740,7 +4743,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       entries.push({ sideKey:key, order:20, label:"ハーゼル形態", run:function(){ hazelFormHeal(side); }});
       entries.push({ sideKey:key, order:30, label:"海原の舞姫", run:function(){
         var melF = getShiki(side,"melusine");
-        if(melF && !melF.downed && melF.lv>=1 && melF.form==="mel5" && side.battle!==melF.id){
+        if(melF && !melF.downed && melF.lv>=1 && melF.form==="mel5" && side.battle!==melF.id && !isSealedUnit(side, melF)){
           enterBattle(side, melF);
         }
       }});
@@ -5162,6 +5165,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           return;
         }
         var pow = (fixedPow!=null) ? fixedPow : effAtk(att);
+        /* 眠る聖剣：味方ユニットが攻撃するとき攻撃+1（枚数分。反撃には乗らない） */
+        if(fixedPow==null && side.yumegou){
+          var swordAtk = 0;
+          side.yumegou.forEach(function(y){ var sp = yumegouSpecOf(y.def); if(sp && sp.swordAtk) swordAtk += sp.swordAtk; });
+          if(swordAtk>0){ pow += swordAtk; if(hit===1) log("眠る聖剣：攻撃+"+swordAtk+"！", "good", "ele4"); }
+        }
         if(bb && fixedPow==null){
           pow += (bb.atk||0);
           if(bb.woundedAtk && def && def.cur < effMaxHp(def)){ pow += bb.woundedAtk; log(attName+"の戦闘カード：傷ついた敵への攻撃+"+bb.woundedAtk+"！"); }
@@ -5921,6 +5930,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(yspec.seal) yv += 34;
         if(yspec.avalon) yv += side.hp<=8 ? 40 : 22;
         if(yspec.swordHeal) yv += 10;
+        if(yspec.swordAtk) yv += yspec.swordAtk * 12;
         if(side.yumegou && side.yumegou.length >= YUMEGOU_LIMIT) yv -= 12;
         score = Math.max(score, yv);
       }
