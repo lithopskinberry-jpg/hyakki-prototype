@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27h";
+      window.GAME_VERSION = "Ver. 2026.12.27i";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2211,7 +2211,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「紡ぐ生命」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で11体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは11体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
+          <li><b>あなたの式神：</b>デッキ構築で12体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン・エレイン）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。エレインは湖の妖精で、夢郷を置くたび味方を守るサポート役です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは12体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2300,7 +2300,7 @@
         <p class="title-sub">式神4体とソウル2個で奏でる、青燐の対戦</p>
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
-        <div class="title-foe"><span>相手AI：11体からランダムに4体（再戦ごとに引き直し）</span></div>
+        <div class="title-foe"><span>相手AI：12体からランダムに4体（再戦ごとに引き直し）</span></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
           <button class="btn" id="deckBtn" type="button">デッキ構築</button>
@@ -2346,7 +2346,9 @@
         { id:"kirara", name:"キララ", kanji:"冥", color:"#c94f7c", atk:2, hp:4,
           passive:"キララが相手ユニットを気絶させたとき、あなたは1回復し、相手プレイヤーに1ダメージ。" },
         { id:"lilian", name:"リリアン", kanji:"夢", color:"#7a3a6e", atk:2, hp:5,
-          passive:"相手プレイヤーにダメージを与えたとき、相手デッキのランダムなカード1枚に悪夢を付ける。" }
+          passive:"相手プレイヤーにダメージを与えたとき、相手デッキのランダムなカード1枚に悪夢を付ける。" },
+        { id:"elaine", name:"エレイン", kanji:"湖", color:"#3f7f8c", atk:1, hp:5,
+          passive:"夢郷を置くたび、味方ユニット全員に盾1。" }
       ]
     };
 
@@ -2568,6 +2570,29 @@
       { id:"lil8", owner:"lilian", name:"据え膳食わぬは", lv:3, type:"形態", count:1, portraitArt:true,
         text:"入場時と味方ターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
         fx:{ form:true, formStats:{ atk:4, hp:8 }, formSuezen:true } },
+      /* エレイン（湖の妖精：夢郷サポート。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
+         絵はまだ無いので漢字フォールバック表示とし、他の絵を流用しない） */
+      { id:"ele1", owner:"elaine", name:"霧の湖畔", lv:1, type:"夢郷", count:1,
+        text:"味方ターン開始時、味方全員を1回復する",
+        fx:{ yumegou:{ durability:5, persistent:{ timing:"ownerTurnStart", effect:{ healAllies:1, healPlayer:1 } } } } },
+      { id:"ele2", owner:"elaine", name:"湖面の加護", lv:1, type:"法術", count:1, target:"ownYumegou",
+        text:"あなたの夢郷をひとつ選ぶ。その耐久を＋5する。", fx:{ elaineBlessing:5 } },
+      { id:"ele3", owner:"elaine", name:"英雄を探して", lv:1, type:"法術", count:1,
+        text:"デッキからランダムな夢郷カードを手札に加える", fx:{ elaineSearchYumegou:true } },
+      { id:"ele4", owner:"elaine", name:"眠る聖剣", lv:2, type:"夢郷", count:1,
+        text:"味方ユニットが攻撃するとき、攻撃+1。相手プレイヤーに戦闘ダメージを与えたとき、あなたは1回復する",
+        fx:{ yumegou:{ durability:5, passive:{ allyAtk:1 }, swordHeal:1 } } },
+      { id:"ele5", owner:"elaine", name:"守護妖精", lv:2, type:"形態", count:1,
+        text:"あなたの夢郷の耐久は減らない。時限3：この形態を失う。",
+        fx:{ form:true, formStats:{ atk:2, hp:5 }, formTimer:3, formYumegouImmune:true } },
+      { id:"ele6", owner:"elaine", name:"湖の貴婦人", lv:2, type:"覚醒", count:1,
+        text:"夢郷を置くたび、味方全員に盾2し、1回復する。", fx:{ awaken:{ atk:0, hp:2 } } },
+      { id:"ele7", owner:"elaine", name:"水底の封印", lv:3, type:"夢郷", count:1, target:"enemy1",
+        text:"相手ユニット1体を選ぶ。そのユニットは出撃できず、カードを使えない。エレインが気絶したとき、この夢郷は消滅する。",
+        fx:{ yumegou:{ durability:5, seal:true } } },
+      { id:"ele8", owner:"elaine", name:"アヴァロン", lv:3, type:"夢郷", count:1,
+        text:"あなたの体力は1未満にならない。",
+        fx:{ yumegou:{ durability:5, avalon:true } } },
       /* モリガンの能力で得られる生成カード */
       { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, token:true, img:GAME_ART[37],
         text:"モリガンに永続的に攻撃と体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
@@ -3083,7 +3108,7 @@
         shiki: (key==="player" ? activeDeckTeam() : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, formTimer:0 };
         })
       };
     }
@@ -3206,7 +3231,7 @@
     /* 縦長絵の正方形切り取り位置（カードごとのcropPos。顔・主題が切れない位置） */
     function cropStyle(c){ return (c && c.cropPos) ? ' style="object-position:'+c.cropPos+'"' : ""; }
     /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
-    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0", lilian:"#e08ac8" };
+    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0", lilian:"#e08ac8", elaine:"#7fd4c9" };
     function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
     function auraCls(shiki){
       var c = "";
@@ -4372,7 +4397,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(!S || S.winner || nightmareTriggerBusy) return false;
       var side = S[foeKey(drawerSide.key)];
       var lil = getShiki(side, "lilian");
-      if(!lil || lil.lv<1 || lil.downed || lil.dazed) return false;
+      if(!lil || lil.lv<1 || lil.downed || lil.dazed || isSealedUnit(side, lil)) return false;
       var idx = -1;
       side.hand.forEach(function(c, i){ if(c.def.id==="lil2" && idx<0) idx = i; });
       if(idx<0) return false;
@@ -4460,6 +4485,56 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }});
       return entries;
     }
+    /* ============ エレイン（Ver. 2026.12.27i 湖の妖精） ============
+       基本能力：夢郷を置くたび味方ユニット全員に盾1（エレイン気絶中・レベルなしは不発）。
+       覚醒「湖の貴婦人」：基本能力を置き換え、味方全員（プレイヤー含む）に盾2＋1回復。 */
+    function sideOfUnit(shiki){
+      if(typeof S==="undefined" || !S || !shiki) return null;
+      if(S.player && S.player.shiki.indexOf(shiki)>=0) return S.player;
+      if(S.enemy && S.enemy.shiki.indexOf(shiki)>=0) return S.enemy;
+      return null;
+    }
+    /* 水底の封印：相手の夢郷に封印されているユニットは出撃できず、カードを使えない */
+    function isSealedUnit(side, unit){
+      if(!side || !unit || typeof S==="undefined" || !S) return false;
+      var foe = S[foeKey(side.key)];
+      if(!foe || !foe.yumegou) return false;
+      return foe.yumegou.some(function(y){
+        var sp = yumegouSpecOf(y.def);
+        return !!(sp && sp.seal && y.sealedId===unit.id);
+      });
+    }
+    function elaineOnYumegouPlaced(side){
+      if(!side || (S && S.winner)) return;
+      var ele = getShiki(side, "elaine");
+      if(!ele || ele.lv<1 || ele.downed) return;
+      var prevHealSource = healSource; healSource = "elaine";
+      if(ele.awakened){
+        log("湖の貴婦人：夢郷を置いたので味方全員に盾2し、1回復する。", "good", "ele6");
+        side.shiki.forEach(function(s){ if(aliveUnit(s)){ addShield(s, 2); healShiki(side, s, 1); } });
+        side.playerShield = Math.min(8, side.playerShield + 2);
+        var eh = Math.min(side.maxHp - side.hp, 1); side.hp += eh;
+        log(sideName(side.key)+"の本体は盾2と"+eh+"回復（HP "+side.hp+"／盾"+side.playerShield+"）。", "good");
+      } else {
+        log("エレインの能力：夢郷を置いたので味方ユニット全員に盾1。", "good");
+        side.shiki.forEach(function(s){ if(aliveUnit(s)) addShield(s, 1); });
+      }
+      healSource = prevHealSource;
+    }
+    /* 眠る聖剣：相手プレイヤーに戦闘ダメージを与えたとき1回復（夢郷の枚数分） */
+    function elaineSwordHeal(side, hpDamage){
+      if(!side || !(hpDamage>0) || !side.yumegou || (S && S.winner)) return;
+      var n = 0;
+      side.yumegou.forEach(function(y){ var sp = yumegouSpecOf(y.def); if(sp && sp.swordHeal) n += sp.swordHeal; });
+      if(n<=0) return;
+      var healed = Math.min(side.maxHp - side.hp, n); side.hp += healed;
+      log("眠る聖剣：戦闘ダメージを与えたので"+sideName(side.key)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good", "ele4");
+    }
+    function hasAvalon(side){
+      return !!(side && side.yumegou && side.yumegou.some(function(y){
+        var sp = yumegouSpecOf(y.def); return !!(sp && sp.avalon);
+      }));
+    }
     /* 夢郷を置く。5枚ある状態で置くときは最古が先に消滅する（消滅時効果つき）。
        戻り値は置かれた夢郷インスタンス。 */
     function placeYumegou(side, card, ownerId){
@@ -4479,6 +4554,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log("夢郷『"+card.name+"』（"+sideName(side.key)+"）：入場時効果。", "good");
         applyYumegouEffect(side, y, spec.onEnter, "入場時");
       }
+      if(!(S && S.winner)) elaineOnYumegouPlaced(side);
       return y;
     }
     /* 夢郷の消滅。先に場から外してから消滅時効果を解決するので、
@@ -4499,6 +4575,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     /* 本体HPダメージで一番古い（前の）夢郷の耐久度だけが減る。0で消滅。 */
     function damageYumegouFront(side, amount){
       if(!side || amount<=0 || !side.yumegou || side.yumegou.length===0) return;
+      /* 守護妖精：エレインがこの形態の間、夢郷の耐久は減らない */
+      var eleG = getShiki(side, "elaine");
+      if(eleG && eleG.lv>=1 && !eleG.downed && eleG.form==="ele5"){
+        log("守護妖精：夢郷の耐久は減らない。", "good", "ele5");
+        return;
+      }
       var y = side.yumegou[0];
       y.durability -= amount;
       log(sideName(side.key)+"の夢郷『"+y.def.name+"』の耐久度が"+amount+"減った（残り"+Math.max(0, y.durability)+"/"+y.maxDurability+"）。", "dmg");
@@ -4614,6 +4696,22 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(s.downed){
           s.stun--;
           if(s.stun<=0) reviveShiki(side, s, 0);
+        }
+      });
+      /* 形態の時限（守護妖精 時限3）：気絶時限と同じく所有者ターン開始時に1減り、
+         0で形態を失う。形態を失ったときは形態を得たときと同じくダメージがリセットされ、
+         バフ・デバフは得たまま残る */
+      side.shiki.forEach(function(s){
+        if(s.form && (s.formTimer||0)>0 && !s.downed){
+          s.formTimer--;
+          if(s.formTimer<=0){
+            var lostForm = CARD_MAP[s.form];
+            s.form = null; s.formTimer = 0;
+            s.cur = effMaxHp(s);
+            log(defOf(s).name+"は時限が切れて形態「"+(lostForm?lostForm.name:"")+"」を失った（ダメージはリセット）。", "t", lostForm?lostForm.id:null);
+          } else {
+            log(defOf(s).name+"の形態の時限が減った（残り"+s.formTimer+"）。");
+          }
         }
       });
       side.hasteUsed = false;
@@ -4775,7 +4873,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       target.atkDebuff = 0; target.debuffTurns = 0;
       target.kiraraAtkDebuff = 0; target.kiraraHpDebuff = 0;
       target.nightmareDebuff = 0; target.madoromiDebuff = 0;
-      target.dash = false; target.guts = false;
+      target.dash = false; target.guts = false; target.formTimer = 0;
       if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
       if(targetSide.battle === target.id) targetSide.battle = null;
       log(defOf(target).name+"は気絶した！"+(stunPlus ? "（お墓参りコーデ：時限+1）" : ""), "dmg");
@@ -4783,6 +4881,13 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(attKey && attKey!==targetSide.key && S[attKey]){
         S[attKey].stunCount = (S[attKey].stunCount||0) + 1;
         kiraraStunAbility(attKey, sourceOwnerId);
+      }
+      /* 水底の封印：エレインが気絶したとき、その夢郷は消滅する */
+      if(target.id==="elaine" && targetSide.yumegou){
+        targetSide.yumegou.slice().forEach(function(y){
+          var sp = yumegouSpecOf(y.def);
+          if(sp && sp.seal) vanishYumegou(targetSide, y, "エレインが気絶したため");
+        });
       }
       return true;
     }
@@ -4825,7 +4930,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var defSide = S[foeKey(attKey)];
       if(!defSide || defSide.battle!==def.id || !aliveUnit(def) || !aliveUnit(att)) return false;
       var kir = getShiki(defSide, "kirara");
-      if(!kir || kir.lv<2 || kir.downed) return false;
+      if(!kir || kir.lv<2 || kir.downed || isSealedUnit(defSide, kir)) return false;
       if(defSide.onibi < 1) return false;
       var idx = -1;
       defSide.hand.forEach(function(c, i){ if(c.def.id==="kir4" && idx<0) idx = i; });
@@ -4848,8 +4953,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         log(sideName(side.key)+"の本体シールドが"+absorbed+"ダメージを防いだ（残りシールド "+side.playerShield+"）。");
       }
       if(rest>0){
-        side.hp = Math.max(0, side.hp - rest);
-        log(sideName(side.key)+"の本体に"+rest+"ダメージ"+(why?"（"+why+"）":"")+"。残りHP "+side.hp, "dmg");
+        /* アヴァロン：体力は1未満にならない。ただしダメージ自体は受けるので、
+           夢郷の耐久は受けたダメージ分だけ減る（下の damageYumegouFront） */
+        var avalon = hasAvalon(side);
+        side.hp = avalon ? Math.max(1, side.hp - rest) : Math.max(0, side.hp - rest);
+        log(sideName(side.key)+"の本体に"+rest+"ダメージ"+(why?"（"+why+"）":"")+"。残りHP "+side.hp+(avalon && side.hp<=1 ? "（アヴァロン：体力は1未満にならない）" : ""), "dmg");
       } else {
         log(sideName(side.key)+"の本体はシールドで守られた（HP "+side.hp+"）。", "good");
       }
@@ -4944,7 +5052,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     function reviveShiki(side, r, reviveAtk){
       if(!r || !existsUnit(r) || !r.downed) return;
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
-      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.dash=false;
+      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.formTimer=0; r.dash=false;
       applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
       log(defOf(r).name+"が復活した！", "good");
@@ -4985,6 +5093,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(s.lv<1) return { ok:false, reason:"レベルなし（ターン開始のレベルアップでLv1にすると出撃できます）" };
       if(s.downed) return { ok:false, reason:"気絶中は出撃できない" };
       if(s.dazed) return { ok:false, reason:"目眩で出撃（攻撃）できない" };
+      if(isSealedUnit(side, s)) return { ok:false, reason:"水底の封印で出撃できない" };
       if(side.sortied) return { ok:false, reason:"出撃は1ターンに1回まで" };
       if(side.onibi < (s.dash ? 0 : 1)) return { ok:false, reason:"ソウルが足りない" };
       return { ok:true };
@@ -5065,12 +5174,12 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           /* 冥界しか勝たん！：相手ユニットを10体気絶させている場合、プレイヤーへの
              戦闘ダメージでも必殺が有効（盾で全て防がれた場合はダメージが入っていないので不発） */
           if(bb && bb.instantKillPlayerAt && (side.stunCount||0) >= bb.instantKillPlayerAt && hpDmg>0 && !S.winner){
-            foe.hp = 0;
-            log("必殺！ "+sideName(fk)+"の本体は倒れた。", "dmg");
-            checkWin();
+            if(hasAvalon(foe)){ foe.hp = Math.max(1, foe.hp); log("アヴァロン：必殺でも体力は1未満にならない。", "good", "ele8"); }
+            else { foe.hp = 0; log("必殺！ "+sideName(fk)+"の本体は倒れた。", "dmg"); checkWin(); }
           }
           noteLunaPlayerCombatDamage(side, att, hpDmg);
           lilianPlayerDamage(side, att, hpDmg);
+          elaineSwordHeal(side, hpDmg);
           if(att.id==="momono") momonoFormHeal(side, hpDmg);
           continue;
         }
@@ -5097,6 +5206,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           var pierceHpDmg = damagePlayer(foe, pierceToPlayer, pierceLabel);
           noteLunaPlayerCombatDamage(side, att, pierceHpDmg);
           lilianPlayerDamage(side, att, pierceHpDmg);
+          elaineSwordHeal(side, pierceHpDmg);
           /* 倒木の余波：超過分を待機区域のランダムな相手ユニット1体にも与える
              （レベルなし・気絶中は対象外。陽炎の踊り子等のランダム対象と同じ流儀） */
           if(bb && bb.spillPierce && !S.winner){
@@ -5145,6 +5255,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(owner.downed && !(card.fx && card.fx.usableWhileDowned)) return { ok:false, reason:defOf(owner).name+"は気絶中" };
       if(owner.lv<1) return { ok:false, reason:defOf(owner).name+"はレベルなし（ターン開始のレベルアップでLv1にすると使えます）" };
       if(owner.lv < card.lv) return { ok:false, reason:"要 "+defOf(owner).name+" Lv"+card.lv };
+      if(isSealedUnit(side, owner)) return { ok:false, reason:defOf(owner).name+"は水底の封印でカードを使えない" };
+      if(card.target==="ownYumegou"){
+        if(!side.yumegou || side.yumegou.length===0) return { ok:false, reason:"あなたの夢郷がない" };
+      }
       // 戦闘カードは所有式神が戦場にいなくても使える（使うと戦場へ出て攻撃する）。気絶中・レベル不足は上の判定で従来どおり不可。
       if(card.target==="enemy1"){
         var foeSide = S[foeKey(key)];
@@ -5158,7 +5272,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         if(!side.shiki.some(function(s){ return aliveUnit(s); })) return { ok:false, reason:"対象にできる味方がいない（レベルなし・気絶中は対象外）" };
       }
       if(card.fx && card.fx.kurohaAttack){
-        if(!side.shiki.some(function(s){ return !s.downed && s.lv>=1; })) return { ok:false, reason:"攻撃させられる味方がいない（気絶中・レベルなしは選べません）" };
+        if(!side.shiki.some(function(s){ return !s.downed && s.lv>=1 && !isSealedUnit(side, s); })) return { ok:false, reason:"攻撃させられる味方がいない（気絶中・レベルなし・封印中は選べません）" };
       }
       if(card.fx && card.fx.stunEnemyAtkMax!=null){
         var foeSide2 = S[foeKey(key)];
@@ -5254,7 +5368,42 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       showCardCutin(card, owner, key, cutinTarget);
       // 夢郷：場に置く（入場時効果・上限時の最古消滅は placeYumegou 側）
       if(isYumegouCard(card)){
-        placeYumegou(side, card, card.owner);
+        var placedY = placeYumegou(side, card, card.owner);
+        /* 水底の封印：選んだ相手ユニットを封印する */
+        if(placedY && fx.yumegou && fx.yumegou.seal && targetId){
+          var sealTarget = getShiki(foe, targetId);
+          if(sealTarget && aliveUnit(sealTarget)){
+            placedY.sealedId = sealTarget.id;
+            log("水底の封印："+defOf(sealTarget).name+"は出撃できず、カードを使えない。", "dmg", card.id);
+          }
+        }
+      }
+      /* エレイン：湖面の加護（選んだ自分の夢郷の耐久+5） */
+      if(fx.elaineBlessing && targetId){
+        var blessUid = (targetId.indexOf("yumegou:")===0) ? parseInt(targetId.slice(8), 10) : null;
+        var blessY = null;
+        (side.yumegou||[]).forEach(function(y){ if(y.uid===blessUid) blessY = y; });
+        if(blessY){
+          blessY.durability += fx.elaineBlessing;
+          blessY.maxDurability += fx.elaineBlessing;
+          log("湖面の加護：夢郷『"+blessY.def.name+"』の耐久が+"+fx.elaineBlessing+"された（耐久度"+blessY.durability+"/"+blessY.maxDurability+"）。", "good", card.id);
+        }
+      }
+      /* エレイン：英雄を探して（デッキからランダムな夢郷カードを手札に加える） */
+      if(fx.elaineSearchYumegou){
+        var ygCands = [];
+        side.deck.forEach(function(c, i){ if(c.def.type==="夢郷") ygCands.push(i); });
+        if(ygCands.length===0){ log("英雄を探して：デッキに夢郷カードがない。"); }
+        else if(side.hand.length>=HAND_LIMIT){ log("英雄を探して：手札が上限のため加えられない。"); }
+        else {
+          var ygIdx = ygCands[Math.floor(Math.random()*ygCands.length)];
+          var ygDrawn = side.deck.splice(ygIdx, 1)[0];
+          side.hand.push(ygDrawn);
+          if(key==="player") markJustDrawn(ygDrawn);
+          sortHand(side);
+          log(key==="player" ? "英雄を探して：「"+ygDrawn.def.name+"」を手札に加えた。" : "英雄を探して：相手は夢郷カードを1枚手札に加えた。", "good", card.id);
+          onCardDrawn(side, ygDrawn);
+        }
       }
       // 対象指定カード（味方／本体を含む味方）
       if((card.target==="ally" || card.target==="allyOrPlayer") && targetId){
@@ -5299,7 +5448,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           }
           // 黒羽：選んだ味方に+1/+1を与え、その味方に攻撃させる（出撃権は消費しない。戦場の味方も可。気絶中・レベルなしは対象にできない）
           // バフは一時的：bonus/maxBonus は気絶時にリセットされるため、気絶で消えて復活しても戻らない
-          if(t && fx.kurohaAttack && !t.downed && t.lv>=1){
+          if(t && fx.kurohaAttack && !t.downed && t.lv>=1 && !isSealedUnit(side, t)){
             t.bonus = (t.bonus||0) + 1;
             t.maxBonus = (t.maxBonus||0) + 1;
             t.cur = Math.min(effMaxHp(t), t.cur + 1);
@@ -5415,6 +5564,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(fx.form){
         var prevForm = owner.form ? CARD_MAP[owner.form] : null;
         owner.form = card.id;
+        owner.formTimer = fx.formTimer || 0;
         owner.cur = effMaxHp(owner);
         showAuraCutin(card, owner);
         log(defOf(owner).name+"は「"+card.name+"」になった。", "good", card.id);
@@ -5667,6 +5817,11 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     function aiPickTarget(card){
       var side = S.enemy; var foe = S.player;
+      /* 湖面の加護：一番前の夢郷（耐久が減る側）を優先して守る */
+      if(card.target==="ownYumegou"){
+        if(!side.yumegou || side.yumegou.length===0) return null;
+        return "yumegou:" + side.yumegou[0].uid;
+      }
       /* キララ：除去・弱体化は強い相手優先。成仏してこ？は味方には使わない */
       if(card.fx && (card.fx.stunEnemyAtkMax!=null || card.fx.kiraraDebuff || card.fx.stunAny)){
         var kfoes = foe.shiki.filter(function(s2){ return aliveUnit(s2) && (card.fx.stunEnemyAtkMax==null || effAtk(s2) <= card.fx.stunEnemyAtkMax); });
@@ -5738,7 +5893,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       if(fx.battleBuff) score = 42 + (fx.battleBuff.atk||0)*2 + (fx.battleBuff.woundedAtk||0);
       /* キララのカード評価（除去は高く、好きピと滅！の通常使用は有利な交換のときだけ） */
-      if(fx.lilianMadoromi) score = 54;
+      if(fx.elaineBlessing) score = (side.yumegou && side.yumegou.length>0) ? 44 : 0;
+      else if(fx.elaineSearchYumegou) score = side.deck.some(function(c){ return c.def.type==="夢郷"; }) ? 42 : 8;
+      else if(fx.lilianMadoromi) score = 54;
       else if(fx.lilianYumemita) score = side.hp<=16 ? 52 : 42;
       else if(fx.stunAny) score = 88;
       else if(fx.stunEnemyAtkMax!=null) score = 72;
@@ -5761,6 +5918,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var yps = yspec.persistent ? (Array.isArray(yspec.persistent) ? yspec.persistent : [yspec.persistent]) : [];
         yps.forEach(function(ps){ yv += yEffVal(ps && ps.effect) * 1.6; });
         if(yspec.passive && yspec.passive.allyAtk) yv += yspec.passive.allyAtk * 14;
+        if(yspec.seal) yv += 34;
+        if(yspec.avalon) yv += side.hp<=8 ? 40 : 22;
+        if(yspec.swordHeal) yv += 10;
         if(side.yumegou && side.yumegou.length >= YUMEGOU_LIMIT) yv -= 12;
         score = Math.max(score, yv);
       }
@@ -5793,7 +5953,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       var side = S.enemy; var foe = S.player;
       var cur = battleShiki(side);
       var foeB = battleShiki(foe);
-      var cands = side.shiki.filter(function(s){ return s.lv>=1 && !s.downed && !s.dazed; });
+      var cands = side.shiki.filter(function(s){ return s.lv>=1 && !s.downed && !s.dazed && !isSealedUnit(side, s); });
       if(cands.length===0) return null;
       function score(s){
         var sc = effAtk(s) + s.cur*0.2;
@@ -5895,7 +6055,9 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if((s.kiraraAtkDebuff||0)>0) h += '<span class="chip dz" title="気絶するまで攻撃-'+s.kiraraAtkDebuff+'/体力-'+(s.kiraraHpDebuff||0)+'">呪い攻-'+s.kiraraAtkDebuff+'</span>';
       if((s.nightmareDebuff||0)>0) h += '<span class="chip dz" title="悪夢：このターン攻撃-'+s.nightmareDebuff+'">悪夢攻-'+s.nightmareDebuff+'</span>';
       if((s.madoromiDebuff||0)>0) h += '<span class="chip dz" title="まどろみ：気絶するまで攻撃-'+s.madoromiDebuff+'">まどろみ攻-'+s.madoromiDebuff+'</span>';
-      if(s.form) h += '<span class="chip bf">形態</span>';
+      if(s.form) h += '<span class="chip bf">形態'+((s.formTimer||0)>0 ? ' 時限'+s.formTimer : '')+'</span>';
+      var chipSide = sideOfUnit(s);
+      if(chipSide && isSealedUnit(chipSide, s)) h += '<span class="chip dz" title="水底の封印：出撃できず、カードを使えない">封印中</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
       if(s.guts && !s.downed) h += '<span class="chip" style="background:#2e7d6b">根性</span>';
@@ -6026,7 +6188,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         var od = SHIKI_MAP[y.ownerId] || { name:"", kanji:"夢", color:"#3a2d5e" };
         var art = y.def.img || null;
         return '<button class="yumegou-tile'+(i===0 ? " yg-front" : "")+'" type="button" ' +
-          'aria-label="夢郷 '+esc(y.def.name)+' 耐久度 '+y.durability+'/'+y.maxDurability+(i===0 ? "（一番前。本体ダメージで耐久度が減る）" : "")+'" ' +
+          'aria-label="夢郷 '+esc(y.def.name)+' 耐久度 '+y.durability+'/'+y.maxDurability+(i===0 ? "（一番前。本体ダメージで耐久度が減る）" : "")+(y.sealedId && SHIKI_MAP[y.sealedId] ? "（"+SHIKI_MAP[y.sealedId].name+"を封印中）" : "")+'" ' +
           'onclick="event.stopPropagation();showYumegouDetail(\''+key+'\','+y.uid+')">' +
           (art ? '<img src="'+art+'" alt="">' : '<span class="yg-kanji" style="background:'+od.color+'">'+esc(od.kanji)+'</span>') +
           '<span class="yg-moon" title="耐久度 '+y.durability+'">'+BMOD_MOON+'<b>'+y.durability+'</b></span></button>';
@@ -6045,7 +6207,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         '<p class="cdp-name">'+esc(y.def.name)+'</p>' +
         '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+'の夢郷 ／ '+od.name+' ／ Lv'+y.def.lv+' ／ 夢郷' +
         ' ／ 耐久度 '+y.durability+'/'+y.maxDurability +
-        ' ／ 前から'+(idx+1)+'番目'+(idx===0 ? '（一番前：本体HPダメージで耐久度が減る）' : '')+'</p>' +
+        ' ／ 前から'+(idx+1)+'番目'+(idx===0 ? '（一番前：本体HPダメージで耐久度が減る）' : '')+(y.sealedId && SHIKI_MAP[y.sealedId] ? ' ／ '+SHIKI_MAP[y.sealedId].name+'を封印中' : '')+'</p>' +
         '<p class="cdp-text">'+esc(displayText(y.def))+'</p>';
     }
     function showYumegouDetail(sideKey, uid){
@@ -6359,6 +6521,16 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           }).join(""));
         return;
       }
+      /* 湖面の加護：耐久を上げる夢郷の選択は中央ポップアップで */
+      if(pendingTarget && pendingTarget.card.target==="ownYumegou"){
+        hide();
+        showChoicePopup("耐久を上げる夢郷を選んでください", "湖面の加護：選んだ夢郷の耐久が＋5されます",
+          (S.player.yumegou||[]).map(function(y, yi){
+            return '<button class="btn primary" type="button" onclick="chooseYumegouTarget('+y.uid+')">'+esc(y.def.name)+'（耐久度'+y.durability+'/'+y.maxDurability+(yi===0 ? '・一番前' : '')+'）</button>';
+          }).join("") +
+          '<button class="btn" type="button" onclick="cancelTarget()">キャンセル</button>');
+        return;
+      }
       /* 榛の実：引くカードのキャラ選択も中央ポップアップで（レベルなし・気絶中は選べない） */
       if(pendingTarget && pendingTarget.card.fx && pendingTarget.card.fx.drawAllyCard){
         hide();
@@ -6514,7 +6686,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
         ((s.awakened && !formCard && rigKeyForUnit(s.id)) ? rigHtmlForUnit(s, art, d.name+'の絵') :
           (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>')) + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
-        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' ／ 気絶中（あと'+s.stun+'ターン）' : ' ／ 気絶中（次の自ターンで復帰）') : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
+        '<p class="cdp-meta">'+(sideKey==="enemy"?"相手":"あなた")+' ／ '+lvText(s)+' ／ 攻'+effAtk(s)+' ／ HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' ／ 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' ／ 気絶中（あと'+s.stun+'ターン）' : ' ／ 気絶中（次の自ターンで復帰）') : '')+(S[sideKey].battle===s.id ? ' ／ 戦闘区域' : '')+(isSealedUnit(S[sideKey], s) ? ' ／ 水底の封印中（出撃・カード使用不可）' : '')+((s.formTimer||0)>0 ? ' ／ 形態の時限'+s.formTimer : '')+((s.id==="minori" && (s.permAtk||0)>0) ? ' ／ 永続バフ攻+'+s.permAtk : '')+((s.id==="kirara") ? ' ／ 気絶させた相手 '+(S[sideKey].stunCount||0)+'体' : '')+'</p>' +
         ((s.awakened && awkCard)
           ? '<p class="cdp-sec">覚醒能力「'+esc(awkCard.name)+'」</p><p class="cdp-text">'+esc(awkCard.awakenText || displayText(awkCard))+'</p>'
           : '<p class="cdp-sec">基本能力</p><p class="cdp-text">'+esc(d.passive)+'</p>');
@@ -6620,6 +6792,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
           : inst.def.target==="enemyOrPlayer" ? "対象の敵ユニットか、相手の本体（左上のHP欄）を選んでください"
           : inst.def.target==="unit1" ? "対象のユニットを選んでください"
           : inst.def.target==="stunnedAlly" ? "対象の気絶中の味方を選んでください"
+          : inst.def.target==="ownYumegou" ? "耐久を上げる夢郷を選んでください"
           : "対象を選んでください";
         banner("「"+inst.def.name+"」："+tgtWhat);
         render(); return true;
@@ -6915,6 +7088,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       afterPlayerAction();
     }
     function cancelTarget(){ pendingTarget = null; banner("対象選択をキャンセルしました"); render(); }
+    function chooseYumegouTarget(uid){
+      if(!pendingTarget || pendingTarget.card.target!=="ownYumegou") return;
+      var inst = pendingTarget.inst;
+      pendingTarget = null; selected = null;
+      playCardInstance("player", inst, "yumegou:"+uid);
+      banner("「"+inst.def.name+"」を使った");
+      afterPlayerAction();
+    }
     /* 榛の実：ポップアップで選んだキャラを対象として使用する */
     function chooseDrawAlly(id){
       if(!pendingTarget || !(pendingTarget.card.fx && pendingTarget.card.fx.drawAllyCard)) return;
