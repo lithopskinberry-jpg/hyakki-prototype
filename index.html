@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.27e";
+      window.GAME_VERSION = "Ver. 2026.12.27f";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1957,41 +1957,103 @@
       .yumegou-tile .yg-kanji{ display:flex; align-items:center; justify-content:center; height:100%;
         font-size:1rem; font-weight:900; }
       .yumegou-tile.yg-front{ border-color:#e3c878; box-shadow:0 0 0 1px rgba(227,200,120,.5); }
-      /* ===== Ver. 2026.12.27e：夢郷カードの見た目（戻すときはこのブロックと
+      /* ===== Ver. 2026.12.27f：夢郷カードの見た目・波縁（戻すときはこのブロックと
          yumegou / yumegou-art / bmod-moon / yg-moon クラス追加、BMOD_MOON を消す） =====
-         落ち着いた藍〜紫の淡い二重枠（内側は霧っぽい破線）＋三日月の耐久バッジ。
-         覚醒の金枠など他タイプには触らない。 */
-      .hand-grid .card.type-yumegou, .deck-card.yumegou, .redraw-tile.yumegou{
-        border-color:#7d76a8;
+         B案「波縁」：上下の縁が霧みたいに波打つ形（clip-pathの波形ポリゴン）。
+         破線の二重枠は廃止。藍〜紫の淡い色味と三日月の耐久バッジは維持し、
+         バッジの数字は白で縁取って読みやすくする。他タイプには触らない。 */
+      :root{
+        --yg-wave:polygon(0 3.5%,7% 0,16% 3.5%,25% 0,34% 3.5%,43% 0,52% 3.5%,61% 0,70% 3.5%,79% 0,88% 3.5%,100% 0,100% 96.5%,91% 100%,82% 96.5%,73% 100%,64% 96.5%,55% 100%,46% 96.5%,37% 100%,28% 96.5%,19% 100%,10% 96.5%,0 100%);
+        --yg-wave-soft:polygon(0 2.2%,7% 0,16% 2.2%,25% 0,34% 2.2%,43% 0,52% 2.2%,61% 0,70% 2.2%,79% 0,88% 2.2%,100% 0,100% 97.8%,91% 100%,82% 97.8%,73% 100%,64% 97.8%,55% 100%,46% 97.8%,37% 100%,28% 97.8%,19% 100%,10% 97.8%,0 100%);
+      }
+      /* 手札：戦闘・形態と同じく絵側に形を付け、輪郭はdrop-shadowで出す */
+      .hand-grid .card.type-yumegou{
+        background:transparent; border-color:transparent; box-shadow:none; overflow:visible;
+        filter:drop-shadow(0 0 1.8px #7d76a8) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.type-yumegou .art{
+        position:absolute; inset:0; height:auto; padding:0; border-radius:0;
+        clip-path:var(--yg-wave);
+        box-shadow:inset 0 0 18px rgba(96,88,150,.45);
+      }
+      .hand-grid .card.type-yumegou .art::after{
+        content:""; position:absolute; inset:0; pointer-events:none;
+        background:linear-gradient(165deg, rgba(96,88,150,.28), rgba(70,76,128,.10) 55%, rgba(96,88,150,.22));
+      }
+      .hand-grid .card.type-yumegou .lv-badge{ top:auto; bottom:7px; left:3px; }
+      .hand-grid .card.type-yumegou .owner-badge{ top:auto; bottom:7px; right:3px; }
+      .hand-grid .card.type-yumegou .bmod-moon{ bottom:7px; }
+      .hand-grid .card.type-yumegou.off{
+        filter:grayscale(.55) brightness(.72) drop-shadow(0 0 1.8px #7d76a8) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.type-yumegou.usable{
+        filter:brightness(1.06) drop-shadow(0 0 3px var(--good)) drop-shadow(0 0 1.8px var(--good)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.type-yumegou.owner-match, .hand-grid .card.type-yumegou.sel{
+        filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 1.8px var(--gold)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.type-yumegou.drop-ready{
+        outline:none; filter:drop-shadow(0 0 5px var(--good)) drop-shadow(0 0 2px var(--good));
+      }
+      .hand-grid .card.type-yumegou:focus-visible{
+        outline:none; filter:drop-shadow(0 0 4px var(--accent2)) drop-shadow(0 0 1.8px var(--accent2));
+      }
+      .hand-grid .card.type-yumegou.just-drawn{
+        box-shadow:none;
+        filter:brightness(1.12) drop-shadow(0 0 5px rgba(255,215,90,.95)) drop-shadow(0 0 2px rgba(255,200,60,.8));
+      }
+      .hand-grid .card.type-yumegou.haste-ready{
+        box-shadow:none;
+        filter:brightness(1.05) drop-shadow(0 0 4px rgba(109,179,242,.95)) drop-shadow(0 0 1.8px #6db3f2) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid .card.type-yumegou.haste-ready.off{
+        filter:grayscale(.3) brightness(.78) drop-shadow(0 0 3px rgba(109,179,242,.8)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      .hand-grid.lvup-phase .card.type-yumegou.off{
+        opacity:.8;
+        filter:grayscale(.12) brightness(.97) drop-shadow(0 0 1.8px #7d76a8) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+      }
+      /* デッキ構築・引き直し：カード全体を波縁に（操作部が切れないよう振幅は控えめ） */
+      .deck-card.yumegou, .redraw-tile.yumegou{
+        position:relative; border-color:#7d76a8; border-radius:0;
         background:linear-gradient(165deg, rgba(96,88,150,.20), rgba(70,76,128,.10) 55%, rgba(96,88,150,.16)), var(--cardface, var(--panel2));
-        box-shadow:inset 0 0 0 1px rgba(168,160,205,.35), inset 0 0 14px rgba(96,88,150,.28), var(--shadow);
+        clip-path:var(--yg-wave-soft);
+        filter:drop-shadow(0 0 1.8px #7d76a8);
       }
-      .hand-grid .card.type-yumegou::after, .deck-card.yumegou::after, .redraw-tile.yumegou::after,
-      .detail-art.yumegou-art::after, .cdp-art.yumegou-art::after, .yumegou-tile::after{
-        content:""; position:absolute; inset:3px; z-index:5; pointer-events:none;
-        border:1.5px dashed rgba(178,170,214,.6); border-radius:9px;
-      }
-      .deck-card.yumegou, .redraw-tile.yumegou{ position:relative; }
-      .deck-mini.yumegou{ box-shadow:inset 0 0 0 2px #7d76a8, inset 0 0 8px rgba(96,88,150,.5); }
-      .foe-last .fl-art.yumegou-art{ position:relative; border:2px solid #7d76a8; border-radius:8px; }
-      .redraw-tile.yumegou.sel{ border-color:var(--gold); }
+      .deck-card.yumegou .dc-img-wrap .bmod-moon, .redraw-tile.yumegou .bmod-moon{ bottom:5px; }
+      .redraw-tile.yumegou.sel{ filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 1.8px var(--gold)); }
+      .deck-mini.yumegou{ clip-path:var(--yg-wave); box-shadow:inset 0 0 8px rgba(96,88,150,.5); }
+      /* 詳細・相手通知・カットイン：絵を波縁に */
       .detail-art.yumegou-art, .cdp-art.yumegou-art{
-        border:2px solid #7d76a8; border-radius:10px;
-        box-shadow:inset 0 0 0 1px rgba(168,160,205,.35), inset 0 0 18px rgba(96,88,150,.35);
+        border:none; border-radius:0; clip-path:var(--yg-wave);
+        box-shadow:inset 0 0 18px rgba(96,88,150,.35);
       }
+      .detail-art.yumegou-art .bmod-moon, .cdp-art.yumegou-art .bmod-moon{ bottom:9px; }
+      .foe-last .fl-art.yumegou-art{ position:relative; border:none; border-radius:0; clip-path:var(--yg-wave); }
       .aura-cutin .cutin-art.yumegou-art img{
         filter:drop-shadow(0 0 16px rgba(141,134,184,.85)) brightness(1.05);
-        border:2px solid rgba(141,134,184,.85); border-radius:12px;
-        box-shadow:inset 0 0 0 1px rgba(178,170,214,.4);
+        border:none; border-radius:0; clip-path:var(--yg-wave);
       }
-      /* 三日月の耐久バッジ：数字は月の窪み（右寄り）に置く */
-      .bmod-moon b{ color:#43360f; text-shadow:0 1px 0 rgba(255,244,200,.8); transform:translate(18%,0); }
-      .yumegou-tile .yg-moon{ position:absolute; right:0; bottom:0; z-index:6; width:27px; height:27px;
+      /* 盤面タイル：小さいので振幅を大きくして波を見せる */
+      .yumegou-tile{
+        border:none; border-radius:0;
+        clip-path:polygon(0 9%,8% 0,18% 9%,28% 0,38% 9%,48% 0,58% 9%,68% 0,78% 9%,88% 0,100% 9%,100% 91%,90% 100%,80% 91%,70% 100%,60% 91%,50% 100%,40% 91%,30% 100%,20% 91%,10% 100%,0 91%);
+        filter:drop-shadow(0 0 1.5px rgba(141,134,184,.9));
+      }
+      .yumegou-tile.yg-front{ filter:drop-shadow(0 0 2.5px rgba(227,200,120,.95)); }
+      /* 三日月の耐久バッジ：数字は白で縁取り、月の窪み（右寄り）に置く */
+      .bmod-moon b{
+        color:#fff; transform:translate(18%,0);
+        text-shadow:0 0 3px #fff, 0 0 2px #fff, 1px 0 0 #6b5310, -1px 0 0 #6b5310,
+          0 1px 0 #6b5310, 0 -1px 0 #6b5310, 0 2px 3px rgba(0,0,0,.55);
+      }
+      .yumegou-tile .yg-moon{ position:absolute; right:2px; bottom:2px; z-index:6; width:27px; height:27px;
         display:block; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
       .yumegou-tile .yg-moon svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
       .yumegou-tile .yg-moon b{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-        color:#43360f; font-size:.8rem; font-weight:900; line-height:1; transform:translate(18%,0);
-        text-shadow:0 1px 0 rgba(255,244,200,.8); }
+        color:#fff; font-size:.8rem; font-weight:900; line-height:1; transform:translate(18%,0);
+        text-shadow:0 0 3px #fff, 0 0 2px #fff, 1px 0 0 #6b5310, -1px 0 0 #6b5310,
+          0 1px 0 #6b5310, 0 -1px 0 #6b5310, 0 2px 3px rgba(0,0,0,.55); }
       /* ===== 夢郷の見た目ここまで ===== */
       /* drag-arrow (Ver. 2026.12.24b): ドラッグ中の矢印表示。戻すときはこのCSSと
          JSの drag-arrow ブロック、updateDragArrow/hideDragArrow の呼び出しを消す。 */
@@ -3506,7 +3568,7 @@
     var BMOD_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C5 15.5 2.6 12.2 2.6 8.6 C2.6 5.6 4.9 3.4 7.7 3.4 C9.5 3.4 11.1 4.4 12 5.8 C12.9 4.4 14.5 3.4 16.3 3.4 C19.1 3.4 21.4 5.6 21.4 8.6 C21.4 12.2 19 15.5 12 21 Z" fill="#e05a6b" stroke="#93333f" stroke-width="1.4"/><path d="M6.2 6.4 C5.2 7.2 4.7 8.4 4.9 9.8" fill="none" stroke="#f6c3ca" stroke-width="1.6" stroke-linecap="round"/></svg>';
     var BMOD_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="12" r="9" fill="rgba(217,194,122,.20)"/><path d="M16.5 2.2 A9.8 9.8 0 1 0 16.5 21.8 A12 12 0 0 1 16.5 2.2 Z" fill="#d9c27a" stroke="#8a7434" stroke-width="1.2" stroke-linejoin="round"/></svg>';
     function battleModHtml(c){
-      /* 夢郷カード：耐久度を三日月バッジで右下に出す（Ver. 2026.12.27e） */
+      /* 夢郷カード：耐久度を三日月バッジで右下に出す（Ver. 2026.12.27f） */
       if(c && isYumegouCard(c)){
         var yd = (yumegouSpecOf(c) || {}).durability || 1;
         return '<span class="bmod bmod-hp bmod-moon" title="夢郷の耐久度 '+yd+'">'+BMOD_MOON+'<b>'+yd+'</b></span>';
