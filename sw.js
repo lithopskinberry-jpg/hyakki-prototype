@@ -6,6 +6,7 @@ const NETWORK_FIRST = [
   './index.html',
   './art.js',
   './art2.js',
+  './rig-kirara.js',
   './manifest.json',
 ];
 
