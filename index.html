@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.28c";
+      window.GAME_VERSION = "Ver. 2026.12.28d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2714,6 +2714,13 @@
     if(CARD_MAP.ele2) CARD_MAP.ele2.img = ELAINE_ART.ele2;
     /* ルーナ基本絵を縦長へ差し替え（28c、弓と白狼）。覚醒絵・カード絵は既存のまま */
     SHIKI_MAP.luna.img = GAME_ART[114];
+    /* 基本絵を縦長へ差し替え（28d）。覚醒絵・カード絵は既存のまま。
+       cropPosは盤面タイルの正方形切り取り用（顔・主題が切れない位置） */
+    SHIKI_MAP.morrigan.img = GAME_ART[117]; SHIKI_MAP.morrigan.cropPos = "50% 15%";
+    SHIKI_MAP.momono.img = GAME_ART[118]; SHIKI_MAP.momono.cropPos = "50% 18%";
+    SHIKI_MAP.melusine.img = GAME_ART[119]; SHIKI_MAP.melusine.cropPos = "50% 15%";
+    SHIKI_MAP.minori.img = GAME_ART[120]; SHIKI_MAP.minori.cropPos = "50% 12%";
+    SHIKI_MAP.azalea.img = GAME_ART[121]; SHIKI_MAP.azalea.cropPos = "50% 15%";
     /* Ver. 2026.12.27h：ハーゼル・ピュラ縦長描き直し（立ち絵＋8枚ずつ、炎の羽は既存絵のまま） */
     var HAZEL_ART = { base: GAME_ART[94], haz1: GAME_ART[95], haz2: GAME_ART[96], haz3: GAME_ART[97],
       haz4: GAME_ART[98], haz5: GAME_ART[99], haz6: GAME_ART[100], haz7: GAME_ART[101], haz8: GAME_ART[102] };
@@ -2725,7 +2732,7 @@
     SHIKI_MAP.pyra.img = PYURA_ART.base;
     SHIKI_MAP.pyra.imgAwk = PYURA_ART.pyr8;
     ["pyr1","pyr3","pyr4","pyr5","pyr9","pyr6","pyr7","pyr8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = PYURA_ART[id]; });
-    SHIKI_MAP.momono.img = MOMONO_ART.base;
+    SHIKI_MAP.momono.img = GAME_ART[118]; /* 28d縦長基本絵（旧MOMONO_ART.baseから差し替え） */
     SHIKI_MAP.momono.imgAwk = MOMONO_ART.mom8;
     /* 覚醒カードの絵は覚醒立ち絵と同一なので、data URIを重複させず参照で共有する（ファイル肥大防止） */
     ["haz8","pyr8","lun8","mor8"].forEach(function(id){
@@ -6438,7 +6445,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var pct = Math.max(0, Math.round(s.cur/maxHp*100));
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
-      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : null)+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
+      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
       return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+'">' +
         '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
         unitNameBarHtml(s, false) +
@@ -6458,7 +6465,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var hit = hitMap[sideKey+":"+s.id];
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
-      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : null)+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
+      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
       return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
         unitNameBarHtml(s, true) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:64px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
