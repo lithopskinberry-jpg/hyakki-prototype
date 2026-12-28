@@ -6976,7 +6976,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || s.id==="elaine" || (s.id==="luna" && !s.awakened && !formCard) || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || s.id==="elaine" || ((s.id==="luna" || s.id==="morrigan" || s.id==="momono" || s.id==="melusine" || s.id==="minori" || s.id==="azalea") && !s.awakened && !formCard) || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
         ((s.awakened && !formCard && rigKeyForUnit(s.id)) ? rigHtmlForUnit(s, art, d.name+'の絵') :
           (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>')) + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
