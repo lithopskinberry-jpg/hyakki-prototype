@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.28a";
+      window.GAME_VERSION = "Ver. 2026.12.28b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2306,6 +2306,7 @@
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
         <div class="title-foe"><span>相手AI：12体からランダムに4体（再戦ごとに引き直し）</span></div>
+        <div class="title-foe"><span>AIの強さ：</span><button class="btn" id="aiDiffWeak" type="button">弱</button><button class="btn" id="aiDiffMid" type="button">中</button><button class="btn" id="aiDiffStrong" type="button">強</button></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
           <button class="btn" id="deckBtn" type="button">デッキ構築</button>
@@ -2343,17 +2344,17 @@
         { id:"momono", name:"モモノ", kanji:"角", color:"#c9a86a", atk:2, hp:5,
           passive:"味方を回復したとき、最大HPを超えた分は盾になる。" },
         { id:"azalea", name:"アザレア", kanji:"魔", color:"#8a5fc0", atk:2, hp:4,
-          passive:"シジルが強化されたとき、投射：２点を与える。" },
+          passive:"シジルが強化されたとき、投射：2ダメージを与える。" },
         { id:"minori", name:"ミノリ", kanji:"杣", color:"#9a6224", atk:3, hp:4,
           passive:"貫通。" },
         { id:"libra", name:"リブラ", kanji:"秤", color:"#6a5a9e", atk:1, hp:5,
-          passive:"相手ターン終了時、自手札＜相手手札なら投射1" },
+          passive:"相手ターン終了時、自手札＜相手手札なら投射：1ダメージ。" },
         { id:"kirara", name:"キララ", kanji:"冥", color:"#c94f7c", atk:2, hp:4,
-          passive:"キララが相手ユニットを気絶させたとき、あなたは1回復し、相手プレイヤーに1ダメージ。" },
+          passive:"キララが相手ユニットを気絶させたとき、プレイヤーは1回復し、相手プレイヤーに1ダメージ。" },
         { id:"lilian", name:"リリアン", kanji:"夢", color:"#7a3a6e", atk:2, hp:5,
           passive:"相手プレイヤーにダメージを与えたとき、相手デッキのランダムなカード1枚に悪夢を付ける。" },
         { id:"elaine", name:"エレイン", kanji:"湖", color:"#3f7f8c", atk:1, hp:5,
-          passive:"夢郷を置くたび、味方ユニット全員に盾1。" }
+          passive:"夢郷を置くたび、味方ユニット全体に盾1。" }
       ]
     };
 
@@ -2372,21 +2373,21 @@
     var CARD_DEFS = [
       /* ハーゼル（桃の精意識の純支援：回復・復活・盾・ドロー。Lv1×3 / Lv2×2 / Lv3×3） */
       { id:"haz1", owner:"hazel", name:"若葉の息吹", lv:1, type:"法術", count:1, target:"allyOrPlayer", portraitArt:true, cropPos:"50% 20%",
-        text:"味方1体（本体を含む）を5回復する。", fx:{ healAlly:5, healPlayerTarget:5 } },
+        text:"味方ユニット1体かプレイヤーを5回復する。", fx:{ healAlly:5, healPlayerTarget:5 } },
       { id:"haz2", owner:"hazel", name:"榛の実", lv:1, type:"法術", count:1, target:"ally", haste:true, portraitArt:true, cropPos:"50% 25%",
-        text:"瞬発。味方キャラ1体を選ぶ。そのキャラのカードを山札からランダムに1枚引く。", fx:{ drawAllyCard:true } },
+        text:"瞬発。味方ユニット1体を選ぶ。そのユニットのカードを山札からランダムに1枚引く。", fx:{ drawAllyCard:true } },
       { id:"haz3", owner:"hazel", name:"紡ぐ生命", lv:1, type:"形態", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"自分のターン開始時と、この形態になったとき、味方1体を2回復する。", fx:{ form:true, formStats:{ atk:1, hp:6 }, formHeal:{ amount:2, times:1 } } },
       { id:"haz4", owner:"hazel", name:"花曇り", lv:2, type:"法術", count:1, target:"stunnedAlly", portraitArt:true, cropPos:"50% 20%",
         text:"気絶した味方1体を復活させる（体力全回復）。その後疾走を与える。", fx:{ revive:true, dashRevived:true } },
       { id:"haz5", owner:"hazel", name:"森の加護", lv:2, type:"法術", count:1, portraitArt:true, cropPos:"50% 45%",
-        text:"味方全体にシールド2を与える。ハーゼルを戦闘区域に移動させる。", fx:{ shieldAll:2, moveToBattle:true } },
+        text:"味方全体に盾2を与える。ハーゼルを戦闘区域に移動させる。", fx:{ shieldAll:2, moveToBattle:true } },
       { id:"haz6", owner:"hazel", name:"樹霊形態", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"自分のターン開始時と、この形態になったとき、味方1体を3回復する。これを2回行う。", fx:{ form:true, formStats:{ atk:3, hp:7 }, formHeal:{ amount:3, times:2 } } },
       { id:"haz7", owner:"hazel", name:"世界樹の加護", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 35%",
-        text:"ハーゼルが気絶していても使用できる。気絶中の味方すべてを復活させる（体力全回復）。その後、味方全体に疾走を与える。", fx:{ reviveAll:true, usableWhileDowned:true, dashAll:true } },
+        text:"ハーゼルが気絶していても使用できる。気絶中の味方全体を復活させる（体力全回復）。その後、味方全体に疾走を与える。", fx:{ reviveAll:true, usableWhileDowned:true, dashAll:true } },
       { id:"haz8", owner:"hazel", name:"世界樹の名代", lv:3, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 25%",
-        text:"覚醒：ハーゼルが回復した味方は、永続的に攻撃と体力+1される。", fx:{ awaken:{ atk:1, hp:1 } } },
+        text:"覚醒：ハーゼルが回復した味方は、永続的に攻撃+1/体力+1される。", fx:{ awaken:{ atk:1, hp:1 } } },
       /* ピュラ（炎の羽を生成・使用する再設計。Lv1×2 / Lv2×3 / Lv3×3） */
       { id:"pyr1", owner:"pyra", name:"火花", lv:1, type:"法術", count:1, target:"unit1", portraitArt:true, cropPos:"50% 25%",
         text:"ユニット1体に2ダメージ。気絶させたら「炎の羽」を2枚手札に加える。", fx:{ dmgOne:2, koAddHane:2 } },
@@ -2401,12 +2402,12 @@
       { id:"pyr6", owner:"pyra", name:"陽炎の踊り子", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"「炎の羽」を使うたび、ランダムな相手ユニット1体に2ダメージを2回与える。", fx:{ form:true, formStats:{ atk:4, hp:6 } } },
       { id:"pyr7", owner:"pyra", name:"深緋の鳥", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 45%",
-        text:"貫通。投射5ダメージ。この対局で「炎の羽」を使った回数だけダメージ+1。", fx:{ enbu:5 } },
+        text:"貫通。投射：5ダメージ。この対局で「炎の羽」を使った回数だけダメージ+1。", fx:{ enbu:5 } },
       { id:"pyr8", owner:"pyra", name:"太陽の巫女", lv:2, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 30%",
-        text:"「炎の羽」を1枚手札に加える。自ターン開始時、「炎の羽」を1枚手札に加える（気絶中は発動しない）。", fx:{ awaken:{ atk:1, hp:1 }, addHane:1 } },
+        text:"「炎の羽」を1枚手札に加える。自分のターン開始時、「炎の羽」を1枚手札に加える（気絶中は発動しない）。", fx:{ awaken:{ atk:1, hp:1 }, addHane:1 } },
       /* ルーナ（Lv1×2戦闘／Lv2×3戦闘／Lv3×3形態・法術・覚醒） */
       { id:"lun1", owner:"luna", name:"雪矢", lv:1, type:"戦闘", count:1, img:GAME_ART[23],
-        text:"相手キャラを気絶させたとき、カードを1枚引く。", fx:{ battleBuff:{ atk:0, koDraw:1 }, buffSelf:{ shield:1 } } },
+        text:"相手ユニットを気絶させたとき、カードを1枚引く。", fx:{ battleBuff:{ atk:0, koDraw:1 }, buffSelf:{ shield:1 } } },
       { id:"lun2", owner:"luna", name:"霜の衣", lv:1, type:"戦闘", count:1, img:GAME_ART[24],
         text:"戦闘ダメージ無効化。", fx:{ battleBuff:{ atk:0, nullifyCounter:true } } },
       { id:"lun3", owner:"luna", name:"狼牙", lv:2, type:"戦闘", count:1, img:GAME_ART[25],
@@ -2416,20 +2417,20 @@
       { id:"lun5", owner:"luna", name:"月下の追撃", lv:2, type:"戦闘", count:1, img:GAME_ART[27],
         text:"貫通。ダメージを受けている敵に攻撃するとき+3/+0。", fx:{ battleBuff:{ atk:0, woundedAtk:3, pierce:true } } },
       { id:"lun6", owner:"luna", name:"白狼形態", lv:3, type:"形態", count:1, img:GAME_ART[28],
-        text:"連撃", fx:{ form:true, formStats:{ atk:3, hp:8 }, formDouble:true } },
+        text:"連撃。", fx:{ form:true, formStats:{ atk:3, hp:8 }, formDouble:true } },
       { id:"lun7", owner:"luna", name:"永久凍土", lv:3, type:"法術", count:1, img:GAME_ART[29],
         text:"ルーナのランダムな戦闘カードを3枚手札に加える。", fx:{ addLunaBattle:3 } },
       { id:"lun8", owner:"luna", name:"極寒の狩人", lv:3, type:"覚醒", count:1,
-        text:"覚醒:疾走。ルーナが相手プレイヤーに戦闘ダメージを与えたとき、このターンの間、彼女の戦闘カードはソウルを消費しない。", fx:{ awaken:{ atk:1, hp:1 }, dash:true } },
+        text:"覚醒：疾走。ルーナが相手プレイヤーに戦闘ダメージを与えたとき、このターンの間、彼女の戦闘カードはソウルを消費しない。", fx:{ awaken:{ atk:1, hp:1 }, dash:true } },
       /* モリガン */
       { id:"mor1", owner:"morrigan", name:"秋風", lv:2, type:"法術", count:1, img:GAME_ART[30],
         text:"モリガンが気絶していても使用できる。モリガンを復活させる。", fx:{ reviveSelf:true, usableWhileDowned:true } },
       { id:"mor2", owner:"morrigan", name:"黒羽", lv:1, type:"法術", count:1, target:"ally", img:GAME_ART[31],
-        text:"味方ユニット1体を選び、攻撃と体力+1を与え、攻撃させる。", fx:{ kurohaAttack:true } },
+        text:"味方ユニット1体を選び、攻撃+1/体力+1を与え、攻撃させる。", fx:{ kurohaAttack:true } },
       { id:"mor3", owner:"morrigan", name:"鴉の爪", lv:1, type:"戦闘", count:1, img:GAME_ART[32],
         text:"", fx:{ battleBuff:{ atk:0 }, buffSelf:{ shield:2 } } },
       { id:"mor4", owner:"morrigan", name:"鴉群", lv:2, type:"戦闘", count:1, target:"enemy1", img:GAME_ART[33],
-        text:"狩猟", fx:{ battleBuff:{ atk:0 }, hunt:true } },
+        text:"狩猟。", fx:{ battleBuff:{ atk:0 }, hunt:true } },
       { id:"mor5", owner:"morrigan", name:"戦乙女の槍", lv:2, type:"戦闘", count:1, img:GAME_ART[34],
         text:"", fx:{ battleBuff:{ atk:4 } } },
       { id:"mor6", owner:"morrigan", name:"鴉形態", lv:2, type:"形態", count:1, img:GAME_ART[35],
@@ -2437,14 +2438,14 @@
       { id:"mor7", owner:"morrigan", name:"運命の鴉", lv:3, type:"形態", count:1, img:GAME_ART[36],
         text:"モリガンのカードは瞬発を得る。", fx:{ form:true, formStats:{ atk:3, hp:8 }, formHaste:true } },
       { id:"mor8", owner:"morrigan", name:"夕闇の黒鴉", lv:3, type:"覚醒", count:1,
-        text:"覚醒：モリガンが気絶から復活したとき、永続的に攻撃と体力+1を得る。", fx:{ awaken:{ atk:1, hp:1 } } },
+        text:"覚醒：モリガンが気絶から復活したとき、永続的に攻撃+1/体力+1を得る。", fx:{ awaken:{ atk:1, hp:1 } } },
       /* メルジーネ（マーメイド：泡の盾で継戦する前衛。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。絵は専用絵） */
       { id:"mel1", owner:"melusine", name:"潮騒の突き", lv:1, type:"戦闘", count:1,
         text:"", fx:{ battleBuff:{ atk:1 }, buffSelf:{ shield:1 } } },
       { id:"mel2", owner:"melusine", name:"泡のヴェール", lv:1, type:"法術", count:1, haste:true,
         text:"瞬発。メルジーネを戦闘区域に移動させる。", fx:{ moveToBattle:true } },
       { id:"mel3", owner:"melusine", name:"揺蕩う波", lv:1, type:"形態", count:1,
-        text:"自分のターン中、相手戦闘区域のキャラの攻撃-2。", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkDownBattle:2 } },
+        text:"自分のターン中、相手戦闘区域のユニットの攻撃-2。", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkDownBattle:2 } },
       { id:"mel4", owner:"melusine", name:"渦潮の舞", lv:2, type:"戦闘", count:1,
         text:"攻撃後、待機区域に戻る。", fx:{ battleBuff:{ atk:1, returnAfterAttack:true } } },
       { id:"mel5", owner:"melusine", name:"海原の舞姫", lv:2, type:"形態", count:1,
@@ -2454,24 +2455,24 @@
       { id:"mel7", owner:"melusine", name:"竜宮の槍", lv:3, type:"戦闘", count:1,
         text:"貫通。メルジーネが持つ盾の数に等しい攻撃力を得る。", fx:{ battleBuff:{ atk:0, pierce:true, atkPerShield:true } } },
       { id:"mel8", owner:"melusine", name:"母なる海", lv:3, type:"形態", count:1,
-        text:"メルジーネの盾がなくなったとき、その数値分、相手キャラ全体と相手プレイヤーにダメージを与える（最大2ダメージ）。", fx:{ form:true, formStats:{ atk:3, hp:9 }, motherSea:true } },
+        text:"メルジーネの盾がなくなったとき、その数値分、相手ユニット全体と相手プレイヤーにダメージを与える（最大2ダメージ）。", fx:{ form:true, formStats:{ atk:3, hp:9 }, motherSea:true } },
       /* モモノ（ユニコーン：プレイヤー回復・波動。Lv1×2 / Lv2×4 / Lv3×2。絵は専用絵） */
       { id:"mom1", owner:"momono", name:"癒しの光", lv:1, type:"法術", count:1, target:"ally", haste:true,
-        text:"瞬発。味方キャラ1体の体力を3回復する。モモノの持つ盾2につき効果+1。", fx:{ healAllyShieldScaled:3 } },
+        text:"瞬発。味方ユニット1体を3回復する。モモノの持つ盾2につき効果+1。", fx:{ healAllyShieldScaled:3 } },
       { id:"mom2", owner:"momono", name:"穢れなき一撃", lv:1, type:"戦闘", count:1,
         text:"受けた反撃ダメージ分、プレイヤーを回復する。", fx:{ battleBuff:{ atk:1, counterHealPlayer:true }, buffSelf:{ shield:1 } } },
       { id:"mom3", owner:"momono", name:"浄化の波動", lv:2, type:"戦闘", count:1,
-        text:"ダメージを受けていないキャラを攻撃するとき、必殺を得る。", fx:{ battleBuff:{ atk:0, instantKillUndamaged:true } } },
+        text:"ダメージを受けていないユニットを攻撃するとき、必殺を得る。", fx:{ battleBuff:{ atk:0, instantKillUndamaged:true } } },
       { id:"mom4", owner:"momono", name:"祝福の角", lv:2, type:"法術", count:1, haste:true,
         text:"瞬発。味方全体とプレイヤーを3回復する。", fx:{ healAll:{ amount:3 }, healAllPlayer:3 } },
       { id:"mom5", owner:"momono", name:"森の聖獣", lv:2, type:"法術", count:1, target:"enemy1",
-        text:"モモノに盾3を与える。モモノの盾と同じ数、相手キャラ1体にダメージを与える。", fx:{ shieldDamageTarget:3 } },
+        text:"モモノに盾3を与える。モモノの盾と同じ数、相手ユニット1体にダメージを与える。", fx:{ shieldDamageTarget:3 } },
       { id:"mom6", owner:"momono", name:"聖なる波動", lv:2, type:"法術", count:1,
-        text:"相手キャラ全体に2ダメージを与える。実際に与えたダメージ分、モモノを回復する。", fx:{ dmgAll:2, healSelfPerDamage:true } },
+        text:"相手ユニット全体に2ダメージを与える。実際に与えたダメージ分、モモノを回復する。", fx:{ dmgAll:2, healSelfPerDamage:true } },
       { id:"mom7", owner:"momono", name:"天翔ける一角", lv:3, type:"形態", count:1,
-        text:"戦闘ダメージを与えたとき、モモノ以外の味方全員とプレイヤーの体力を同じ数回復する。", fx:{ form:true, formStats:{ atk:4, hp:8 }, formHealOnBattleDamage:true } },
+        text:"戦闘ダメージを与えたとき、モモノ以外の味方全体とプレイヤーを同じ数回復する。", fx:{ form:true, formStats:{ atk:4, hp:8 }, formHealOnBattleDamage:true } },
       { id:"mom8", owner:"momono", name:"聖域の守護者", lv:3, type:"覚醒", count:1,
-        text:"覚醒:味方を回復したとき、上限を超えた分、攻撃力と盾になる。", fx:{ awaken:{ atk:2, hp:2 } } },
+        text:"覚醒：味方を回復したとき、上限を超えた分、攻撃力と盾になる。", fx:{ awaken:{ atk:2, hp:2 } } },
       /* アザレア（化身ユニット：シジルを強化して自動使用させる。Lv1×3 / Lv2×2 / Lv3×3） */
       { id:"aza1", owner:"azalea", name:"シジル・焦熱", lv:1, type:"法術", count:1, target:"enemyOrPlayer",
         text:"相手ユニット1体か相手プレイヤーに2ダメージ。手札から使うたび、このカードのダメージ+1。",
@@ -2483,19 +2484,19 @@
         text:"鼓舞+1/+1。手札から使うたび、さらに+1/+1。",
         fx:{ sigil:"aza3" } },
       { id:"aza4", owner:"azalea", name:"天上の署名", lv:2, type:"法術", count:1, haste:true,
-        text:"瞬発。カードを１枚ドローする。その後、シジルを選び、強化する。",
+        text:"瞬発。カードを1枚ドローする。その後、シジルを選び、強化する。",
         fx:{ draw:1, chooseSigilEnhance:true } },
       { id:"aza5", owner:"azalea", name:"変性意識", lv:2, type:"形態", count:1,
         text:"化身。",
         fx:{ form:true, formStats:{ atk:2, hp:4 }, keshin:true } },
       { id:"aza6", owner:"azalea", name:"ケイオスマジック", lv:3, type:"形態", count:1,
-        text:"化身。ターン開始時、シジルをランダムに強化し、それを使用する。",
+        text:"化身。自分のターン開始時、シジルをランダムに強化し、それを使用する。",
         fx:{ form:true, formStats:{ atk:3, hp:7 }, keshin:true, chaosForm:true } },
       { id:"aza7", owner:"azalea", name:"意図のプログラム", lv:3, type:"法術", count:1,
         text:"焦熱・治癒・鼓舞を、それぞれ1回ずつ使用する。",
         fx:{ sigilProgram:true } },
       { id:"aza8", owner:"azalea", name:"天魔の魔女", lv:3, type:"覚醒", count:1,
-        text:"化身。このカード発動時、すべてのシジルを１回強化する。",
+        text:"化身。このカード使用時、シジル全体を1回強化する。",
         fx:{ awaken:{ atk:1, hp:1 }, keshin:true, awakenSigils:true } },
       /* ミノリ（ミノタウロスの木こり娘：貫通＋永続攻撃バフ。Lv1×2 / Lv2×4（覚醒含む） / Lv3×2。
          立ち絵＋8枚すべて絵あり（Ver. 2026.12.27cで一振りごとに・エンシエロ・倒木の余波を追加。
@@ -2503,7 +2504,7 @@
       { id:"min1", owner:"minori", name:"一振りごとに", lv:1, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 8%",
         text:"攻撃後、永続的に攻撃+1。", fx:{ battleBuff:{ atk:0, afterAttackPermAtk:1 } } },
       { id:"min2", owner:"minori", name:"薪割り鍛錬", lv:1, type:"法術", count:1,
-        text:"ミノリは永続的に攻撃+1。ミノリ以外の味方全員は攻撃+1。", fx:{ minoriTraining:true } },
+        text:"ミノリは永続的に攻撃+1。ミノリ以外の味方全体は攻撃+1。", fx:{ minoriTraining:true } },
       { id:"min3", owner:"minori", name:"エンシエロ", lv:2, type:"形態", count:1, portraitArt:true, cropPos:"50% 18%",
         text:"相手ターンの間、このユニットの攻撃力は0になる。", fx:{ form:true, formStats:{ atk:6, hp:9 }, formZeroAtkFoeTurn:true } },
       { id:"min4", owner:"minori", name:"大木倒し", lv:2, type:"戦闘", count:1,
@@ -2513,97 +2514,97 @@
       { id:"min6", owner:"minori", name:"森伐る杣師", lv:2, type:"覚醒", count:1,
         text:"覚醒：貫通。非戦闘ダメージを受けない。", fx:{ awaken:{ atk:1, hp:1 }, nonCombatImmune:true } },
       { id:"min7", owner:"minori", name:"斧投げ", lv:3, type:"戦闘", count:1,
-        text:"戦闘前、投射：永続バフ合計分のダメージを与える。", fx:{ battleBuff:{ atk:2 }, projectilePermAtk:true } },
+        text:"戦闘前、投射：永続バフ合計分ダメージ。", fx:{ battleBuff:{ atk:2 }, projectilePermAtk:true } },
       { id:"min8", owner:"minori", name:"猛牛の構え", lv:3, type:"形態", count:1,
         text:"貫通により与えるダメージが2倍になる。", fx:{ form:true, formStats:{ atk:4, hp:6 }, formPierceDouble:true } },
       /* リブラ（魔導図書館の司書：手札整理と天秤。Lv1×3（覚醒含む） / Lv2×3 / Lv3×2。
          絵があるのは立ち絵・覚醒のみ。他は絵なし（漢字表示）で、流用しない） */
       { id:"lib1", owner:"libra", name:"蔵書整理", lv:1, type:"法術", count:1,
-        text:"手札を3枚まで引き直す。自手札＜相手手札なら瞬発", fx:{ libraRedraw:3, libraHaste:true } },
+        text:"手札を3枚まで引き直す。自手札＜相手手札なら瞬発。", fx:{ libraRedraw:3, libraHaste:true } },
       { id:"lib2", owner:"libra", name:"傾かざる天秤", lv:1, type:"覚醒", count:1,
-        text:"相手ターン終了時、自手札≦相手手札なら投射1。リブラのカードの＜を≦に読み替える。使用時、手札を2枚まで引き直す", awakenText:"相手ターン終了時、自手札≦相手手札なら投射1。リブラのカードの＜を≦に読み替える", fx:{ awaken:{ atk:0, hp:1 }, libraAwakenRedraw:2 } },
+        text:"相手ターン終了時、自手札≦相手手札なら投射：1ダメージ。リブラのカードの＜を≦に読み替える。使用時、手札を2枚まで引き直す。", awakenText:"相手ターン終了時、自手札≦相手手札なら投射：1ダメージ。リブラのカードの＜を≦に読み替える。", fx:{ awaken:{ atk:0, hp:1 }, libraAwakenRedraw:2 } },
       { id:"lib3", owner:"libra", name:"叡智は平等に", lv:1, type:"法術", count:1,
-        text:"双方のプレイヤーは1ドローする", fx:{ libraBothDraw:1 } },
+        text:"双方のプレイヤーは1ドローする。", fx:{ libraBothDraw:1 } },
       { id:"lib4", owner:"libra", name:"調整", lv:2, type:"法術", count:1,
-        text:"あなたは1ドローする。その後、自手札＜相手手札なら、1ドロー", fx:{ libraAdjust:true } },
+        text:"プレイヤーは1ドローする。その後、自手札＜相手手札なら、1ドロー。", fx:{ libraAdjust:true } },
       { id:"lib5", owner:"libra", name:"お静かに", lv:2, type:"法術", count:1, target:"enemy1",
-        text:"相手ユニット一体に3ダメージ。自手札＜相手手札なら、そのユニットのカードを1枚デッキに戻す", fx:{ libraShizuka:3 } },
+        text:"相手ユニット1体に3ダメージ。自手札＜相手手札なら、そのユニットのカードを1枚デッキに戻す。", fx:{ libraShizuka:3 } },
       { id:"lib6", owner:"libra", name:"大図書館の主", lv:2, type:"形態", count:1,
-        text:"自手札＜相手手札のとき、ターン開始時、手札一枚を引き直してもよい", fx:{ form:true, formStats:{ atk:2, hp:7 }, formLibraRedraw:true } },
+        text:"自手札＜相手手札のとき、自分のターン開始時、手札1枚を引き直してもよい。", fx:{ form:true, formStats:{ atk:2, hp:7 }, formLibraRedraw:true } },
       { id:"lib7", owner:"libra", name:"均衡の裁定", lv:3, type:"法術", count:1,
-        text:"他の味方ユニット一体につき、そのユニットのカードをランダムに1枚手札に加える。自手札＜相手手札なら、このカードはソウルを消費しない", fx:{ libraSaitei:3, libraFreeIfBehind:true } },
+        text:"他の味方ユニット1体につき、そのユニットのカードをランダムに1枚手札に加える。自手札＜相手手札なら、このカードはソウルを消費しない。", fx:{ libraSaitei:3, libraFreeIfBehind:true } },
       { id:"lib8", owner:"libra", name:"知識の化身", lv:3, type:"形態", count:1,
-        text:"自手札＜相手手札のとき、相手ターン終了時、あなたは1ドローする", fx:{ form:true, formStats:{ atk:3, hp:8 }, formLibraDraw:true } },
+        text:"自手札＜相手手札のとき、相手ターン終了時、プレイヤーは1ドローする。", fx:{ form:true, formStats:{ atk:3, hp:8 }, formLibraDraw:true } },
       /* キララ（ギャル死霊術師：確定除去と気絶ボーナス。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
          絵は立ち絵（縦長）のみ。カード絵はまだ無いので絵なし表示とし、流用しない） */
       { id:"kir1", owner:"kirara", name:"秒で昇天", lv:1, type:"法術", count:1, target:"enemy1",
-        text:"攻撃力が2以下の相手ユニット1体を気絶させる", fx:{ stunEnemyAtkMax:2 } },
+        text:"攻撃力が2以下の相手ユニット1体を気絶させる。", fx:{ stunEnemyAtkMax:2 } },
       { id:"kir2", owner:"kirara", name:"病みカワの呪い", lv:1, type:"法術", count:1, target:"enemy1",
-        text:"相手ユニット1体に攻撃-2/体力-1", fx:{ kiraraDebuff:true } },
+        text:"相手ユニット1体に攻撃-2/体力-1。", fx:{ kiraraDebuff:true } },
       { id:"kir3", owner:"kirara", name:"お墓参りコーデ", lv:1, type:"形態", count:1,
-        text:"相手ユニットが気絶する時限+1", fx:{ form:true, formStats:{ atk:2, hp:6 }, formStunPlus:true } },
+        text:"相手ユニットが気絶する時限+1。", fx:{ form:true, formStats:{ atk:2, hp:6 }, formStunPlus:true } },
       { id:"kir4", owner:"kirara", name:"好きピと滅！", lv:2, type:"法術", count:1,
-        text:"味方戦闘区域のユニットと相手戦闘区域のユニットを気絶させる。誘発：味方戦闘区域のユニットが攻撃された時、自動的にこのカードを使用する", fx:{ tradeTrigger:true } },
+        text:"味方戦闘区域のユニットと相手戦闘区域のユニットを気絶させる。誘発：味方戦闘区域のユニットが攻撃された時、自動的にこのカードを使用する。", fx:{ tradeTrigger:true } },
       { id:"kir5", owner:"kirara", name:"冥界しか勝たん！", lv:2, type:"戦闘", count:1,
-        text:"必殺。この対局中、相手ユニットを10体気絶させている場合、プレイヤーへの攻撃でも必殺が有効になる", fx:{ battleBuff:{ atk:0, instantKill:true, instantKillPlayerAt:10 } } },
+        text:"必殺。この対局中、相手ユニットを10体気絶させている場合、プレイヤーへの攻撃でも必殺が有効になる。", fx:{ battleBuff:{ atk:0, instantKill:true, instantKillPlayerAt:10 } } },
       { id:"kir6", owner:"kirara", name:"冥界デビュー", lv:2, type:"覚醒", count:1, target:"enemy1",
-        text:"相手ユニット1体に攻撃-2/体力-1。覚醒：味方ユニットが相手ユニットを気絶させたとき、あなたは2回復し、相手プレイヤーに2ダメージ", fx:{ awaken:{ atk:1, hp:1 }, kiraraDebuff:true } },
+        text:"相手ユニット1体に攻撃-2/体力-1。覚醒：味方ユニットが相手ユニットを気絶させたとき、プレイヤーは1回復し、相手プレイヤーに1ダメージ。", fx:{ awaken:{ atk:1, hp:1 }, kiraraDebuff:true } },
       { id:"kir7", owner:"kirara", name:"成仏してこ？", lv:3, type:"法術", count:1, target:"unit1",
-        text:"ユニット1体を気絶させる", fx:{ stunAny:true } },
+        text:"ユニット1体を気絶させる。", fx:{ stunAny:true } },
       { id:"kir8", owner:"kirara", name:"デコ盛りデスサイズ", lv:3, type:"形態", count:1,
-        text:"気絶させた相手ユニット1体につき攻撃+1", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkPerStun:true } },
-      /* リリアン（夢魔：悪夢と夢郷。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。ゆめうつつLv3・夢みたあとでLv2（28a調整）。
+        text:"気絶させた相手ユニット1体につき攻撃+1。", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkPerStun:true } },
+      /* リリアン（夢魔：悪夢と夢郷。Lv1×3 / Lv2×2（覚醒含む） / Lv3×3。ゆめうつつ・夢みたあとでともLv3（28bで本人の指示により戻した。レベルごとの枚数に決まりはない）。
          絵は立ち絵（縦長）のみ。カード絵はまだ無いので立ち絵フォールバック） */
       { id:"lil1", owner:"lilian", name:"甘い囁き", lv:1, type:"夢郷", count:1, portraitArt:true,
-        text:"相手ターン終了時、相手デッキのカード1枚に悪夢を付ける",
+        text:"相手ターン終了時、相手デッキのカード1枚に悪夢を付ける。",
         fx:{ yumegou:{ durability:4, persistent:{ timing:"foeTurnEnd", effect:{ nightmare:1 } } } } },
       { id:"lil2", owner:"lilian", name:"誘惑", lv:1, type:"戦闘", count:1, portraitArt:true,
-        text:"誘発:相手が悪夢を引いたとき、瞬発を得て、このカードを使用する。",
+        text:"誘発：相手が悪夢を引いたとき、瞬発を得て、このカードを使用する。",
         fx:{ battleBuff:{ atk:1 }, buffSelf:{ shield:1 }, nightmareTrigger:true } },
       { id:"lil3", owner:"lilian", name:"まどろみ", lv:1, type:"法術", count:1, target:"enemy1", portraitArt:true,
-        text:"相手ユニット1体に-2/0。相手デッキのカード3枚に悪夢を付ける", fx:{ lilianMadoromi:true } },
+        text:"相手ユニット1体に攻撃-2/体力0。相手デッキのカード3枚に悪夢を付ける。", fx:{ lilianMadoromi:true } },
       { id:"lil4", owner:"lilian", name:"永遠に葬れ", lv:2, type:"夢郷", count:1, portraitArt:true,
-        text:"味方ターン終了時、相手デッキのカード1枚に悪夢を付ける。悪夢を引いたとき、そのユニットは気絶する。",
+        text:"自分のターン終了時、相手デッキのカード1枚に悪夢を付ける。悪夢を引いたとき、そのユニットは気絶する。",
         fx:{ yumegou:{ durability:6, nightmareStun:true, persistent:{ timing:"ownerTurnEnd", effect:{ nightmare:1 } } } } },
       { id:"lil5", owner:"lilian", name:"ゆめうつつ", lv:3, type:"形態", count:1, portraitArt:true,
-        text:"入場時、相手デッキの悪夢1枚につき攻撃+1/体力+1", fx:{ form:true, formStats:{ atk:3, hp:5 }, formNightmareStats:true } },
+        text:"入場時、相手デッキの悪夢1枚につき攻撃+1/体力+1。", fx:{ form:true, formStats:{ atk:3, hp:5 }, formNightmareStats:true } },
       { id:"lil6", owner:"lilian", name:"甘美な添い寝", lv:2, type:"覚醒", count:1, portraitArt:true,
         text:"相手ターン終了時、また相手プレイヤーにダメージを与えたとき、相手デッキのカード1枚に悪夢を付ける。",
         fx:{ awaken:{ atk:1, hp:1 } } },
-      { id:"lil7", owner:"lilian", name:"夢みたあとで", lv:2, type:"法術", count:1, portraitArt:true,
+      { id:"lil7", owner:"lilian", name:"夢みたあとで", lv:3, type:"法術", count:1, portraitArt:true,
         text:"相手デッキのカード3枚に悪夢を付ける。相手デッキの悪夢の数だけプレイヤーを回復。", fx:{ lilianYumemita:true } },
       { id:"lil8", owner:"lilian", name:"据え膳食わぬは", lv:3, type:"形態", count:1, portraitArt:true,
-        text:"入場時と味方ターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
+        text:"入場時と自分のターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
         fx:{ form:true, formStats:{ atk:4, hp:8 }, formSuezen:true } },
       /* エレイン（湖の妖精：夢郷サポート。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
          絵はまだ無いので漢字フォールバック表示とし、他の絵を流用しない） */
       { id:"ele1", owner:"elaine", name:"霧の湖畔", lv:1, type:"夢郷", count:1,
-        text:"味方ターン開始時、味方全員を1回復する",
+        text:"自分のターン開始時、味方全体を1回復する。",
         fx:{ yumegou:{ durability:5, persistent:{ timing:"ownerTurnStart", effect:{ healAllies:1, healPlayer:1 } } } } },
       { id:"ele2", owner:"elaine", name:"湖面の加護", lv:1, type:"法術", count:1, target:"ownYumegou",
-        text:"あなたの夢郷をひとつ選ぶ。その耐久を＋5する。", fx:{ elaineBlessing:5 } },
+        text:"プレイヤーの夢郷を1つ選ぶ。その耐久を+5する。", fx:{ elaineBlessing:5 } },
       { id:"ele3", owner:"elaine", name:"英雄を探して", lv:1, type:"法術", count:1,
-        text:"デッキからランダムな夢郷カードを手札に加える", fx:{ elaineSearchYumegou:true } },
+        text:"デッキからランダムな夢郷カードを手札に加える。", fx:{ elaineSearchYumegou:true } },
       { id:"ele4", owner:"elaine", name:"眠る聖剣", lv:2, type:"夢郷", count:1,
-        text:"味方ユニットが攻撃するとき、攻撃+1。相手プレイヤーに戦闘ダメージを与えたとき、あなたは1回復する",
+        text:"味方ユニットが攻撃するとき、攻撃+1。相手プレイヤーに戦闘ダメージを与えたとき、プレイヤーは1回復する。",
         fx:{ yumegou:{ durability:5, swordAtk:1, swordHeal:1 } } },
       { id:"ele5", owner:"elaine", name:"守護妖精", lv:2, type:"形態", count:1,
-        text:"あなたの夢郷の耐久は減らない。時限3：この形態を失う。",
+        text:"プレイヤーの夢郷の耐久は減らない。時限3：この形態を失う。",
         fx:{ form:true, formStats:{ atk:2, hp:5 }, formTimer:3, formYumegouImmune:true } },
       { id:"ele6", owner:"elaine", name:"湖の貴婦人", lv:2, type:"覚醒", count:1,
-        text:"夢郷を置くたび、味方全員に盾2し、1回復する。", fx:{ awaken:{ atk:0, hp:2 } } },
+        text:"夢郷を置くたび、味方全体に盾2を与え、1回復する。", fx:{ awaken:{ atk:0, hp:2 } } },
       { id:"ele7", owner:"elaine", name:"水底の封印", lv:3, type:"夢郷", count:1, target:"enemy1",
         text:"相手ユニット1体を選ぶ。そのユニットは出撃できず、カードを使えない。エレインが気絶したとき、この夢郷は消滅する。",
         fx:{ yumegou:{ durability:5, seal:true } } },
       { id:"ele8", owner:"elaine", name:"アヴァロン", lv:3, type:"夢郷", count:1,
-        text:"あなたの体力は1未満にならない。",
+        text:"プレイヤーの体力は1未満にならない。",
         fx:{ yumegou:{ durability:5, avalon:true } } },
       /* モリガンの能力で得られる生成カード */
       { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, token:true, img:GAME_ART[37],
-        text:"モリガンに永続的に攻撃と体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
+        text:"モリガンに永続的に攻撃+1/体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
       /* ピュラの能力・カードで得られる生成カード */
       { id:"pyr0", owner:"pyra", name:"炎の羽", lv:1, type:"法術", count:0, target:"enemyOrPlayer", token:true, haste:true, img:GAME_ART[38],
-        text:"瞬発。相手キャラ1体に2ダメージ。", fx:{ dmgOneOrPlayer:2, isHane:true } },
+        text:"瞬発。相手ユニット1体に2ダメージ。", fx:{ dmgOneOrPlayer:2, isHane:true } },
     ];
     var CARD_MAP = {};
     CARD_DEFS.forEach(function(c){ CARD_MAP[c.id] = c; });
@@ -3468,6 +3469,7 @@
        大きく見せ、誰が何を使い、対象・結果がどうなったか分かる形にする。
        操作は止めず、連続した場合はキューで順に短く（約0.75秒）流す。 */
     function queueCutin(item){
+      if(typeof aiSimulating!=="undefined" && aiSimulating) return;
       if(!item || !item.card) return;
       cutinQueue.push(item);
       if(cutinQueue.length>6) cutinQueue.splice(0, cutinQueue.length-6);
@@ -3523,6 +3525,7 @@
     }
     /* ダメージ／気絶エフェクトの記録。render が消費して対象を光らせ、数字を出す */
     function noteFx(sideKey, id, amount, downed){
+      if(typeof aiSimulating!=="undefined" && aiSimulating) return;
       if(!(amount>0) && !downed) return;
       fxEvents.push({ side:sideKey, id:id, amount:amount||0, downed:!!downed });
       if(fxEvents.length>40) fxEvents.splice(0, fxEvents.length-40);
@@ -3819,6 +3822,7 @@
       /聖なる波動：実際に与えたダメージ/, /天翔ける一角：モモノ以外の味方全員とプレイヤーを/
     ];
     function log(msg, cls, cardId){
+      if(typeof aiSimulating!=="undefined" && aiSimulating) return;
       if(!cardId){
         for(var i=0;i<LOG_SKIP.length;i++){ if(LOG_SKIP[i].test(msg)) return; }
       }
@@ -3927,7 +3931,7 @@
         return card.text+"（現在：相手デッキの悪夢 "+nightmareCountInDeck(S.enemy)+"枚）";
       }
       return card ? card.text : ""; }
-function banner(msg){ var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
+function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) return; var b=document.getElementById("banner"); if(b) b.textContent = msg||""; }
 
     /* 相手がカードを使ったときの通知：カード名・所有式神・効果を盤面上部に出す。
        pointer-events:none で操作を妨げず、次の相手アクションで差し替わり、約4.6秒で消える。
@@ -4038,6 +4042,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       ensureRigsForBattle();
       drawCards(S.player, 5, true); drawCards(S.enemy, 5, true);
       grantStartLevel("player"); grantStartLevel("enemy");
+      aiMulligan();
       S[S.secondKey].playerShield = 5;
       log("対戦開始。先手は"+sideName(S.firstKey)+"。", "t");
       if(foeTeamIds)
@@ -4892,14 +4897,14 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     }
     /* キララ基本能力／覚醒能力：相手ユニットを気絶させたとき発動。
        基本はキララ自身が気絶させた場合のみ1回復・1ダメージ。
-       覚醒後は味方誰が気絶させても2回復・2ダメージ。キララ気絶中・レベルなしは発動しない。 */
+       覚醒後は味方誰が気絶させても1回復・1ダメージ（28bで2から変更）。キララ気絶中・レベルなしは発動しない。 */
     function kiraraStunAbility(attKey, sourceOwnerId){
       if(!S || S.winner) return;
       var side = S[attKey]; if(!side) return;
       var kir = getShiki(side, "kirara");
       if(!kir || kir.lv<1 || kir.downed) return;
       var amt = 0;
-      if(kir.awakened) amt = 2;
+      if(kir.awakened) amt = 1;
       else if(sourceOwnerId==="kirara") amt = 1;
       if(amt<=0) return;
       var healed = Math.min(side.maxHp - side.hp, amt);
@@ -5802,22 +5807,76 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
 
     /* ============ AI ============ */
     function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+    /* AI難易度：弱=従来の固定順、中=勝ち筋確認＋行動順の自由化ほか、強=結果評価を追加。
+       相手（プレイヤー）の手札はのぞかない。公開情報と自分の手札・山札の構成だけを使う。 */
+    var aiDifficulty = "mid";
+    try{ var savedDiff = localStorage.getItem("hyakkiAiDifficulty"); if(savedDiff==="weak"||savedDiff==="mid"||savedDiff==="strong") aiDifficulty = savedDiff; }catch(e){}
+    var aiSimulating = false;
+    function setAiDifficulty(d){
+      aiDifficulty = d;
+      try{ localStorage.setItem("hyakkiAiDifficulty", d); }catch(e){}
+      [["aiDiffWeak","weak"],["aiDiffMid","mid"],["aiDiffStrong","strong"]].forEach(function(pair){
+        var b = document.getElementById(pair[0]);
+        if(b) b.classList.toggle("foe-on", pair[1]===d);
+      });
+    }
+    /* AIのマリガン（中・強）：Lv1カードと開始時Lv1ユニットのカードを残し、他を最大3枚引き直す */
+    function aiMulligan(){
+      if(aiDifficulty==="weak" || !S || !S.enemy) return;
+      var side = S.enemy;
+      var startUnit = null;
+      side.shiki.forEach(function(u){ if(u.lv>=1) startUnit = u.id; });
+      var redrawn = 0;
+      for(var i=0;i<side.hand.length && redrawn<3;i++){
+        var c = side.hand[i];
+        if(c.def.token) continue;
+        if(c.def.lv<=1 || c.def.owner===startUnit) continue;
+        if(side.deck.length===0) break;
+        var drawn = side.deck.pop();
+        side.hand.splice(i, 1, drawn);
+        side.deck.push(c); shuffle(side.deck);
+        redrawn++;
+      }
+      if(redrawn>0) log("相手はマリガンを"+redrawn+"回行った。", "t");
+    }
     function aiChooseLevelUp(){
       var side = S.enemy;
-      // プレイヤーと同じ段階制：いま上げられる式神だけが候補
       var cands = side.shiki.filter(function(s){ return levelUpGate(side, s).ok; });
       if(cands.length===0) return;
       var pick = null;
-      // 戦場の式神を優先、次に手札にカードの多い式神
-      if(side.battle){ var b = getShiki(side, side.battle); if(b && b.lv<3) pick = b; }
-      if(!pick){
-        var best = -1;
-        cands.forEach(function(s){
-          var n = side.hand.filter(function(c){ return c.def.owner===s.id; }).length;
-          var score = n*10 + effAtk(s);
-          if(!s.downed && score>best){ best=score; pick=s; }
-        });
+      if(aiDifficulty==="weak"){
+        if(side.battle){ var b = getShiki(side, side.battle); if(b && b.lv<3) pick = b; }
+        if(!pick){
+          var best0 = -1;
+          cands.forEach(function(s){
+            var n = side.hand.filter(function(c){ return c.def.owner===s.id; }).length;
+            var score0 = n*10 + effAtk(s);
+            if(!s.downed && score0>best0){ best0=score0; pick=s; }
+          });
+        }
+        if(!pick) pick = cands[0];
+        doLevelUp("enemy", pick.id);
+        return;
       }
+      /* 中・強：手札で解放されるカード、山札の上位Lvカード、気絶の有無で選ぶ */
+      var best = -9999;
+      cands.forEach(function(s){
+        var nextLv = s.lv + 1;
+        var score = effAtk(s) * 2 + s.cur;
+        side.hand.forEach(function(c){
+          if(c.def.owner!==s.id) return;
+          if(c.def.lv===nextLv) score += 16;
+          else if(c.def.lv<nextLv) score += 4;
+          else score += 2;
+        });
+        side.deck.forEach(function(c){
+          if(c.def.owner===s.id && c.def.lv>=nextLv) score += 1.5;
+        });
+        if(side.battle===s.id) score += 6;
+        if(s.downed) score -= 25;
+        if(s.lv===0) score += 8;
+        if(score>best){ best=score; pick=s; }
+      });
       if(!pick) pick = cands[0];
       doLevelUp("enemy", pick.id);
     }
@@ -5955,7 +6014,7 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       }
       return score;
     }
-    /* AIの出撃（＝攻撃）判断：攻撃に出る式神を1体決める。見送る場合は null */
+    /* AIの出撃（＝攻撃）判断：攻撃に出る式神を1体決める。見送る場合は null（弱の従来判断） */
     function aiDecideSortie(){
       var side = S.enemy; var foe = S.player;
       var cur = battleShiki(side);
@@ -5964,32 +6023,222 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       if(cands.length===0) return null;
       function score(s){
         var sc = effAtk(s) + s.cur*0.2;
-        if(!foeB) sc += 6; // 相手本体へ直接攻撃できる
+        if(!foeB) sc += 6;
         else {
-          if(effAtk(s) >= foeB.cur + foeB.shield) sc += 8; // とどめが取れる
-          if(s.cur <= effAtk(foeB)) sc -= 6; // 反撃で落ちる危険
+          if(effAtk(s) >= foeB.cur + foeB.shield) sc += 8;
+          if(s.cur <= effAtk(foeB)) sc -= 6;
         }
         if(cur && s.id===cur.id) sc += 0.5;
         return sc;
       }
       var best=null, bs=-999;
       cands.forEach(function(s){ var sc=score(s); if(sc>bs){ bs=sc; best=s; } });
-      if(!cur) return best;               // 守りがいなければ必ず出す（そのまま攻撃）
-      if(!foeB) return best;              // 直接攻撃は基本的に得
-      if(bs>=7) return best;              // 有利な攻撃なら出る
-      if(Math.random()<0.3) return best;  // 時には強行する
+      if(!cur) return best;
+      if(!foeB) return best;
+      if(bs>=7) return best;
+      if(Math.random()<0.3) return best;
       log("相手は出撃を見送った。");
       return null;
     }
-    /* AIのターン。startTurn は beginTurn 側で済んでいる前提で、
-       レベルアップ（このターンの回数分）→出撃→カード、までを行う */
+    /* ---- 中・強のAI：勝ち筋確認、行動順の自由化、交換・守り・誘発温存・夢郷管理 ---- */
+    function aiSwordAtk(side){
+      var n = 0;
+      if(side.yumegou) side.yumegou.forEach(function(y){ var sp = yumegouSpecOf(y.def); if(sp && sp.swordAtk) n += sp.swordAtk; });
+      return n;
+    }
+    /* 出撃（攻撃）の交換評価：盾・貫通・反撃・気絶で失う手札まで計算し、
+       相手ターンに残る守り（耐久と反撃力）も点にする */
+    function aiSortieScore(s){
+      var side = S.enemy; var foe = S.player;
+      var foeB = battleShiki(foe);
+      var pow = effAtk(s) + aiSwordAtk(side);
+      var score = 0;
+      if(!foeB){
+        score += Math.min(pow, foe.hp + foe.playerShield) * 7;
+        if(pow >= foe.hp + foe.playerShield && foe.hp>0) score += 200;
+      } else {
+        var dealt = Math.min(pow, foeB.cur + foeB.shield);
+        score += dealt * 5;
+        var kills = pow >= foeB.cur + foeB.shield;
+        if(kills) score += 26 + effAtk(foeB) * 3;
+        if(s.id==="minori" && pow > foeB.cur + foeB.shield){
+          var excess = pow - (foeB.cur + foeB.shield);
+          if(s.form==="min8") excess *= 2;
+          score += Math.min(excess, foe.hp + foe.playerShield) * 7;
+          if(excess >= foe.hp + foe.playerShield) score += 200;
+        }
+        /* 反撃は同時発生（守備側が気絶しても受ける） */
+        var counter = effAtk(foeB);
+        var taken = Math.min(counter, s.cur + s.shield);
+        score -= taken * 4;
+        if(counter >= s.cur + s.shield){
+          var lostCards = side.hand.filter(function(c){ return c.def.owner===s.id; }).length;
+          score -= 22 + lostCards * 5;
+        }
+      }
+      /* 守りの評価：戦場に残る耐久と反撃力 */
+      score += (s.cur + s.shield) * 1.1 + effAtk(s) * 1.6;
+      if(side.battle===s.id) score += 2;
+      if(s.dash) score += 3;
+      return score;
+    }
+    /* カードの追加評価：誘発温存、夢郷の並び順、山札切れ、リーサル寄せ */
+    function aiCardScorePlus(inst){
+      var side = S.enemy; var foe = S.player; var card = inst.def; var fx = card.fx || {};
+      var score = aiCardScore(inst);
+      var cost = cardCostInfo(side, card).cost;
+      /* 誘発温存：誘発カードを持ち、使い切ると温存できない場合は割り引く */
+      var hasTrigger = side.hand.some(function(c){ return c.def.fx && c.def.fx.tradeTrigger; });
+      if(hasTrigger && !(fx.tradeTrigger) && side.onibi - cost < 1) score -= 14;
+      /* 夢郷管理：5枚あるとき最古（アヴァロンなら特に）を消す代償、アヴァロンは後ろに置きたい */
+      if(isYumegouCard(card) && side.yumegou && side.yumegou.length >= YUMEGOU_LIMIT){
+        var oldest = side.yumegou[0];
+        var osp = oldest ? yumegouSpecOf(oldest.def) : null;
+        score -= (osp && osp.avalon) ? 30 : 10;
+      }
+      /* 山札切れ管理：残りが少ないときドロー系を割り引く */
+      if(side.deck.length<=3 && (fx.draw || fx.libraAdjust || fx.libraBothDraw || fx.libraSaitei)) score -= (4 - side.deck.length) * 8;
+      /* リーサル寄せ：相手HPが低いとき直接ダメージを優先 */
+      var direct = fx.dmgPlayer || fx.dmgOneOrPlayer || (fx.enbu ? 5 : 0);
+      if(direct>0 && foe.hp + foe.playerShield <= direct + 4) score += 60;
+      if(card.type==="戦闘" && !battleShiki(foe) && foe.hp<=8) score += 30;
+      return score;
+    }
+    /* 勝ち筋の確認：直接ダメージ＋攻撃で倒し切れる見込みがあるか */
+    function aiLethalInSight(){
+      var side = S.enemy; var foe = S.player;
+      var need = foe.hp + foe.playerShield;
+      if(need<=0) return true;
+      var soul = side.onibi;
+      var total = 0;
+      var foeB = battleShiki(foe);
+      side.hand.forEach(function(c){
+        if(!canPlay("enemy", c).ok) return;
+        var fx = c.def.fx || {};
+        var cost = cardCostInfo(side, c.def).cost;
+        if(cost>soul) return;
+        if(fx.dmgPlayer) total += fx.dmgPlayer;
+        else if(fx.dmgOneOrPlayer) total += fx.dmgOneOrPlayer;
+        else if(fx.enbu) total += 5;
+        else if(c.def.type==="戦闘" && !foeB){
+          var owner = getShiki(side, c.def.owner);
+          if(owner) total += effAtk(owner) + ((fx.battleBuff && fx.battleBuff.atk) || 0) + aiSwordAtk(side);
+        }
+      });
+      if(!side.sortied){
+        side.shiki.forEach(function(s){
+          if(s.lv<1 || s.downed || s.dazed || isSealedUnit(side, s)) return;
+          var pow = effAtk(s) + aiSwordAtk(side);
+          if(!foeB) total += pow;
+          else if(s.id==="minori" && pow > foeB.cur + foeB.shield) total += pow - (foeB.cur + foeB.shield);
+        });
+      }
+      return total >= need;
+    }
+    /* ---- 強のAI：盤面複製で行動を試し、結果で評価する ---- */
+    function aiCloneState(){
+      var json = JSON.stringify(S, function(k, v){
+        if(k==="def" && v && v.id) return { __defId: v.id };
+        return v;
+      });
+      var clone = JSON.parse(json);
+      (function walk(o){
+        if(!o || typeof o!=="object") return;
+        Object.keys(o).forEach(function(k){
+          var v = o[k];
+          if(v && typeof v==="object" && v.__defId){ o[k] = CARD_MAP[v.__defId]; }
+          else walk(v);
+        });
+      })(clone);
+      /* 相手の手札はのぞかない：枚数だけ残して中身を伏せ、両山札はシャッフルする */
+      clone.player.hand = clone.player.hand.map(function(c, i){ return { uid: 900000+i, def: CARD_MAP["kar1"], nightmare: 0 }; });
+      shuffle(clone.player.deck); shuffle(clone.enemy.deck);
+      return clone;
+    }
+    function aiEvalBoard(){
+      var side = S.enemy; var foe = S.player;
+      if(S.winner==="enemy") return 10000;
+      if(S.winner==="player") return -10000;
+      var score = (side.hp - foe.hp) * 6 + (side.playerShield - foe.playerShield) * 1.5;
+      score += (side.hand.length - foe.hand.length) * 5;
+      function unitVal(u){
+        if(u.lv<1) return 0;
+        if(u.downed) return -14 - (u.stun||0) * 2;
+        return effAtk(u) * 3 + u.cur * 2 + u.shield * 1.5 + u.lv * 3 + (u.awakened ? 6 : 0) + (u.form ? 5 : 0);
+      }
+      side.shiki.forEach(function(u){ score += unitVal(u); });
+      foe.shiki.forEach(function(u){ score -= unitVal(u); });
+      if(side.battle) score += 4;
+      if(foe.battle) score -= 4;
+      if(side.yumegou) side.yumegou.forEach(function(y){ score += 6 + Math.min(8, y.durability||0); });
+      if(foe.yumegou) foe.yumegou.forEach(function(y){ score -= 6 + Math.min(8, y.durability||0); });
+      score += side.onibi * 2;
+      if(side.deck.length<=2) score -= (3-side.deck.length) * 10;
+      return score;
+    }
+    /* 行動を複製盤面で試して評価差を返す。失敗したら null */
+    function aiSimulateAction(act){
+      var savedS = S, savedUid = uidSeq;
+      var savedSigil = pendingSigilChoice, savedRedraw = pendingRedraw;
+      try{
+        S = aiCloneState();
+        aiSimulating = true;
+        var before = aiEvalBoard();
+        if(act.kind==="sortie"){
+          if(!canSortie("enemy", act.id).ok) return null;
+          doSortie("enemy", act.id);
+        } else {
+          var inst = null;
+          S.enemy.hand.forEach(function(c){ if(c.uid===act.uid) inst = c; });
+          if(!inst || !canPlay("enemy", inst).ok) return null;
+          playCardInstance("enemy", inst, aiPickTarget(inst.def));
+        }
+        return aiEvalBoard() - before;
+      }catch(e){
+        return null;
+      }finally{
+        aiSimulating = false;
+        S = savedS; uidSeq = savedUid;
+        pendingSigilChoice = savedSigil; pendingRedraw = savedRedraw;
+      }
+    }
+    /* 中・強の行動選択：出撃とカードを同じ候補として比べる */
+    function aiChooseAction(){
+      var side = S.enemy;
+      var lethal = aiLethalInSight();
+      var cands = [];
+      if(!side.sortied){
+        side.shiki.forEach(function(s){
+          if(canSortie("enemy", s.id).ok) cands.push({ kind:"sortie", id:s.id, score: aiSortieScore(s) });
+        });
+      }
+      side.hand.forEach(function(c){
+        if(canPlay("enemy", c).ok) cands.push({ kind:"card", uid:c.uid, inst:c, score: aiCardScorePlus(c) });
+      });
+      if(cands.length===0) return null;
+      if(aiDifficulty==="strong"){
+        cands.forEach(function(a){
+          var delta = aiSimulateAction(a);
+          if(delta!=null) a.score = a.score * 0.35 + delta * 2.2;
+        });
+      }
+      cands.sort(function(a,b){ return b.score - a.score; });
+      var best = cands[0];
+      /* 温存判断：誘発カードを持ち、残りソウル1で、行動の価値が低いなら温存する */
+      var hasTrigger = side.hand.some(function(c){ return c.def.fx && c.def.fx.tradeTrigger; });
+      if(!lethal && hasTrigger && side.onibi<=1 && best.score < 55) return null;
+      if(!lethal && best.kind==="sortie" && best.score < 12 && battleShiki(side)) return null;
+      if(!lethal && best.kind==="card" && best.score <= 0) return null;
+      return best;
+    }
+    /* AIのターン。startTurn は beginTurn 側で済んでいる前提 */
     async function runAiTurn(){
       var gid = S.gameId;
       busy = true; S.phase = "ai";
       banner("相手のターン…");
       render();
       await sleep(650);
-      if(S.gameId !== gid) return; // 対戦が再開始されていたら、古いターンは静かに終了する
+      if(S.gameId !== gid) return;
       if(S.winner){ finishIfOver(); return; }
       var lvCount = S.enemy.levelUpsLeft || 1;
       for(var li=0; li<lvCount; li++) aiChooseLevelUp();
@@ -5997,25 +6246,41 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
       render(); await sleep(650);
       if(S.gameId !== gid) return;
       var side = S.enemy;
-      // 出撃＝攻撃：出す式神を決め、出撃と同時に攻撃まで行う
-      var wantSortie = aiDecideSortie();
-      if(wantSortie && canSortie("enemy", wantSortie.id).ok){
-        doSortie("enemy", wantSortie.id); render(); await sleep(650);
-        if(S.gameId !== gid) return;
-      }
-      // カード使用（ソウルの続く限り、スコアの高い順）
-      var guard = 0;
-      while(side.onibi>0 && guard<6 && !S.winner && S.gameId === gid){
-        guard++;
-        var playable = side.hand.filter(function(c){ return canPlay("enemy", c).ok; })
-          .map(function(c){ return { inst:c, score:aiCardScore(c) }; })
-          .filter(function(x){ return x.score>0; })
-          .sort(function(a,b){ return b.score-a.score; });
-        if(playable.length===0) break;
-        var pick = playable[0].inst;
-        // 戦闘カードは使うだけで所有式神が戦場に出て攻撃する（出撃権は消費しない）ため、出撃し直す必要はない
-        playCardInstance("enemy", pick, aiPickTarget(pick.def));
-        render(); await sleep(700);
+      if(aiDifficulty==="weak"){
+        var wantSortie = aiDecideSortie();
+        if(wantSortie && canSortie("enemy", wantSortie.id).ok){
+          doSortie("enemy", wantSortie.id); render(); await sleep(650);
+          if(S.gameId !== gid) return;
+        }
+        var guard0 = 0;
+        while(side.onibi>0 && guard0<6 && !S.winner && S.gameId === gid){
+          guard0++;
+          var playable = side.hand.filter(function(c){ return canPlay("enemy", c).ok; })
+            .map(function(c){ return { inst:c, score:aiCardScore(c) }; })
+            .filter(function(x){ return x.score>0; })
+            .sort(function(a,b){ return b.score-a.score; });
+          if(playable.length===0) break;
+          var pick0 = playable[0].inst;
+          playCardInstance("enemy", pick0, aiPickTarget(pick0.def));
+          render(); await sleep(700);
+        }
+      } else {
+        var guard = 0;
+        while(guard<8 && !S.winner && S.gameId === gid){
+          guard++;
+          var act = aiChooseAction();
+          if(!act) break;
+          if(act.kind==="sortie"){
+            doSortie("enemy", act.id);
+          } else {
+            var inst = null;
+            side.hand.forEach(function(c){ if(c.uid===act.uid) inst = c; });
+            if(!inst) break;
+            playCardInstance("enemy", inst, aiPickTarget(inst.def));
+          }
+          render(); await sleep(700);
+          if(S.gameId !== gid) return;
+        }
       }
       if(S.gameId !== gid) return;
       if(S.winner){ finishIfOver(); return; }
@@ -7256,6 +7521,10 @@ function banner(msg){ var b=document.getElementById("banner"); if(b) b.textConte
     /* タイトル画面：バージョンを表示し、「対戦開始」で初めて対戦を始める
        （相手先手でもタイトル表示中にAIターンが進まない） */
     document.getElementById("titleVersion").textContent = window.GAME_VERSION;
+    setAiDifficulty(aiDifficulty);
+    document.getElementById("aiDiffWeak").addEventListener("click", function(){ setAiDifficulty("weak"); });
+    document.getElementById("aiDiffMid").addEventListener("click", function(){ setAiDifficulty("mid"); });
+    document.getElementById("aiDiffStrong").addEventListener("click", function(){ setAiDifficulty("strong"); });
     updateTitleDeckName();
     document.getElementById("deckRandomBtn").addEventListener("click", function(){
       var g = randomTeamAndCounts();
