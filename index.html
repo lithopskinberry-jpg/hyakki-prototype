@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.30b";
+      window.GAME_VERSION = "Ver. 2026.12.31a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2484,28 +2484,28 @@
       { id:"mom8", owner:"momono", name:"聖域の守護者", lv:3, type:"覚醒", count:1,
         text:"覚醒：味方を回復したとき、上限を超えた分、攻撃力と盾になる。", fx:{ awaken:{ atk:2, hp:2 } } },
       /* アザレア（化身ユニット：シジルを強化して自動使用させる。Lv1×3 / Lv2×2 / Lv3×3） */
-      { id:"aza1", owner:"azalea", name:"シジル・焦熱", lv:1, type:"法術", count:1, target:"enemyOrPlayer",
+      { id:"aza1", owner:"azalea", name:"シジル・焦熱", lv:1, type:"法術", count:1, target:"enemyOrPlayer", portraitArt:true, cropPos:"50% 10%",
         text:"相手ユニット1体か相手プレイヤーに2ダメージ。手札から使うたび、このカードのダメージ+1。",
         fx:{ sigil:"aza1" } },
-      { id:"aza2", owner:"azalea", name:"シジル・治癒", lv:1, type:"法術", count:1, target:"allyOrPlayer",
+      { id:"aza2", owner:"azalea", name:"シジル・治癒", lv:1, type:"法術", count:1, target:"allyOrPlayer", portraitArt:true, cropPos:"50% 35%",
         text:"味方1体かプレイヤーを4回復。手札から使うたび、回復量+1。",
         fx:{ sigil:"aza2" } },
-      { id:"aza3", owner:"azalea", name:"シジル・鼓舞", lv:1, type:"法術", count:1,
+      { id:"aza3", owner:"azalea", name:"シジル・鼓舞", lv:1, type:"法術", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"鼓舞+1/+1。手札から使うたび、さらに+1/+1。",
         fx:{ sigil:"aza3" } },
-      { id:"aza4", owner:"azalea", name:"天上の署名", lv:2, type:"法術", count:1, haste:true,
+      { id:"aza4", owner:"azalea", name:"天上の署名", lv:2, type:"法術", count:1, haste:true, portraitArt:true, cropPos:"45% 18%",
         text:"瞬発。カードを1枚ドローする。その後、シジルを選び、強化する。",
         fx:{ draw:1, chooseSigilEnhance:true } },
-      { id:"aza5", owner:"azalea", name:"変性意識", lv:2, type:"形態", count:1,
+      { id:"aza5", owner:"azalea", name:"変性意識", lv:2, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"化身。",
         fx:{ form:true, formStats:{ atk:2, hp:4 }, keshin:true } },
-      { id:"aza6", owner:"azalea", name:"ケイオスマジック", lv:3, type:"形態", count:1,
+      { id:"aza6", owner:"azalea", name:"ケイオスマジック", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 30%",
         text:"化身。自分のターン開始時、シジルをランダムに強化し、それを使用する。",
         fx:{ form:true, formStats:{ atk:3, hp:7 }, keshin:true, chaosForm:true } },
-      { id:"aza7", owner:"azalea", name:"意図のプログラム", lv:3, type:"法術", count:1,
+      { id:"aza7", owner:"azalea", name:"意図のプログラム", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 35%",
         text:"焦熱・治癒・鼓舞を、それぞれ1回ずつ使用する。",
         fx:{ sigilProgram:true } },
-      { id:"aza8", owner:"azalea", name:"天魔の魔女", lv:3, type:"覚醒", count:1,
+      { id:"aza8", owner:"azalea", name:"天魔の魔女", lv:3, type:"覚醒", count:1, portraitArt:true, cropPos:"55% 15%",
         text:"化身。このカード使用時、シジル全体を1回強化する。",
         fx:{ awaken:{ atk:1, hp:1 }, keshin:true, awakenSigils:true } },
       /* ミノリ（ミノタウロスの木こり娘：貫通＋永続攻撃バフ。Lv1×2 / Lv2×4（覚醒含む） / Lv3×2。
@@ -2646,17 +2646,12 @@
     SHIKI_MAP.melusine.img = MELUSINE_ART.base;
     SHIKI_MAP.melusine.imgAwk = MELUSINE_ART.mel6;
     ["mel1","mel2","mel3","mel4","mel5","mel6","mel7","mel8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = MELUSINE_ART[id]; });
-    /* アザレア専用絵9枚（512px WebP data URI。基準絵＋カード8枚） */
+    /* アザレア専用絵（基本絵は28dのGAME_ART[121]で後段差し替え。
+       カード8枚は縦長描き直し、Ver. 2026.12.31aで GAME_ART[129..136] へ差し替え） */
     var AZALEA_ART = {
       base: GAME_ART[57],
-      aza1: GAME_ART[58],
-      aza2: GAME_ART[59],
-      aza3: GAME_ART[60],
-      aza4: GAME_ART[61],
-      aza5: GAME_ART[62],
-      aza6: GAME_ART[63],
-      aza7: GAME_ART[64],
-      aza8: GAME_ART[65]
+      aza1: GAME_ART[129], aza2: GAME_ART[130], aza3: GAME_ART[131], aza4: GAME_ART[132],
+      aza5: GAME_ART[133], aza6: GAME_ART[134], aza7: GAME_ART[135], aza8: GAME_ART[136]
     };
     SHIKI_MAP.azalea.img = AZALEA_ART.base;
     SHIKI_MAP.azalea.imgAwk = AZALEA_ART.aza8;
@@ -3264,17 +3259,19 @@
     }
     function auraStyle(shiki){ return "--aura:" + auraColorOf(shiki) + ";"; }
 
-    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h） ============
+    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h／アザレア31a） ============
        パーツ分けしたレイヤーを支点で動かす待機アニメーション。詳細欄と
        カットインの大表示のみで使い、盤面・手札の小さいタイルは静止画。
        パーツは編成にいる対戦開始時か最初の大表示で遅延読み込みし、
        通常の初期表示・通信量を増やさない。本体artifactでは各 *_RIG_PARTS が
        埋め込み済みの場合も同じ経路で動く。動きの強さは試作の200%（本人の指定）。
+       アザレアだけ本人の指定で150%（Ver. 2026.12.31a）。
        表示されていないcanvas・非表示タブでは描画を止め、約30fpsに間引く。 */
     var RIG_DEFS = {
       kir6: { owner:"kirara", file:"./rig-kirara.js", global:"KIRARA_RIG_PARTS", w:1024, h:1536, label:"キララ「冥界デビュー」" },
       haz8: { owner:"hazel", file:"./rig-hazel.js", global:"HAZEL_RIG_PARTS", w:1280, h:1920, label:"ハーゼル「世界樹の名代」" },
-      pyr8: { owner:"pyra", file:"./rig-pyura.js", global:"PYURA_RIG_PARTS", w:1280, h:1920, label:"ピュラ「太陽の巫女」" }
+      pyr8: { owner:"pyra", file:"./rig-pyura.js", global:"PYURA_RIG_PARTS", w:1280, h:1920, label:"ピュラ「太陽の巫女」" },
+      aza8: { owner:"azalea", file:"./rig-azalea.js", global:"AZALEA_RIG_PARTS", w:1024, h:1536, label:"アザレア「天魔の魔女」" }
     };
     var rigState = {};
     Object.keys(RIG_DEFS).forEach(function(k){ rigState[k] = { loading:false, ready:false, failed:false, imgs:{} }; });
@@ -3342,13 +3339,13 @@
       rigLoop.raf = requestAnimationFrame(step);
     }
     function rigDrawer(ctx, parts, imgs){
-      return function(name, dx, dy, rot, alpha, sy){
+      return function(name, dx, dy, rot, alpha, sy, sx){
         var p = parts[name]; if(!p || !imgs[name]) return;
         var b = p.bbox, pv = p.pivot;
         ctx.save();
         ctx.globalAlpha = (alpha == null ? 1 : alpha);
         ctx.translate(pv[0]+dx, pv[1]+dy); ctx.rotate(rot||0);
-        if(sy) ctx.scale(1, sy);
+        if(sy || sx) ctx.scale(sx || 1, sy || 1);
         ctx.drawImage(imgs[name], b[0]-pv[0], b[1]-pv[1], b[2]-b[0], b[3]-b[1]);
         ctx.restore();
       };
@@ -3365,6 +3362,7 @@
       if(key === "kir6") drawKiraraRig(ctx, draw, t);
       else if(key === "haz8") drawHazelRig(ctx, draw, t);
       else if(key === "pyr8") drawPyuraRig(ctx, draw, t);
+      else if(key === "aza8") drawAzaleaRig(ctx, draw, t);
     }
     function drawKiraraRig(ctx, draw, t){
       var D = Math.PI/180, w = 2*Math.PI/3.6; /* 呼吸3.6秒周期（試作どおり） */
@@ -3468,6 +3466,75 @@
         ctx.translate(fx, fy); ctx.rotate(fph*7 + j);
         ctx.fillStyle = fcols[j%4];
         ctx.beginPath(); ctx.ellipse(0, 0, fsz/2, fsz*0.21, 0, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+    }
+    /* アザレア「天魔の魔女」：上下ふわふわ浮遊を軸に、後ろ髪・裾・赤リボン・
+       髪リボン・6色の玉が周期と位相をずらしてバラバラに動く。腰回りと頭の
+       平行移動は体の浮遊に完全追従（頭の傾きだけ別周期、支点は首の付け根。
+       腕の支点は肩で、内部倍率は試作どおり）。満月発光、花びら（下端まで
+       落ち切る）と光粒（上端まで昇り切る）。動きは試作 azalea-rig-full.html の
+       frame() が正。強さは本人の指定でこの子だけ150%（他リグは200%）。 */
+    function drawAzaleaRig(ctx, draw, t){
+      var D = Math.PI/180, S = 1.5, TAU = 2*Math.PI;
+      draw("bg", 0, 0, 0);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      draw("moon_glow", 0, 0, 0, 0.07+0.05*Math.sin(TAU/7.0*t));
+      ctx.restore();
+      var fl = 6*Math.sin(TAU/4.8*t)*S; /* body float */
+      draw("back_hair_left", -4*Math.sin(TAU/6.1*t-1.2)*S, 5*Math.sin(TAU/6.1*t-1.2)*S, 0.5*D*Math.sin(TAU/6.1*t-1.2)*S);
+      draw("back_hair_right", 4*Math.sin(TAU/5.3*t-2.0)*S, 5*Math.sin(TAU/5.3*t-2.0)*S, -0.5*D*Math.sin(TAU/5.3*t-2.0)*S);
+      draw("skirt", -3*Math.sin(TAU/5.7*t-0.8)*S, 5*Math.sin(TAU/5.7*t-0.8)*S, 0.45*D*Math.sin(TAU/5.7*t-0.8)*S);
+      draw("skirt_waist", 0, fl, 0); /* 腰回りは体と一緒に浮く */
+      draw("ribbon_left", -5*Math.sin(TAU/4.3*t-1.7)*S, 6*Math.sin(TAU/4.3*t-1.7)*S, 0.8*D*Math.sin(TAU/4.3*t-1.7)*S);
+      draw("ribbon_right", 5*Math.sin(TAU/4.9*t-2.6)*S, 6*Math.sin(TAU/4.9*t-2.6)*S, -0.8*D*Math.sin(TAU/4.9*t-2.6)*S);
+      draw("body", 0, fl, 0);
+      draw("arm_raised", 0, fl+0.9*Math.sin(TAU/4.8*t-0.5)*S, 0.45*D*Math.sin(TAU/6.4*t-0.5)*S); /* 体追従+小さい遅れ、試作内部で150%相当の倍率を維持 */
+      draw("ribbon_hair", 4*Math.sin(TAU/3.9*t-0.6)*S, 4*Math.sin(TAU/3.9*t-0.6)*S, 0.9*D*Math.sin(TAU/3.9*t-0.6)*S);
+      draw("head", 0, fl, 0.55*D*Math.sin(TAU/5.6*t-0.35)*S); /* 平行移動は体と完全追従、傾きだけ別周期 */
+      var orbs = [
+        ["orb_purple",3.4,0.0,7], ["orb_red",4.1,1.3,8], ["orb_yellow",3.7,2.4,7],
+        ["orb_green",4.6,0.7,8], ["orb_blue",3.9,3.1,7], ["orb_orange",4.4,1.9,8]
+      ];
+      orbs.forEach(function(o){
+        var T = o[1], ph = o[2];
+        var dy = o[3]*Math.sin(TAU/T*t-ph)*S;
+        var dx = 3*Math.sin(TAU/(T*1.37)*t-ph*1.7)*S;
+        var glow = 0.16+0.14*Math.sin(TAU/(T*0.83)*t-ph-1.1);
+        if(glow > 0.02){
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          draw(o[0], dx, dy, 0, glow, 1.28, 1.28);
+          ctx.restore();
+        }
+        var sc = 1+0.015*Math.sin(TAU/(T*0.83)*t-ph)*S;
+        draw(o[0], dx, dy, 0, 1, sc, sc);
+      });
+      /* 花びら14枚（試作のCSSアニメーションをcanvasで再現。下端まで落ち切る） */
+      var pcols = ["#e8d8ff","#ffb8d8","#c9a8ff","#fff0f8"];
+      for(var i=0;i<14;i++){
+        var dur = 8 + ((i*37)%70)/10, ph2 = ((t/dur) + i*0.618) % 1;
+        var sz = (7 + ((i*29)%90)/10) * 2.6;
+        var x = (3 + ((i*53.7)%94))/100*1024 + Math.sin(ph2*Math.PI*2 + i)*30;
+        var y = -80 + ph2*1700;
+        ctx.save();
+        ctx.globalAlpha = ph2 < 0.06 ? (ph2/0.06)*0.85 : 0.82;
+        ctx.translate(x, y); ctx.rotate(ph2*7 + i);
+        ctx.fillStyle = pcols[i%4];
+        ctx.beginPath(); ctx.ellipse(0, 0, sz/2, sz*0.31, 0, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+      /* 光粒16個（上端まで昇り切る） */
+      var scols = ["#d8c8ff","#a8d8ff","#ffe9a8","#ffb8e0"];
+      for(var j=0;j<16;j++){
+        var sdur = 6 + ((j*41)%60)/10, sph = ((t/sdur) + j*0.618) % 1;
+        var ssz = (3 + ((j*23)%40)/10) * 2.6;
+        var sx2 = (3 + ((j*47.3)%94))/100*1024 + Math.sin(sph*Math.PI*2 + j*1.7)*20;
+        var sy2 = 1600 - sph*1700;
+        ctx.save();
+        ctx.globalAlpha = sph < 0.05 ? (sph/0.05)*0.9 : 0.87;
+        ctx.shadowColor = "rgba(200,180,255,.8)"; ctx.shadowBlur = 14;
+        ctx.fillStyle = scols[j%4];
+        ctx.beginPath(); ctx.arc(sx2, sy2, ssz/2, 0, 2*Math.PI); ctx.fill();
         ctx.restore();
       }
     }
