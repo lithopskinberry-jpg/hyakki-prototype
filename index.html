@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.30a";
+      window.GAME_VERSION = "Ver. 2026.12.30b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2564,26 +2564,26 @@
       { id:"kir8", owner:"kirara", name:"デコ盛りデスサイズ", lv:3, type:"形態", count:1,
         text:"気絶させた相手ユニット1体につき攻撃+1。", fx:{ form:true, formStats:{ atk:2, hp:6 }, formAtkPerStun:true } },
       /* リリアン（夢魔：悪夢と夢郷。Lv1×3 / Lv2×2（覚醒含む） / Lv3×3。ゆめうつつ・夢みたあとでともLv3（28bで本人の指示により戻した。レベルごとの枚数に決まりはない）。
-         絵は立ち絵（縦長、28cで差し替え）と「夢みたあとで」のみ。他カードは立ち絵フォールバック） */
-      { id:"lil1", owner:"lilian", name:"甘い囁き", lv:1, type:"夢郷", count:1, portraitArt:true,
+         絵は立ち絵＋8枚すべて確定絵（30bで残り7枚組み込み、lil8は「秋波を送る」に改名） */
+      { id:"lil1", owner:"lilian", name:"甘い囁き", lv:1, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"相手ターン終了時、相手デッキのカード1枚に悪夢を付ける。",
         fx:{ yumegou:{ durability:4, persistent:{ timing:"foeTurnEnd", effect:{ nightmare:1 } } } } },
-      { id:"lil2", owner:"lilian", name:"誘惑", lv:1, type:"戦闘", count:1, portraitArt:true,
+      { id:"lil2", owner:"lilian", name:"誘惑", lv:1, type:"戦闘", count:1, portraitArt:true, cropPos:"60% 15%",
         text:"誘発：相手が悪夢を引いたとき、瞬発を得て、このカードを使用する。",
         fx:{ battleBuff:{ atk:1 }, buffSelf:{ shield:1 }, nightmareTrigger:true } },
-      { id:"lil3", owner:"lilian", name:"まどろみ", lv:1, type:"法術", count:1, target:"enemy1", portraitArt:true,
+      { id:"lil3", owner:"lilian", name:"まどろみ", lv:1, type:"法術", count:1, target:"enemy1", portraitArt:true, cropPos:"50% 20%",
         text:"相手ユニット1体に攻撃-2/体力0。相手デッキのカード3枚に悪夢を付ける。", fx:{ lilianMadoromi:true } },
-      { id:"lil4", owner:"lilian", name:"永遠に葬れ", lv:2, type:"夢郷", count:1, portraitArt:true,
+      { id:"lil4", owner:"lilian", name:"永遠に葬れ", lv:2, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"自分のターン終了時、相手デッキのカード1枚に悪夢を付ける。悪夢を引いたとき、そのユニットは気絶する。",
         fx:{ yumegou:{ durability:6, nightmareStun:true, persistent:{ timing:"ownerTurnEnd", effect:{ nightmare:1 } } } } },
-      { id:"lil5", owner:"lilian", name:"ゆめうつつ", lv:3, type:"形態", count:1, portraitArt:true,
+      { id:"lil5", owner:"lilian", name:"ゆめうつつ", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 30%",
         text:"入場時、相手デッキの悪夢1枚につき攻撃+1/体力+1。", fx:{ form:true, formStats:{ atk:3, hp:5 }, formNightmareStats:true } },
-      { id:"lil6", owner:"lilian", name:"甘美な添い寝", lv:2, type:"覚醒", count:1, portraitArt:true,
+      { id:"lil6", owner:"lilian", name:"甘美な添い寝", lv:2, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"相手ターン終了時、また相手プレイヤーにダメージを与えたとき、相手デッキのカード1枚に悪夢を付ける。",
         fx:{ awaken:{ atk:1, hp:1 } } },
       { id:"lil7", owner:"lilian", name:"夢みたあとで", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"相手デッキのカード3枚に悪夢を付ける。相手デッキの悪夢の数だけプレイヤーを回復。", fx:{ lilianYumemita:true } },
-      { id:"lil8", owner:"lilian", name:"据え膳食わぬは", lv:3, type:"形態", count:1, portraitArt:true,
+      { id:"lil8", owner:"lilian", name:"秋波を送る", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 20%",
         text:"入場時と自分のターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
         fx:{ form:true, formStats:{ atk:4, hp:8 }, formSuezen:true } },
       /* エレイン（湖の妖精：夢郷サポート。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
@@ -2710,12 +2710,14 @@
     SHIKI_MAP.kirara.imgAwk = KIRARA_ART.kir6;
     ["kir1","kir2","kir3","kir4","kir5","kir6","kir7","kir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = KIRARA_ART[id]; });
     /* リリアン立ち絵（28cで差し替え。1104×1824を512×846 WebP化、2:3より少し縦長）＋
-       「夢みたあとで」カード絵（28c）。他カードは立ち絵フォールバック */
-    var LILIAN_ART = { base: GAME_ART[116], lil7: GAME_ART[115] };
+       カード絵8枚すべて（「夢みたあとで」は28c、残り7枚は30b確定セット。512px WebP）。
+       覚醒立ち絵は「甘美な添い寝」（lil6）の絵 */
+    var LILIAN_ART = { base: GAME_ART[116],
+      lil1: GAME_ART[122], lil2: GAME_ART[123], lil3: GAME_ART[124], lil4: GAME_ART[125],
+      lil5: GAME_ART[126], lil6: GAME_ART[127], lil7: GAME_ART[115], lil8: GAME_ART[128] };
     SHIKI_MAP.lilian.img = LILIAN_ART.base;
-    SHIKI_MAP.lilian.imgAwk = LILIAN_ART.base;
-    ["lil1","lil2","lil3","lil4","lil5","lil6","lil8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LILIAN_ART.base; });
-    if(CARD_MAP.lil7) CARD_MAP.lil7.img = LILIAN_ART.lil7;
+    SHIKI_MAP.lilian.imgAwk = LILIAN_ART.lil6;
+    ["lil1","lil2","lil3","lil4","lil5","lil6","lil7","lil8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LILIAN_ART[id]; });
     /* エレイン立ち絵＋「湖面の加護」（28c、縦長2:3）。他カード・覚醒表示は立ち絵フォールバック */
     var ELAINE_ART = { base: GAME_ART[112], ele2: GAME_ART[113] };
     SHIKI_MAP.elaine.img = ELAINE_ART.base;
@@ -4437,7 +4439,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       nightmareTriggerBusy = false;
       return true;
     }
-    /* カードを引いたときの悪夢解決。opts.forced は据え膳食わぬはの強制ドローで、
+    /* カードを引いたときの悪夢解決。opts.forced は秋波を送るの強制ドローで、
        気絶中ユニットのカードなら気絶時限+1もここで扱う。 */
     function onCardDrawn(side, inst, opts){
       if(!S || S.winner || !side || !inst || !(inst.nightmare>0)) return;
@@ -4453,7 +4455,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(unit.downed){
           if(opts && opts.forced){
             unit.stun = (unit.stun||0) + 1;
-            log("据え膳食わぬは：気絶中の"+unitName+"の気絶時限が+1された（時限"+unit.stun+"）。", "dmg");
+            log("秋波を送る：気絶中の"+unitName+"の気絶時限が+1された（時限"+unit.stun+"）。", "dmg");
           }
         } else {
           var hasBanish = !!(foe && foe.yumegou && foe.yumegou.some(function(y){
@@ -4470,7 +4472,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       if(!S.winner) tryNightmareTrigger(side);
     }
-    /* 据え膳食わぬは：相手は悪夢が付与されたカードを1枚引く（ランダム）。
+    /* 秋波を送る：相手は悪夢が付与されたカードを1枚引く（ランダム）。
        相手デッキに悪夢カードが無い／手札が上限のときは何も起きない。 */
     function suezenForceDraw(side){
       if(!S || S.winner) return;
@@ -4479,14 +4481,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var foe = S[foeKey(side.key)];
       var cands = [];
       foe.deck.forEach(function(c, i){ if(c.nightmare>0) cands.push(i); });
-      if(cands.length===0){ log("据え膳食わぬは："+sideName(foe.key)+"のデッキに悪夢のカードがない。"); return; }
-      if(foe.hand.length>=HAND_LIMIT){ log("据え膳食わぬは："+sideName(foe.key)+"は手札が上限のため引けない。"); return; }
+      if(cands.length===0){ log("秋波を送る："+sideName(foe.key)+"のデッキに悪夢のカードがない。"); return; }
+      if(foe.hand.length>=HAND_LIMIT){ log("秋波を送る："+sideName(foe.key)+"は手札が上限のため引けない。"); return; }
       var pickIdx = cands[Math.floor(Math.random()*cands.length)];
       var drawn = foe.deck.splice(pickIdx, 1)[0];
       foe.hand.push(drawn);
       if(foe.key==="player") markJustDrawn(drawn);
       sortHand(foe);
-      log("据え膳食わぬは："+sideName(foe.key)+"は悪夢の付いたカードを引かされた。", "dmg", "lil8");
+      log("秋波を送る："+sideName(foe.key)+"は悪夢の付いたカードを引かされた。", "dmg", "lil8");
       onCardDrawn(foe, drawn, { forced:true });
     }
     /* 覚醒リリアン「甘美な添い寝」：相手ターン終了時の自動付与エントリ。
@@ -4772,7 +4774,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           startLibraRedraw(side, 1, "大図書館の主");
         }
       }});
-      entries.push({ sideKey:key, order:55, label:"据え膳食わぬは", run:function(){ suezenForceDraw(side); }});
+      entries.push({ sideKey:key, order:55, label:"秋波を送る", run:function(){ suezenForceDraw(side); }});
       entries.push({ sideKey:key, order:60, label:"化身", run:function(){
         side.keshinUsedThisTurn = false;
         side.sigilUsedThisTurn = {};
@@ -5596,7 +5598,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         log(defOf(owner).name+"は「"+card.name+"」になった。", "good", card.id);
         /* ハーゼルの形態は入場時（形態カード使用時）にも回復が発動する */
         if(fx.formHeal) hazelFormHeal(side);
-        /* 据え膳食わぬは：入場時にも相手に悪夢カードを引かせる */
+        /* 秋波を送る：入場時にも相手に悪夢カードを引かせる */
         if(fx.formSuezen && !S.winner) suezenForceDraw(side);
       }
       // 覚醒：永続強化（気絶しても残る）。立ち絵も覚醒絵に置き換わる。
