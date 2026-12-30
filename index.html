@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.28d";
+      window.GAME_VERSION = "Ver. 2026.12.30a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -886,11 +886,30 @@
       }
       .slot .stun-overlay svg{ max-height:120px; }
       .slot .stun-num{ font-size:2.3rem; }
-      /* 気絶以外の時限（守護妖精など）：小さな時計バッジをタイル右上に。気絶の大きな砂時計と区別する */
-      .timer-badge{ position:absolute; top:3px; right:3px; z-index:7; display:flex; align-items:center; gap:1px;
+      /* 気絶以外の時限（守護妖精など）：小さな時計バッジ。気絶の大きな砂時計と区別する。
+         上欄（名前＋Lv表示）と被らないよう、Lvピルの下（右側・上欄の下）に置く（30a） */
+      .timer-badge{ position:absolute; top:30px; right:3px; z-index:7; display:flex; align-items:center; gap:1px;
         background:rgba(24,20,48,.82); border:1.5px solid #cdbcf5; border-radius:99px; padding:1px 5px 1px 3px;
         color:#fff; font-size:.62rem; font-weight:900; line-height:1.2; pointer-events:none; }
       .timer-badge svg{ width:11px; height:11px; }
+      .slot .timer-badge{ top:36px; }
+      /* 水底の封印中（30a）：タイル全体に鎖の×と中央の錠前を重ね、一目で分かるようにする。
+         既存の「封印中」チップは併用する。名前・Lv・スタッツ（z-index:6）より下に置く */
+      .seal-overlay{ position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden;
+        background:rgba(16,24,64,.34); }
+      .seal-chain{ position:absolute; left:-18%; right:-18%; top:50%; height:13px;
+        transform:translateY(-50%) rotate(30deg);
+        border-top:3px solid #9fb0d8; border-bottom:3px solid #9fb0d8;
+        background:repeating-linear-gradient(90deg, rgba(207,216,242,.95) 0 5px, rgba(42,51,88,.95) 5px 8px, transparent 8px 14px);
+        box-shadow:0 2px 6px rgba(0,0,0,.65); }
+      .seal-chain-b{ transform:translateY(-50%) rotate(-30deg); }
+      .seal-lock{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+        width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        background:rgba(18,22,52,.88); border:2px solid #cfd8f2; box-shadow:0 2px 8px rgba(0,0,0,.7); }
+      .seal-lock svg{ width:19px; height:19px; }
+      .slot .seal-lock{ width:42px; height:42px; }
+      .slot .seal-lock svg{ width:24px; height:24px; }
+      .shiki.sealed .p-art img.p-img, .shiki.sealed .p-art .p-kanji{ filter:grayscale(.55) brightness(.72); }
       @keyframes formFloat{
         0%,100%{ transform:translateY(1.5px); }
         50%{ transform:translateY(-2.5px); }
@@ -1195,7 +1214,7 @@
          全領域を固定寸法グリッドで割り、枚数・警告文・ボタン有効/無効が変わっても
          要素の高さ・位置が動かないようにする。ステータスは1行固定（nowrap＋省略）、
          ボタンは固定幅・固定高さ。左=ユニット一覧／中央上=表示中ユニットのカード8種／
-         中央下=編成4体の投入カード／右=表示中ユニット詳細。 */
+         中央下=編成4体の切り替えボタン（カード絵は出さない・30a）／右=表示中ユニット詳細。 */
       #cardDetailOverlay{ z-index:90; }
       .deck-overlay{ z-index:85; /* タイトル(80)より手前 */ background:linear-gradient(180deg,var(--bg),var(--bg2)); padding:6px; }
       .deck-sheet{
@@ -1237,23 +1256,23 @@
       .deck-unit-row .du-badge.in{ background:var(--good); color:#fff; }
       .deck-unit-row .du-badge.out{ background:var(--slot, rgba(0,0,0,.15)); color:var(--ink-dim); border:1px solid var(--line); }
       /* 中央：上=カード8種、下=編成4体 */
-      .deck-center{ display:grid; grid-template-rows:minmax(0,1fr) 110px; gap:6px; min-width:0; min-height:0; }
+      .deck-center{ display:grid; grid-template-rows:minmax(0,1fr) 52px; gap:6px; min-width:0; min-height:0; }
       .deck-cards{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:6px; min-height:0; }
       .deck-card{
-        display:grid; grid-template-rows:66px 19px 15px 32px; gap:2px; padding:5px;
+        display:grid; grid-template-rows:92px 19px 15px 32px; gap:2px; padding:5px;
         border:2px solid var(--line); border-radius:11px; background:var(--cardface, var(--panel)); cursor:pointer; overflow:hidden;
       }
       .deck-card.awakening{ border-color:#ffd75e; box-shadow:0 0 0 2px rgba(255,190,40,.5), 0 0 12px 2px rgba(255,190,40,.55); }
       .deck-card.zero .dc-img{ opacity:.38; filter:grayscale(.6); }
-      .deck-card .dc-img{ width:100%; height:66px; object-fit:cover; object-position:top; border-radius:7px; background:rgba(0,0,0,.3); display:block; }
-      .deck-card .dc-kanji{ width:100%; height:66px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:900; color:#fff; }
+      .deck-card .dc-img{ width:100%; height:92px; object-fit:cover; object-position:top; border-radius:7px; background:rgba(0,0,0,.3); display:block; }
+      .deck-card .dc-kanji{ width:100%; height:92px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:900; color:#fff; }
       .deck-card .dc-name{ font-weight:900; font-size:.86rem; line-height:19px; height:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .deck-card .dc-sub{ font-size:.7rem; color:var(--ink-dim); font-weight:800; line-height:15px; height:15px; white-space:nowrap; overflow:hidden; }
       .deck-card .dc-ctrl{ display:grid; grid-template-columns:48px 30px 48px; gap:4px; justify-content:center; align-items:center; height:32px; }
       .deck-card .dc-btn{ width:48px; height:32px; border-radius:8px; font-size:1.1rem; font-weight:900; line-height:1; padding:0; }
       .deck-card .dc-btn:disabled{ opacity:.32; }
       .deck-card .dc-num{ width:30px; text-align:center; font-weight:900; font-size:1.1rem; font-variant-numeric:tabular-nums; }
-      .deck-team{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; height:110px; }
+      .deck-team{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; height:52px; }
       .deck-team-col{
         display:grid; grid-template-rows:20px minmax(0,1fr); gap:3px; padding:4px 6px;
         border:2px solid var(--line); border-radius:10px; background:var(--panel2); overflow:hidden; cursor:pointer;
@@ -1265,15 +1284,10 @@
       .deck-team-col .dt-count{ font-variant-numeric:tabular-nums; flex:0 0 auto; margin-left:4px; }
       .deck-team-col .dt-count.ok{ color:var(--good); }
       .deck-team-col .dt-count.ng{ color:var(--bad); }
-      .deck-team-col .dt-minis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,36px); gap:3px; }
-      .deck-mini{ position:relative; height:36px; border-radius:6px; overflow:hidden; background:rgba(0,0,0,.18); }
-      .deck-mini img{ width:100%; height:36px; object-fit:cover; object-position:top; display:block; }
-      .deck-mini.zero img{ opacity:.25; filter:grayscale(.7); }
-      .deck-mini.awakening{ box-shadow:inset 0 0 0 2px #ffd75e; }
-      .deck-mini .dm-num{
-        position:absolute; right:1px; bottom:1px; min-width:16px; height:16px; line-height:16px; text-align:center;
-        background:rgba(0,0,0,.72); color:#fff; font-size:.66rem; font-weight:900; border-radius:5px; padding:0 3px;
-      }
+      /* 中央下の切り替えボタンは名前・枚数・攻/HPだけ（カード絵サムネイルなし・30a） */
+      .deck-team-col .dt-sub{ font-size:.68rem; color:var(--ink-dim); font-weight:800; line-height:16px; height:16px;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+      .deck-team-col.viewing .dt-sub{ color:var(--gold); }
       /* 右：表示中ユニット */
       .deck-unit-panel{
         display:grid; grid-template-rows:196px 24px 20px minmax(0,1fr) 20px 44px; gap:4px;
@@ -1942,13 +1956,10 @@
       /* 6. 覚醒の「+」表示 */
       .bmod-plus b{ font-size:.92rem; letter-spacing:-.02em; }
       .cdp-art .bmod-plus b, .detail-art .bmod-plus b{ font-size:1.15rem; }
-      .dc-img-wrap{ position:relative; height:66px; border-radius:7px; overflow:hidden; }
-      .dc-img-wrap .dc-img, .dc-img-wrap .dc-kanji{ height:66px; }
+      .dc-img-wrap{ position:relative; height:92px; border-radius:7px; overflow:hidden; }
+      .dc-img-wrap .dc-img, .dc-img-wrap .dc-kanji{ height:92px; }
       .dc-img-wrap .bmod{ width:27px; height:27px; bottom:2px; }
       .dc-img-wrap .bmod b{ font-size:.82rem; }
-      .deck-mini .dm-awk{ position:absolute; left:1px; bottom:1px; z-index:2;
-        background:rgba(90,60,0,.82); color:#ffd75e; font-size:.58rem; font-weight:900;
-        border-radius:5px; padding:0 3px; line-height:1.5; white-space:nowrap; }
       /* 7. 対象選択中：対象でないユニット／本体を暗く、手札は枠とバッジで示す（明暗=使用可否は維持） */
       .slot.not-target{ opacity:.38; filter:grayscale(.6) brightness(.72); }
       .statusbar.not-target-body{ opacity:.5; filter:grayscale(.5) brightness(.8); }
@@ -2052,7 +2063,6 @@
         box-shadow:none;
         filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 1.8px var(--gold));
       }
-      .deck-mini.yumegou{ clip-path:var(--yg-wave); box-shadow:inset 0 0 8px rgba(96,88,150,.5); }
       /* 詳細・相手通知・カットイン：絵を波縁に */
       .detail-art.yumegou-art, .cdp-art.yumegou-art{
         border:none; border-radius:0; clip-path:var(--yg-wave);
@@ -2598,7 +2608,7 @@
         fx:{ yumegou:{ durability:5, seal:true } } },
       { id:"ele8", owner:"elaine", name:"アヴァロン", lv:3, type:"夢郷", count:1, portraitArt:true,
         text:"プレイヤーの体力は1未満にならない。",
-        fx:{ yumegou:{ durability:5, avalon:true } } },
+        fx:{ yumegou:{ durability:10, avalon:true } } },
       /* モリガンの能力で得られる生成カード */
       { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, token:true, img:GAME_ART[37],
         text:"モリガンに永続的に攻撃+1/体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
@@ -2991,27 +3001,21 @@
       Array.prototype.forEach.call(cardsEl.querySelectorAll("[data-card]"), function(row){
         row.addEventListener("click", function(){ showDeckCardDetail(row.getAttribute("data-card")); });
       });
-      /* 中央下：編成4体それぞれの x/8 と投入カード（4体未満は空枠を固定表示） */
+      /* 中央下：編成4体の切り替えボタン（名前・x/8・攻/HPのみ。カード絵は出さない・30a。
+         4体未満は空枠を固定表示） */
       var teamEl = document.getElementById("deckTeam");
       var teamHtml = "";
       for(var t=0;t<DECK_TEAM_SIZE;t++){
         var tid = deckEditTeam[t];
         if(!tid){
-          teamHtml += '<div class="deck-team-col empty"><div>空き枠<br>編成は4体必要</div></div>';
+          teamHtml += '<div class="deck-team-col empty"><div>空き枠（編成は4体必要）</div></div>';
           continue;
         }
         var tsh = SHIKI_MAP[tid];
-        var minis = buildableCardsOf(tid).map(function(c){
-          var n = deckEditCounts[c.id] || 0;
-          return '<div class="deck-mini'+(n===0?" zero":"")+(c.type==="覚醒"?" awakening":"")+(c.type==="夢郷"?" yumegou":"")+'" data-mini="'+c.id+'" title="'+esc(c.name)+'">' +
-            (c.img ? '<img src="'+c.img+'" alt=""'+cropStyle(c)+'>' : '') +
-            (c.type==="覚醒" && c.fx && c.fx.awaken ? '<span class="dm-awk">+'+(c.fx.awaken.atk||0)+'/+'+(c.fx.awaken.hp||0)+'</span>' : '') +
-            '<span class="dm-num">×'+n+'</span></div>';
-        }).join("");
-        teamHtml += '<div class="deck-team-col'+(tid===deckViewUnit?" viewing":"")+'" data-team-unit="'+tid+'">' +
+        teamHtml += '<div class="deck-team-col'+(tid===deckViewUnit?" viewing":"")+'" data-team-unit="'+tid+'" role="button" aria-label="'+esc(tsh.name)+'のカードを表示">' +
           '<div class="dt-head"><span class="dt-name">'+esc(tsh.name)+'</span>' +
           '<span class="dt-count '+((per[tid]||0)===8?"ok":"ng")+'">'+(per[tid]||0)+'／8枚</span></div>' +
-          '<div class="dt-minis">'+minis+'</div></div>';
+          '<div class="dt-sub">攻'+tsh.atk+'／HP'+tsh.hp+(tid===deckViewUnit ? '・表示中' : '・タップで表示')+'</div></div>';
       }
       teamEl.innerHTML = teamHtml;
       Array.prototype.forEach.call(teamEl.querySelectorAll("[data-team-unit]"), function(col){
@@ -3019,12 +3023,6 @@
           deckViewUnit = col.getAttribute("data-team-unit");
           deckNotice = null;
           renderDeckBuilder();
-        });
-      });
-      Array.prototype.forEach.call(teamEl.querySelectorAll("[data-mini]"), function(mini){
-        mini.addEventListener("click", function(e){
-          e.stopPropagation();
-          showDeckCardDetail(mini.getAttribute("data-mini"));
         });
       });
       /* 右：表示中ユニット（立ち絵・名前・攻/HP・固有能力・編成入替） */
@@ -6372,6 +6370,17 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="#cdbcf5" stroke-width="2.4"/><path d="M12 8v5l3.5 2M9 2.5h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' +
         s.formTimer + '</span>';
     }
+    /* 水底の封印中：鎖の×＋錠前をタイルに重ねる（「封印中」チップと併用・30a） */
+    function sealOverlayHtml(sideKey, s){
+      if(!s || !isSealedUnit(S[sideKey], s)) return "";
+      return '<div class="seal-overlay" aria-hidden="true">' +
+        '<span class="seal-chain"></span><span class="seal-chain seal-chain-b"></span>' +
+        '<span class="seal-lock"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="#cfd8f2" stroke-width="2.4"/>' +
+        '<rect x="5" y="10" width="14" height="10" rx="2" fill="#cfd8f2"/>' +
+        '<circle cx="12" cy="14.5" r="1.8" fill="#1b2148"/><path d="M12 15.5v2.4" stroke="#1b2148" stroke-width="1.8" stroke-linecap="round"/>' +
+        '</svg></span></div>';
+    }
     function stunOverlayHtml(s){
       if(!s.downed) return "";
       var n = s.stun;
@@ -6425,7 +6434,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     function shikiTileHtml(sideKey, s){
       var d = defOf(s);
       var isBattle = S[sideKey].battle===s.id;
-      var cls = "shiki" + (s.lv<1?" no-level":"") + (s.downed?" downed":"") + (isBattle?" inbattle":"") + auraCls(s);
+      var sealed = isSealedUnit(S[sideKey], s);
+      var cls = "shiki" + (s.lv<1?" no-level":"") + (s.downed?" downed":"") + (isBattle?" inbattle":"") + (sealed?" sealed":"") + auraCls(s);
       if(selected && selected.kind==="shiki" && selected.side===sideKey && selected.id===s.id) cls += " sel";
       if(sideKey==="player" && S.phase==="main" && !busy && canSortie("player", s.id).ok) cls += " sortie-ready";
       var isLvupReady = false;
@@ -6446,8 +6456,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '')+(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+'">' +
-        '<div class="p-art" style="'+artStyle+'">'+artInner+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
+      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '') +(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+(sealed ? ' 水底の封印中' : '')+'">' +
+        '<div class="p-art" style="'+artStyle+'">'+artInner+sealOverlayHtml(sideKey, s)+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
         unitNameBarHtml(s, false) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:56px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
         unitStatsBarHtml(s) +
@@ -6466,7 +6476,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var art = artOf(s);
       var artStyle = 'background-color:'+d.color;
       var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
+      return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+sealOverlayHtml(sideKey, s)+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
         unitNameBarHtml(s, true) +
         '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:64px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
         unitStatsBarHtml(s) +
