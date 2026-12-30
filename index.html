@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31a";
+      window.GAME_VERSION = "Ver. 2026.12.31b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2226,7 +2226,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「紡ぐ生命」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で12体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン・エレイン）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。エレインは湖の妖精で、夢郷を置くたび味方を守るサポート役です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは12体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
+          <li><b>あなたの式神：</b>デッキ構築で13体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン・エレイン・エイラ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。エレインは湖の妖精で、夢郷を置くたび味方を守るサポート役です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは13体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2315,7 +2315,7 @@
         <p class="title-sub">式神4体とソウル2個で奏でる、青燐の対戦</p>
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
-        <div class="title-foe"><span>相手AI：12体からランダムに4体（再戦ごとに引き直し）</span></div>
+        <div class="title-foe"><span>相手AI：13体からランダムに4体（再戦ごとに引き直し）</span></div>
         <div class="title-foe"><span>AIの強さ：</span><button class="btn" id="aiDiffWeak" type="button">弱</button><button class="btn" id="aiDiffMid" type="button">中</button><button class="btn" id="aiDiffStrong" type="button">強</button></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
@@ -2364,7 +2364,9 @@
         { id:"lilian", name:"リリアン", kanji:"夢", color:"#7a3a6e", atk:2, hp:5,
           passive:"相手プレイヤーにダメージを与えたとき、相手デッキのランダムなカード1枚に悪夢を付ける。" },
         { id:"elaine", name:"エレイン", kanji:"湖", color:"#3f7f8c", atk:1, hp:5,
-          passive:"夢郷を置くたび、味方ユニット全体に盾1。" }
+          passive:"夢郷を置くたび、味方ユニット全体に盾1。" },
+        { id:"eira", name:"エイラ", kanji:"薬", color:"#3d8b6d", atk:1, hp:6,
+          passive:"1ターンに1回、あなたが体力を回復したとき、ランダムな相手キャラ2体に1ダメージ。" }
       ]
     };
 
@@ -2609,6 +2611,28 @@
       { id:"ele8", owner:"elaine", name:"アヴァロン", lv:3, type:"夢郷", count:1, portraitArt:true,
         text:"プレイヤーの体力は1未満にならない。",
         fx:{ yumegou:{ durability:10, avalon:true } } },
+      /* エイラ（毒と薬：プレイヤー回復を攻撃に変える。Lv1×3 / Lv2×2 / Lv3×3。
+         絵はまだ無いので漢字タイル表示。カード文は本人のExcel原文） */
+      { id:"eir1", owner:"eira", name:"援助を", lv:1, type:"法術", count:1, haste:true,
+        text:"瞬発。双方のプレイヤーを3回復する。", fx:{ eiraAid:3 } },
+      { id:"eir2", owner:"eira", name:"薬草籠", lv:1, type:"夢郷", count:1,
+        text:"自分のターン開始時、プレイヤーを2回復する。",
+        fx:{ yumegou:{ durability:6, persistent:{ timing:"ownerTurnStart", effect:{ healPlayer:2 } } } } },
+      { id:"eir3", owner:"eira", name:"生命の保護を", lv:1, type:"法術", count:1, target:"ally",
+        text:"味方ユニット１体に根性を与え、戦闘区域に移動させる。", fx:{ eiraProtect:true } },
+      { id:"eir4", owner:"eira", name:"平穏を", lv:2, type:"法術", count:1, target:"unitOrPlayer",
+        text:"ユニット１体かプレイヤーを３回復する。その後、対象のユニットとプレイヤーすべてを３回復する。", fx:{ eiraPeace:3 } },
+      { id:"eir5", owner:"eira", name:"秘術の授与", lv:2, type:"法術", count:1,
+        text:"あなたは7回復する。プレイヤーの体力が10以下のとき、効果は倍になる。", fx:{ eiraSecret:7 } },
+      { id:"eir6", owner:"eira", name:"慈悲なる救済", lv:3, type:"覚醒", count:1,
+        text:"覚醒：あなたのターン中、あなたが体力を回復したとき、相手ユニット全体に１ダメージ。味方ユニットがダメージを受けたとき、その半分の値、あなたは回復する。",
+        fx:{ awaken:{ atk:1, hp:1 } } },
+      { id:"eir7", owner:"eira", name:"過剰摂取", lv:3, type:"形態", count:1,
+        text:"入場時、プレイヤーを3回復する。あなたが相手に与える回復効果は、「同量のダメージを与える」になる。",
+        fx:{ form:true, formStats:{ atk:3, hp:7 }, eiraOverdose:true } },
+      { id:"eir8", owner:"eira", name:"復活の薬草", lv:3, type:"法術", count:1,
+        text:"エイラを気絶させる。エイラを除く味方ユニットをすべて復活させる。このカード使用時、味方ユニットがエイラだけの場合、瞬発を得る。",
+        fx:{ eiraRevive:true } },
       /* モリガンの能力で得られる生成カード */
       { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, token:true, img:GAME_ART[37],
         text:"モリガンに永続的に攻撃+1/体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
@@ -3121,7 +3145,7 @@
     function makeSide(key){
       return {
         key:key, hp:25, maxHp:25, onibi:0, maxOnibi:2, playerShield:0, sortied:false, stunCount:0,
-        battle:null, hand:[], deck:buildDeck(key), yumegou:[], turns:0, levelUpsLeft:1, hasteUsed:false, haneUsedTotal:0, haneUsedThisTurn:false, karasuhaUsedTotal:0, lunaBattleHaste:false, lunaBattleFree:false,
+        battle:null, hand:[], deck:buildDeck(key), yumegou:[], turns:0, levelUpsLeft:1, hasteUsed:false, haneUsedTotal:0, haneUsedThisTurn:false, karasuhaUsedTotal:0, lunaBattleHaste:false, lunaBattleFree:false, eiraHealUsedTurn:false,
         sigilUp:{ aza1:0, aza2:0, aza3:0 }, kobi:0, keshinChance:0, keshinUsedThisTurn:false, sigilUsedThisTurn:{}, sigilAutoCountThisTurn:0,
         shiki: (key==="player" ? activeDeckTeam() : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
@@ -3208,6 +3232,11 @@
       if(card.fx && card.fx.libraHaste && side && libraCond(side)) return true;
       /* ルーナの能力：本体へ戦闘ダメージを与えたターンの間、彼女の戦闘カードは瞬発を得る */
       if(card.owner==="luna" && card.type==="戦闘" && side && side.lunaBattleHaste) return true;
+      /* 復活の薬草：味方ユニットがエイラだけ（他の味方が全員気絶中・レベルなし）の場合、瞬発を得る */
+      if(card.fx && card.fx.eiraRevive && side){
+        var eiraAlone = !side.shiki.some(function(s){ return s.id!=="eira" && aliveUnit(s); });
+        if(eiraAlone) return true;
+      }
       if(card.owner==="morrigan" && side){
         var m = getShiki(side, "morrigan");
         if(m && m.form){ var fc = CARD_MAP[m.form]; if(fc && fc.fx && fc.fx.formHaste) return true; }
@@ -3249,7 +3278,7 @@
     /* 縦長絵の正方形切り取り位置（カードごとのcropPos。顔・主題が切れない位置） */
     function cropStyle(c){ return (c && c.cropPos) ? ' style="object-position:'+c.cropPos+'"' : ""; }
     /* 形態・覚醒アニメーションの色（キャラごと。相手側は汎用の金） */
-    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0", lilian:"#e08ac8", elaine:"#7fd4c9" };
+    var AURA_COLORS = { hazel:"#8fd14f", pyra:"#ff7a2f", luna:"#bcd8ff", morrigan:"#d95f8e", melusine:"#5fd4e0", momono:"#ffe9a8", azalea:"#b78ae0", minori:"#e8a34e", libra:"#9a8ad0", kirara:"#ff7eb0", lilian:"#e08ac8", elaine:"#7fd4c9", eira:"#4fd8a8" };
     function auraColorOf(shiki){ return AURA_COLORS[shiki.id] || "#e0b34e"; }
     function auraCls(shiki){
       var c = "";
@@ -3738,9 +3767,7 @@
       if(id==="aza2"){
         healSource = "azalea";
         if(targetId==="__player__"){
-          var hpH = Math.min(side.maxHp - side.hp, v);
-          side.hp += hpH;
-          log(sideName(side.key)+"の本体が"+hpH+"回復（HP "+side.hp+"）。", "good");
+          var hpH = healPlayerAmount(side, v, side);
           healSource = null; return "本体を"+hpH+"回復";
         }
         if(targetId){
@@ -3751,17 +3778,13 @@
         /* 自動：プレイヤーHP半分以下ならプレイヤー優先→戦闘区域の味方（傷ついていれば）
            →プレイヤー→最も傷ついた味方。満タンへの空撃ちは避ける */
         if(side.hp * 2 <= side.maxHp && side.hp < side.maxHp){
-          var hpH2 = Math.min(side.maxHp - side.hp, v);
-          side.hp += hpH2;
-          log(sideName(side.key)+"の本体が"+hpH2+"回復（HP "+side.hp+"）。", "good");
+          var hpH2 = healPlayerAmount(side, v, side);
           healSource = null; return "本体を"+hpH2+"回復";
         }
         var ba = battleShiki(side);
         if(ba && aliveUnit(ba) && ba.cur < effMaxHp(ba)){ var baHealed = healShiki(side, ba, v); healSource = null; return defOf(ba).name+"を"+baHealed+"回復"; }
         if(side.hp < side.maxHp){
-          var hpH3 = Math.min(side.maxHp - side.hp, v);
-          side.hp += hpH3;
-          log(sideName(side.key)+"の本体が"+hpH3+"回復（HP "+side.hp+"）。", "good");
+          var hpH3 = healPlayerAmount(side, v, side);
           healSource = null; return "本体を"+hpH3+"回復";
         }
         var wounded = null, worstMiss = 0;
@@ -4418,9 +4441,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       healSource = y ? y.ownerId : null;
       if(eff.draw) drawCards(side, eff.draw, true);
       if(eff.healPlayer && !S.winner){
-        var yh = Math.min(side.maxHp - side.hp, eff.healPlayer);
-        side.hp += yh;
-        log(sideName(side.key)+"の本体が"+yh+"回復（HP "+side.hp+"）。", "good");
+        healPlayerAmount(side, eff.healPlayer, side);
       }
       if(eff.shieldPlayer && !S.winner){
         side.playerShield = Math.min(8, side.playerShield + eff.shieldPlayer);
@@ -4601,8 +4622,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         log("湖の貴婦人：夢郷を置いたので味方全員に盾2し、1回復する。", "good", "ele6");
         side.shiki.forEach(function(s){ if(aliveUnit(s)){ addShield(s, 2); healShiki(side, s, 1); } });
         side.playerShield = Math.min(8, side.playerShield + 2);
-        var eh = Math.min(side.maxHp - side.hp, 1); side.hp += eh;
-        log(sideName(side.key)+"の本体は盾2と"+eh+"回復（HP "+side.hp+"／盾"+side.playerShield+"）。", "good");
+        healPlayerAmount(side, 1, side, "湖の貴婦人");
+        log(sideName(side.key)+"の本体は盾2を得た（盾"+side.playerShield+"）。", "good");
       } else {
         log("エレインの能力：夢郷を置いたので味方ユニット全員に盾1。", "good");
         side.shiki.forEach(function(s){ if(aliveUnit(s)) addShield(s, 1); });
@@ -4615,8 +4636,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var n = 0;
       side.yumegou.forEach(function(y){ var sp = yumegouSpecOf(y.def); if(sp && sp.swordHeal) n += sp.swordHeal; });
       if(n<=0) return;
-      var healed = Math.min(side.maxHp - side.hp, n); side.hp += healed;
-      log("眠る聖剣：戦闘ダメージを与えたので"+sideName(side.key)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good", "ele4");
+      healPlayerAmount(side, n, side, "眠る聖剣");
     }
     function hasAvalon(side){
       return !!(side && side.yumegou && side.yumegou.some(function(y){
@@ -4804,6 +4824,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       });
       side.hasteUsed = false;
       side.haneUsedThisTurn = false;
+      S.player.eiraHealUsedTurn = false;
+      S.enemy.eiraHealUsedTurn = false;
       side.lunaBattleHaste = false;
       side.lunaBattleFree = false;
       if(isFirst && S.firstTurnActive && key===S.firstKey){ side.maxOnibi = 1; side.onibi = 1; }
@@ -4927,6 +4949,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       side.hp += healed;
       log(sideName(side.key)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
       momonoOverheal(side, null, amount - healed, true);
+      onPlayerHealed(side, healed);
       return healed;
     }
     /* 天翔ける一角：戦闘ダメージ分、モモノ以外の味方全員とプレイヤーを同時に回復 */
@@ -4991,9 +5014,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(kir.awakened) amt = 1;
       else if(sourceOwnerId==="kirara") amt = 1;
       if(amt<=0) return;
-      var healed = Math.min(side.maxHp - side.hp, amt);
-      side.hp += healed;
-      log("キララの能力："+sideName(attKey)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
+      healPlayerAmount(side, amt, side, "キララの能力");
       damagePlayer(S[foeKey(attKey)], amt, "キララの能力");
     }
     /* キララの弱体化（病みカワの呪い／冥界デビュー使用時）：
@@ -5032,6 +5053,70 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       finalizeStun(defSide.key, defSide, def, "kirara");
       return true;
     }
+    /* ============ エイラ（Ver. 2026.12.31b 毒と薬） ============
+       基本能力：1ターンに1回、プレイヤーが実際に体力を回復したとき、
+       ランダムな相手ユニット2体（重複なし、レベルなし・気絶中は対象外）に1ダメージ。
+       満タンで回復量0のときは誘発しない（ハーゼルの回復誘発と同じ慣習）。
+       覚醒「慈悲なる救済」は基本能力を置き換え：自分のターン中の回復で
+       相手ユニット全体に1ダメージ（回数制限なし）＋味方ユニットが実際に受けた
+       ダメージの半分（切り捨て、盾で防いだ分は数えない）だけプレイヤーが回復する。
+       エイラ自身が気絶したダメージでは半分回復は発動しない（気絶中は能力不発の約束）。
+       形態「過剰摂取」中、相手に与える回復効果（プレイヤー・ユニット問わず、
+       他ユニットのカード含む）は同量のダメージに置換される。 */
+    var eiraTriggerDepth = 0;
+    function eiraOf(side){ return side ? getShiki(side, "eira") : null; }
+    function eiraConversionActive(sourceSide){
+      var e = eiraOf(sourceSide);
+      return !!(e && e.lv>=1 && !e.downed && e.form==="eir7");
+    }
+    function onPlayerHealed(side, healed){
+      if(!(healed>0) || !S || S.winner || eiraTriggerDepth>=10) return;
+      var e = eiraOf(side);
+      if(!e || e.lv<1 || e.downed) return;
+      var foe = S[foeKey(side.key)];
+      eiraTriggerDepth++;
+      try{
+        if(e.awakened){
+          if(S.currentKey!==side.key) return;
+          var targets = foe.shiki.filter(function(u){ return aliveUnit(u); });
+          if(targets.length===0) return;
+          log("慈悲なる救済：回復したので相手ユニット全体に1ダメージ！", "dmg", "eir6");
+          targets.forEach(function(u){ if(aliveUnit(u)) damageShiki(side.key, foe, u, 1, { bulk:true }); });
+        } else {
+          if(side.eiraHealUsedTurn) return;
+          side.eiraHealUsedTurn = true;
+          var cands = foe.shiki.filter(function(u){ return aliveUnit(u); });
+          if(cands.length===0){ log("エイラの能力：回復したが、対象の相手ユニットがいない。"); return; }
+          var picks = shuffle(cands.slice()).slice(0, 2);
+          log("エイラの能力：回復したのでランダムな相手ユニット"+picks.length+"体に1ダメージ！", "dmg");
+          picks.forEach(function(u){ if(aliveUnit(u)) damageShiki(side.key, foe, u, 1, {}); });
+        }
+      } finally { eiraTriggerDepth--; }
+    }
+    /* プレイヤー回復の共通口。sourceSide が相手側で過剰摂取が有効ならダメージに置換。
+       戻り値は実際に回復した量（変換時は0）。 */
+    function healPlayerAmount(side, amount, sourceSide, label){
+      if(!side || !(amount>0) || (S && S.winner)) return 0;
+      if(sourceSide && sourceSide!==side && eiraConversionActive(sourceSide)){
+        log("過剰摂取：相手への回復"+amount+"は同量のダメージになる！", "dmg", "eir7");
+        damagePlayer(side, amount, "過剰摂取");
+        return 0;
+      }
+      var healed = Math.min(side.maxHp - side.hp, amount);
+      side.hp += healed;
+      log((label ? label+"：" : "")+sideName(side.key)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
+      onPlayerHealed(side, healed);
+      return healed;
+    }
+    /* 覚醒エイラ：味方ユニットが実際に受けたダメージの半分（切り捨て）だけ回復。
+       damageShiki の末尾から呼ばれる。 */
+    function eiraAwakenedHealOnDamage(targetSide, actualDamage){
+      if(!(actualDamage>=2) || !S || S.winner || eiraTriggerDepth>=10) return;
+      var e = eiraOf(targetSide);
+      if(!e || e.lv<1 || e.downed || !e.awakened) return;
+      var amt = Math.floor(actualDamage/2);
+      if(amt>0) healPlayerAmount(targetSide, amt, targetSide, "慈悲なる救済");
+    }
     function damagePlayer(side, amount, why){
       if(S.winner || amount<=0) return 0;
       var rest = amount;
@@ -5065,7 +5150,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         log("覚醒したミノリは戦闘ダメージ以外のダメージを受けない。", "good");
         return 0;
       }
-      var beforeShield = target.shield, formBefore = target.form;
+      var beforeShield = target.shield, formBefore = target.form, curBefore = target.cur;
       var absorbed = Math.min(target.shield, amount);
       if(absorbed>0){ target.shield -= absorbed; if(!opts.bulk) log(defOf(target).name+"のシールドが"+absorbed+"ダメージを防いだ。"); }
       var rest = amount - absorbed;
@@ -5089,10 +5174,18 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed);
       checkMotherSea(targetSide, target, beforeShield, formBefore);
+      /* 覚醒エイラ「慈悲なる救済」：味方が実際に受けたダメージ（盾・根性・必殺込みの実HP減少）の半分を回復 */
+      eiraAwakenedHealOnDamage(targetSide, curBefore - Math.max(0, target.cur));
       return rest;
     }
-    function healShiki(side, target, amount){
+    function healShiki(side, target, amount, sourceSide){
       if(!target || !aliveUnit(target) || amount<=0) return 0;
+      /* 過剰摂取：相手ユニットへの回復効果は同量のダメージになる */
+      if(sourceSide && sourceSide!==side && eiraConversionActive(sourceSide)){
+        log("過剰摂取："+defOf(target).name+"への回復"+amount+"は同量のダメージになる！", "dmg", "eir7");
+        damageShiki(sourceSide.key, side, target, amount, {});
+        return 0;
+      }
       var healed = Math.min(effMaxHp(target) - target.cur, amount);
       if(healSource==="momono" && amount>healed) momonoOverheal(side, target, amount-healed, false);
       if(healed>0){
@@ -5362,6 +5455,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         var anyUnit = side.shiki.concat(S[foeKey(key)].shiki).some(function(s){ return aliveUnit(s); });
         if(!anyUnit) return { ok:false, reason:"対象にできるユニットがいない（レベルなし・気絶中は対象外）" };
       }
+      /* unitOrPlayer（平穏を）：ユニット1体か、どちらのプレイヤーでも対象にできる */
       if(card.target==="ally"){
         if(!side.shiki.some(function(s){ return aliveUnit(s); })) return { ok:false, reason:"対象にできる味方がいない（レベルなし・気絶中は対象外）" };
       }
@@ -5503,8 +5597,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(targetId==="__player__"){
           // 若葉の息吹：本体を回復する（味方式神ではないのでハーゼルの攻撃+1は付かない）
           if(fx.healPlayerTarget){
-            var hpH = Math.min(side.maxHp - side.hp, fx.healPlayerTarget);
-            side.hp += hpH; log(sideName(key)+"の本体が"+hpH+"回復（HP "+side.hp+"）。", "good");
+            healPlayerAmount(side, fx.healPlayerTarget, side);
           }
         } else {
           var t = getShiki(side, targetId);
@@ -5620,8 +5713,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         healPlayerByMomono(side, fx.healAllPlayer);
       }
       if(fx.healPlayer){
-        var h = Math.min(side.maxHp - side.hp, fx.healPlayer);
-        side.hp += h; log(sideName(key)+"の本体が"+h+"回復（HP "+side.hp+"）。", "good");
+        healPlayerAmount(side, fx.healPlayer, side);
       }
       // 戦闘カード：所有式神が戦場へ出て、そのまま攻撃する（出撃権は消費しない）。
       // カードの攻撃修正・追加効果（気絶時ドロー、傷ついた敵への追加修正）はこの攻撃に適用される。
@@ -5667,6 +5759,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(fx.formHeal) hazelFormHeal(side);
         /* 秋波を送る：入場時にも相手に悪夢カードを引かせる */
         if(fx.formSuezen && !S.winner) suezenForceDraw(side);
+        /* 過剰摂取：入場時、プレイヤーを3回復する */
+        if(fx.eiraOverdose && !S.winner) healPlayerAmount(side, 3, side, card.name);
       }
       // 覚醒：永続強化（気絶しても残る）。立ち絵も覚醒絵に置き換わる。
       // 重ねがけ可：2枚目以降はスタッツのみ重なり、能力は重複発動しない
@@ -5851,10 +5945,59 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         attachNightmare(side, 3, card.name);
         var healAmt = nightmareCountInDeck(foe);
         if(healAmt>0 && !S.winner){
-          var healedY = Math.min(side.maxHp - side.hp, healAmt);
-          side.hp += healedY;
-          log(card.name+"：相手デッキの悪夢"+healAmt+"枚分、"+sideName(key)+"の本体が"+healedY+"回復（HP "+side.hp+"）。", "good");
+          log(card.name+"：相手デッキの悪夢"+healAmt+"枚分、回復する。", "good");
+          healPlayerAmount(side, healAmt, side);
         }
+      }
+      /* エイラ：援助を（双方3回復。過剰摂取中は相手分が3ダメージになる） */
+      if(fx.eiraAid){
+        healPlayerAmount(side, fx.eiraAid, side, card.name);
+        if(!S.winner) healPlayerAmount(foe, fx.eiraAid, side, card.name);
+      }
+      /* エイラ：生命の保護を（根性付与＋戦闘区域へ移動。既に戦闘区域なら根性のみ） */
+      if(fx.eiraProtect && targetId){
+        var pt2 = getShiki(side, targetId);
+        if(pt2 && aliveUnit(pt2)){
+          if(!pt2.guts){ pt2.guts = true; log(defOf(pt2).name+"は根性を得た。", "good", card.id); }
+          if(side.battle!==pt2.id){
+            enterBattle(side, pt2);
+            log(defOf(pt2).name+"は戦闘区域に移動した。", "good", card.id);
+          }
+        }
+      }
+      /* エイラ：平穏を（対象を3回復→対象の持ち主のユニット全員とそのプレイヤーを3回復。
+         相手側を対象にした場合、過剰摂取中はその全部が同量ダメージに変換される） */
+      if(fx.eiraPeace && targetId){
+        var peaceSide = null;
+        if(targetId==="__player__"){ peaceSide = side; healPlayerAmount(side, fx.eiraPeace, side, card.name); }
+        else if(targetId==="__enemy_player__"){ peaceSide = foe; healPlayerAmount(foe, fx.eiraPeace, side, card.name); }
+        else {
+          var pSideKey = null, pId = targetId;
+          if(targetId.indexOf(":")>0){ var ppp = targetId.split(":"); pSideKey = ppp[0]; pId = ppp[1]; }
+          peaceSide = pSideKey ? S[pSideKey] : (getShiki(foe, pId) ? foe : side);
+          var pu = peaceSide ? getShiki(peaceSide, pId) : null;
+          if(pu && aliveUnit(pu)) healShiki(peaceSide, pu, fx.eiraPeace, side);
+          else peaceSide = null;
+        }
+        if(peaceSide && !S.winner){
+          peaceSide.shiki.slice().forEach(function(u){
+            if(aliveUnit(u) && !S.winner) healShiki(peaceSide, u, fx.eiraPeace, side);
+          });
+          if(!S.winner) healPlayerAmount(peaceSide, fx.eiraPeace, side, card.name);
+        }
+      }
+      /* エイラ：秘術の授与（7回復、体力10以下なら倍の14回復） */
+      if(fx.eiraSecret){
+        var secretAmt = (side.hp<=10) ? fx.eiraSecret*2 : fx.eiraSecret;
+        if(secretAmt!==fx.eiraSecret) log(card.name+"：体力が10以下のため効果は倍になる（"+secretAmt+"回復）。", "good", card.id);
+        healPlayerAmount(side, secretAmt, side, card.name);
+      }
+      /* エイラ：復活の薬草（エイラを気絶させ、他の味方全員を復活。空撃ち可） */
+      if(fx.eiraRevive && owner){
+        side.shiki.slice().forEach(function(u){
+          if(u.id!=="eira" && existsUnit(u) && u.downed) reviveShiki(side, u, 0);
+        });
+        if(!owner.downed) finalizeStun(key, side, owner, card.owner);
       }
       if(fx.draw) drawCards(side, fx.draw, true);
       /* 天魔の魔女：すべてのシジルを1回ずつ強化（強化ごとに投射2） */
@@ -6014,6 +6157,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         });
         return foes[0].id;
       }
+      if(card.target==="unitOrPlayer"){
+        /* 平穏を：過剰摂取中は相手プレイヤーを対象にして後半ごとダメージに変換する */
+        if(eiraConversionActive(side)) return "__enemy_player__";
+        if(side.hp * 2 <= side.maxHp) return "__player__";
+        var w3 = null, worst3 = 999;
+        side.shiki.forEach(function(s){ if(aliveUnit(s) && s.cur<worst3){ worst3=s.cur; w3=s; } });
+        return (w3 && worst3 < effMaxHp(w3)) ? (side.key+":"+w3.id) : "__player__";
+      }
       if(card.target==="allyOrPlayer"){
         if(side.hp * 2 <= side.maxHp) return "__player__";
         var w2 = null, worst2 = 999;
@@ -6044,6 +6195,11 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       /* キララのカード評価（除去は高く、好きピと滅！の通常使用は有利な交換のときだけ） */
       if(fx.elaineBlessing) score = (side.yumegou && side.yumegou.length>0) ? 44 : 0;
       else if(fx.elaineSearchYumegou) score = side.deck.some(function(c){ return c.def.type==="夢郷"; }) ? 42 : 8;
+      else if(fx.eiraAid) score = eiraConversionActive(side) ? 62 : (side.hp<=14 ? 48 : 30);
+      else if(fx.eiraProtect) score = 46;
+      else if(fx.eiraPeace) score = eiraConversionActive(side) ? 78 : (side.hp<=14 ? 56 : 40);
+      else if(fx.eiraSecret) score = side.hp<=10 ? 72 : (side.hp<=16 ? 52 : 26);
+      else if(fx.eiraRevive) score = side.shiki.some(function(s){ return s.id!=="eira" && existsUnit(s) && s.downed; }) ? 76 : 8;
       else if(fx.lilianMadoromi) score = 54;
       else if(fx.lilianYumemita) score = side.hp<=16 ? 52 : 42;
       else if(fx.stunAny) score = 88;
@@ -6472,7 +6628,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var need = card.target;
       var isTgt = false;
       /* レベルなしは存在しないものとして、どの対象選択からも外す */
-      if(need==="unit1") isTgt = aliveUnit(s);
+      if(need==="unit1" || need==="unitOrPlayer") isTgt = aliveUnit(s);
       else if(need==="enemy1" || need==="enemyOrPlayer"){
         isTgt = (sideKey==="enemy" && aliveUnit(s));
         /* 秒で昇天：攻撃力が2以下の相手ユニットだけが対象 */
@@ -6703,8 +6859,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       ps.classList.remove("just-hit");
       if(hitMap["hp:player"]) ps.classList.add("just-hit");
       /* 本体対象のカードでは、HP欄（相手は左上・自分は左下）タップでも対象選択できる */
-      var enemyBodyTgt = !!(pendingTarget && pendingTarget.card.target==="enemyOrPlayer");
-      var playerBodyTgt = !!(pendingTarget && pendingTarget.card.target==="allyOrPlayer");
+      var enemyBodyTgt = !!(pendingTarget && (pendingTarget.card.target==="enemyOrPlayer" || pendingTarget.card.target==="unitOrPlayer"));
+      var playerBodyTgt = !!(pendingTarget && (pendingTarget.card.target==="allyOrPlayer" || pendingTarget.card.target==="unitOrPlayer"));
       es.classList.toggle("targetable-body", enemyBodyTgt);
       es.classList.toggle("not-target-body", !!pendingTarget && !enemyBodyTgt);
       es.onclick = enemyBodyTgt ? function(){ onTargetEnemyBody(); } : null;
@@ -6930,7 +7086,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(pendingTarget){
         var pt = pendingTarget.card;
         show('<span class="dock-label">「'+esc(pt.name)+'」の対象を選んでください</span>' +
-          (pt.target==="allyOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetPlayerBody()">本体を回復（HP '+S.player.hp+'）</button>' : '') +
+          ((pt.target==="allyOrPlayer" || pt.target==="unitOrPlayer") ? '<button class="btn primary" type="button" onclick="onTargetPlayerBody()">'+(pt.target==="unitOrPlayer" ? "自分の本体を対象（HP " : "本体を回復（HP ")+S.player.hp+'）</button>' : '') +
+          (pt.target==="unitOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetEnemyBody()">相手の本体を対象（HP '+S.enemy.hp+'）</button>' : '') +
           (pt.target==="enemyOrPlayer" ? '<button class="btn primary" type="button" onclick="onTargetEnemyBody()">相手本体に'+(pt.fx && pt.fx.sigil ? sigilValue(S.player, pt.fx.sigil) : 2)+'ダメージ（HP '+S.enemy.hp+(S.enemy.playerShield>0 ? '／盾'+S.enemy.playerShield : '')+'）</button>' : '') +
           '<button class="btn" type="button" onclick="cancelTarget()">キャンセル</button>');
         return;
@@ -6982,12 +7139,12 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         return;
       }
       if(pendingTarget){
-        if(pendingTarget.card.target==="unit1"){
+        if(pendingTarget.card.target==="unit1" || pendingTarget.card.target==="unitOrPlayer"){
           var us = getShiki(S[sideKey], id);
           if(us && aliveUnit(us)){
             var instU = pendingTarget.inst;
             pendingTarget = null; selected = null;
-            playCardInstance("player", instU, (instU.def.fx && instU.def.fx.stunAny) ? (sideKey+":"+id) : id);
+            playCardInstance("player", instU, (instU.def.target==="unitOrPlayer" || (instU.def.fx && instU.def.fx.stunAny)) ? (sideKey+":"+id) : id);
             banner("「"+instU.def.name+"」を使った");
             afterPlayerAction();
           } else if(us){
@@ -7164,6 +7321,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           : inst.def.target==="enemy1" ? "対象の敵ユニットを選んでください"
           : inst.def.target==="enemyOrPlayer" ? "対象の敵ユニットか、相手の本体（左上のHP欄）を選んでください"
           : inst.def.target==="unit1" ? "対象のユニットを選んでください"
+          : inst.def.target==="unitOrPlayer" ? "対象のユニットか、どちらかの本体（左のHP欄）を選んでください"
           : inst.def.target==="stunnedAlly" ? "対象の気絶中の味方を選んでください"
           : inst.def.target==="ownYumegou" ? "耐久を上げる夢郷を選んでください"
           : "対象を選んでください";
@@ -7302,7 +7460,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         });
         [["enemyStatus","enemyOrPlayer"],["playerStatus","allyOrPlayer"]].forEach(function(pair){
           var n = document.getElementById(pair[0]);
-          if(n) n.classList.add(inst.def.target===pair[1] ? "drag-valid" : "drag-invalid");
+          if(n) n.classList.add((inst.def.target===pair[1] || inst.def.target==="unitOrPlayer") ? "drag-valid" : "drag-invalid");
         });
       }
       function updateDrop(e){
@@ -7317,7 +7475,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           var parts = (unitEl.getAttribute("data-sk")||"").split(":");
           var u = S[parts[0]] ? getShiki(S[parts[0]], parts[1]) : null;
           if(u && isTargetableForCard(inst.def, parts[0], u)){
-            dropCand = { el:unitEl, targetId:(inst.def.fx && inst.def.fx.stunAny) ? (parts[0]+":"+u.id) : u.id, label:defOf(u).name };
+            dropCand = { el:unitEl, targetId:(inst.def.target==="unitOrPlayer" || (inst.def.fx && inst.def.fx.stunAny)) ? (parts[0]+":"+u.id) : u.id, label:defOf(u).name };
             unitEl.classList.add("drop-hover");
           } else overInvalid = true;
           return;
@@ -7325,7 +7483,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         var statusEl = under.closest("#enemyStatus,#playerStatus");
         if(statusEl){
           var isEnemyBody = statusEl.id==="enemyStatus";
-          if((isEnemyBody && inst.def.target==="enemyOrPlayer") || (!isEnemyBody && inst.def.target==="allyOrPlayer")){
+          if(inst.def.target==="unitOrPlayer" || (isEnemyBody && inst.def.target==="enemyOrPlayer") || (!isEnemyBody && inst.def.target==="allyOrPlayer")){
             dropCand = { el:statusEl, targetId:isEnemyBody ? "__enemy_player__" : "__player__",
                          label:isEnemyBody ? "相手本体" : "自分の本体" };
             statusEl.classList.add("drop-hover");
@@ -7445,7 +7603,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       el.addEventListener("pointercancel", resetDrag);
     }
     function onTargetPlayerBody(){
-      if(!pendingTarget || pendingTarget.card.target!=="allyOrPlayer") return;
+      if(!pendingTarget || (pendingTarget.card.target!=="allyOrPlayer" && pendingTarget.card.target!=="unitOrPlayer")) return;
       var inst = pendingTarget.inst;
       pendingTarget = null; selected = null;
       playCardInstance("player", inst, "__player__");
@@ -7453,7 +7611,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       afterPlayerAction();
     }
     function onTargetEnemyBody(){
-      if(!pendingTarget || pendingTarget.card.target!=="enemyOrPlayer") return;
+      if(!pendingTarget || (pendingTarget.card.target!=="enemyOrPlayer" && pendingTarget.card.target!=="unitOrPlayer")) return;
       var inst = pendingTarget.inst;
       pendingTarget = null; selected = null;
       playCardInstance("player", inst, "__enemy_player__");
