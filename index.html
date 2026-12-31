@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31g";
+      window.GAME_VERSION = "Ver. 2026.12.31h";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1562,7 +1562,7 @@
       /* 攻撃アニメーション（Ver. 2026.12.31f）：発生源から対象へ光弾が飛び、着弾で揺れ＋数字。
          オーバーレイはステージ内・入力を一切受けない（pointer-events:none） */
       #fxOverlay{ position:absolute; inset:0; z-index:58; pointer-events:none; overflow:hidden; }
-      .fx-dot{ position:absolute; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+      .fx-dot{ position:absolute; z-index:5; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
       .fx-ring{ position:absolute; border:3px solid; border-radius:50%; transform:translate(-50%,-50%);
         pointer-events:none; animation:fxRing .5s ease-out forwards; }
       @keyframes fxRing{ from{ width:14px; height:14px; opacity:.95; } to{ width:88px; height:88px; opacity:0; } }
@@ -1587,6 +1587,36 @@
         100%{ filter:brightness(1); }
       }
       .fx-hit-shake{ animation:hitshake .45s ease !important; }
+      /* 移動アニメーション（Ver. 2026.12.31h）：出撃／退場／入れ替えでタイルの
+         クローンをオーバーレイ上で滑らせる。移動中は到着先の実タイルを隠す */
+      .move-clone{ position:absolute; margin:0 !important; pointer-events:none; z-index:1;
+        box-shadow:0 10px 26px rgba(0,0,0,.55); }
+      .shiki.move-hidden{ visibility:hidden; }
+      .slot.move-hidden > *{ visibility:hidden; }
+      .slot.downed .p-art img.p-img, .slot.downed .p-art .p-kanji{ filter:grayscale(.75) brightness(.5); }
+      /* ターンバナー（Ver. 2026.12.31h）：切り替わり時に中央へ短く出す。操作は受けない */
+      .turn-banner{
+        position:absolute; left:50%; top:41%; z-index:57; pointer-events:none;
+        transform:translate(-50%,-50%); white-space:nowrap;
+        font-family:"Shippori Mincho B1",serif; font-weight:800; font-size:2rem; letter-spacing:.14em;
+        color:#fff; padding:8px 42px; border-radius:99px;
+        background:linear-gradient(90deg, rgba(16,19,40,0), rgba(16,19,40,.88) 22%, rgba(16,19,40,.88) 78%, rgba(16,19,40,0));
+        border-top:2px solid rgba(255,217,138,.85); border-bottom:2px solid rgba(255,217,138,.85);
+        text-shadow:0 2px 10px rgba(0,0,0,.8);
+        animation:turnBannerIn 1.05s ease-out forwards;
+      }
+      .turn-banner.enemy{ border-top-color:rgba(255,138,120,.85); border-bottom-color:rgba(255,138,120,.85); }
+      .turn-banner.hidden{ display:none; }
+      @keyframes turnBannerIn{
+        0%{ opacity:0; transform:translate(-50%,-50%) scale(.86); }
+        16%{ opacity:1; transform:translate(-50%,-50%) scale(1.03); }
+        26%{ transform:translate(-50%,-50%) scale(1); }
+        78%{ opacity:1; }
+        100%{ opacity:0; transform:translate(-50%,-56%) scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .turn-banner{ animation:none !important; }
+      }
       .shiki-placeholder{ visibility:hidden; }
       .slot.filled{ cursor:pointer; position:relative; }
       .slot.targetable{ border-color:var(--good) !important; box-shadow:0 0 0 3px rgba(46,160,100,.55), var(--shadow) !important; }
@@ -2238,6 +2268,7 @@
     <div id="foeCardToast" class="foe-toast hidden" aria-live="polite"></div>
     <div id="auraCutin" class="aura-cutin hidden" aria-hidden="true"></div>
     <div id="fxOverlay" aria-hidden="true"></div>
+    <div id="turnBanner" class="turn-banner hidden" aria-hidden="true"></div>
 
     <!-- 遊び方 -->
     <div class="overlay hidden" id="howtoOverlay">
@@ -3152,6 +3183,20 @@
     var cutinQueue = [];       // カードカットインのキュー（連続使用でも順に見せる）
     var cutinBusy = false;
     var cutinGen = 0; // 対戦の世代（前ゲームのカットインタイマーを無効化する）
+    /* 演出の順番整理（Ver. 2026.12.31h）：カットイン→光弾→着弾で数字→その後に
+       気絶表示（グレー化・砂時計・退場）。エンジン解決は従来どおり同期で終え、
+       対象の表示（HP・盾・気絶・形態・攻）だけ着弾まで前回描画の値に留める。
+       fxHold: "side:id" -> { disp:表示中の値, steps:[着弾ごとの次の値], timer }
+       fxZoneHold: sideKey -> 気絶退場待ちで戦闘区域に留めるユニットid
+       dispSnap/dispZoneSnap: 前回描画で実際に見せた値と区域（移動検出にも使う） */
+    var fxHold = {};
+    var fxZoneHold = {};
+    var dispSnap = {};
+    var dispZoneSnap = {};
+    var moveHidden = {};       // "side:id" -> 移動クローン到着まで実タイルを隠す期限
+    var moveLungeQueue = [];   // 戦闘区域にいたまま出撃したときの前進モーション待ち
+    var turnBannerSeq = 0;
+    var fxPointerDown = false; // ドラッグ中の着弾再描画で手札ドラッグを壊さないため
 
     function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
     function buildDeck(sideKey){
@@ -3793,9 +3838,19 @@
       var kind = opts.kind || "dmg";
       var color = opts.color || (fxSourceCtx && fxSourceCtx.color) || (kind==="heal" ? "#57e88f"
         : (srcId && AURA_COLORS[srcId]) ? AURA_COLORS[srcId] : "#ffb04e");
+      /* 着弾後に見せる値（この効果が解決した直後の状態）。表示ホールドの
+         解除ステップに使う。夢郷タイル等は対象外（after=null） */
+      var after = null;
+      if(typeof S!=="undefined" && S && S[sideKey]){
+        if(id==="__player__") after = snapshotDispPlayer(S[sideKey]);
+        else if(id && id.indexOf("__yumegou__:")!==0){
+          var tu = getShiki(S[sideKey], id);
+          if(tu) after = snapshotDispUnit(tu);
+        }
+      }
       fxEvents.push({ side:sideKey, id:id, amount:amount||0, downed:!!downed,
                       kind:kind, srcSide:srcSide, srcId:srcId, color:color,
-                      noMerge:!!opts.noMerge, combatFx:opts.combatFx||null });
+                      noMerge:!!opts.noMerge, combatFx:opts.combatFx||null, after:after });
       if(fxEvents.length>60) fxEvents.splice(0, fxEvents.length-60);
     }
     /* 同じ発生源・同じ対象・同じ種類の連続分は1発にまとめる（数字は合計）。
@@ -3811,10 +3866,11 @@
            && (!ev.noMerge || !(ev.amount>0)) && (!last.noMerge || !(ev.amount>0))){
           last.amount += ev.amount || 0;
           last.downed = last.downed || ev.downed;
+          if(ev.after) last.after = ev.after;
         } else {
           out.push({ side:ev.side, id:ev.id, amount:ev.amount||0, downed:!!ev.downed,
                      kind:ev.kind, srcSide:ev.srcSide, srcId:ev.srcId, color:ev.color,
-                     noMerge:!!ev.noMerge, combatFx:ev.combatFx||null });
+                     noMerge:!!ev.noMerge, combatFx:ev.combatFx||null, after:ev.after||null });
         }
       });
       return out;
@@ -3841,6 +3897,232 @@
         cur.push(ev);
       });
       return groups;
+    }
+    /* ===== 演出の順番整理・移動・ターンバナー（Ver. 2026.12.31h） ===== */
+    function snapshotDispUnit(s){
+      return { cur:Math.max(0, s.cur), shield:s.shield||0, downed:!!s.downed, stun:s.stun||0,
+               form:s.form||null, atk:effAtk(s), maxHp:effMaxHp(s),
+               bonus:s.bonus||0, tempAtk:s.tempAtk||0, atkDebuff:s.atkDebuff||0,
+               kiraraAtkDebuff:s.kiraraAtkDebuff||0, kiraraHpDebuff:s.kiraraHpDebuff||0,
+               nightmareDebuff:s.nightmareDebuff||0, madoromiDebuff:s.madoromiDebuff||0,
+               dazed:!!s.dazed, dash:!!s.dash, guts:!!s.guts, formTimer:s.formTimer||0 };
+    }
+    function snapshotDispPlayer(side){
+      return { hp:side.hp, maxHp:side.maxHp, shield:side.playerShield||0 };
+    }
+    /* 描画直前に呼ぶ：このバッチの対象は着弾まで前回描画の表示に留める。
+       ステップはグループの着弾順（groupFxEvents の並び）で積む */
+    function registerFxHolds(batch){
+      var flat = [];
+      groupFxEvents(batch).forEach(function(g){ g.forEach(function(ev){ flat.push(ev); }); });
+      flat.forEach(function(ev){
+        if(!ev.after) return;
+        var key = ev.side+":"+ev.id;
+        var hold = fxHold[key];
+        if(!hold){
+          var prev = dispSnap[key];
+          if(!prev) return; /* 前回描画がない対象は留めない（そのまま見せる） */
+          hold = fxHold[key] = { disp:prev, steps:[], timer:null };
+        }
+        hold.steps.push(ev.after);
+        /* 気絶で戦闘区域から消えたユニットは、着弾＋気絶表示のあとで下がるよう
+           区域だけ留める（ターン交代の退場と見分けるため） */
+        if(ev.downed && ev.id!=="__player__" && dispZoneSnap[key]==="battle"
+           && S[ev.side] && S[ev.side].battle!==ev.id){
+          fxZoneHold[ev.side] = ev.id;
+        }
+        if(hold.timer) clearTimeout(hold.timer);
+        hold.timer = setTimeout(function(){
+          /* 万一着弾が来なくても表示が固まらないための保険 */
+          delete fxHold[key];
+          if(fxZoneHold[ev.side]===ev.id) delete fxZoneHold[ev.side];
+          requestPresentationRender();
+        }, 4000);
+      });
+    }
+    /* 着弾1発分のホールド解除。表示が変わるなら true（呼び出し側で再描画） */
+    function releaseFxHold(ev){
+      if(!ev || !ev.after) return false;
+      var key = ev.side+":"+ev.id;
+      var hold = fxHold[key];
+      if(!hold) return false;
+      if(hold.steps.length>0) hold.disp = hold.steps.shift();
+      if(hold.steps.length===0){
+        if(hold.timer) clearTimeout(hold.timer);
+        delete fxHold[key];
+      }
+      /* 気絶表示を見せてから退場：区域ホールドは少し遅れて解き、
+         再描画の区域差分で「少し下がってから待機区域へ」の移動になる */
+      if(ev.downed && fxZoneHold[ev.side]===ev.id){
+        var gen = fxGen, sideKey = ev.side, uid2 = ev.id;
+        setTimeout(function(){
+          if(gen!==fxGen) return;
+          if(fxZoneHold[sideKey]!==uid2) return;
+          delete fxZoneHold[sideKey];
+          requestPresentationRender();
+        }, fxSkip ? 240 : 520);
+      }
+      return true;
+    }
+    /* 着弾・退場の再描画。指が触れている間（ドラッグ中）は少し待つ。
+       戻り値 true = その場で描画した */
+    function requestPresentationRender(retry){
+      if(typeof S==="undefined" || !S) return false;
+      if(fxPointerDown && (retry||0) < 14){
+        setTimeout(function(){ requestPresentationRender((retry||0)+1); }, 120);
+        return false;
+      }
+      render();
+      return true;
+    }
+    function dispOfUnit(sideKey, s){
+      var hold = fxHold[sideKey+":"+s.id];
+      return hold ? hold.disp : snapshotDispUnit(s);
+    }
+    function dispOfPlayer(sideKey){
+      var hold = fxHold[sideKey+":__player__"];
+      return hold ? hold.disp : snapshotDispPlayer(S[sideKey]);
+    }
+    /* 戦闘区域に見せるユニットid（気絶退場待ちの間は留める。
+       別のユニットが入った・復活した場合は留めを解く） */
+    function displayBattleId(sideKey){
+      var side = S[sideKey];
+      var held = fxZoneHold[sideKey];
+      if(held){
+        var hu = getShiki(side, held);
+        if(hu && hu.downed && (!side.battle || side.battle===held)) return held;
+        delete fxZoneHold[sideKey];
+      }
+      return side.battle;
+    }
+    /* 区域の差分から移動アニメーションを計画する（純粋関数）。
+       待機→戦闘=出撃（少し前に出てから滑る）、戦闘→待機=退場（少し下がってから滑る）。
+       入れ替えは両者が同時に動く */
+    function planMoveAnimations(prevZones, nextZones){
+      var moves = [];
+      if(!prevZones || !nextZones) return moves;
+      Object.keys(nextZones).forEach(function(key){
+        var prev = prevZones[key], next = nextZones[key];
+        if(!prev || prev===next) return;
+        var p = key.split(":");
+        moves.push({ key:key, side:p[0], id:p.slice(1).join(":"),
+                     kind:(next==="battle" ? "sortie" : "retreat") });
+      });
+      return moves;
+    }
+    function turnBannerText(key){
+      return key==="enemy" ? "相手のターン" : "あなたのターン";
+    }
+    /* ターン切り替わりの中央バナー（約1秒・フェード・操作は受けない） */
+    function showTurnBanner(key){
+      if(typeof aiSimulating!=="undefined" && aiSimulating) return;
+      var el = document.getElementById("turnBanner");
+      if(!el || !el.classList) return;
+      el.textContent = turnBannerText(key);
+      el.className = "turn-banner" + (key==="enemy" ? " enemy" : "");
+      el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+      var seq = ++turnBannerSeq;
+      setTimeout(function(){
+        if(seq!==turnBannerSeq) return;
+        el.classList.add("hidden");
+      }, 1080);
+    }
+    function noteMoveLunge(sideKey, id){
+      moveLungeQueue.push({ side:sideKey, id:id });
+      if(moveLungeQueue.length>4) moveLungeQueue.splice(0, moveLungeQueue.length-4);
+    }
+    /* 実DOMの矩形をステージ座標（1080x540）へ。縦持ち90度回転にも対応 */
+    function fxRectOf(el){
+      var c = fxCenterOf(el);
+      if(!c || !el.getBoundingClientRect) return null;
+      var r = el.getBoundingClientRect();
+      var scaler = document.getElementById("scaler");
+      var sr = scaler ? scaler.getBoundingClientRect() : null;
+      var sc = window.__stageScale || 1;
+      var rotated = !!(sr && sr.height > sr.width);
+      var w = (rotated ? r.height : r.width) / sc;
+      var h = (rotated ? r.width : r.height) / sc;
+      if(!(w>0) || !(h>0)) return null;
+      return { x:c.x-w/2, y:c.y-h/2, w:w, h:h };
+    }
+    function captureTileRects(){
+      var rects = {};
+      if(!document.querySelectorAll) return rects;
+      document.querySelectorAll("[data-sk]").forEach(function(el){
+        var k = el.getAttribute("data-sk");
+        if(k && !rects[k]){ var r = fxRectOf(el); if(r) rects[k] = r; }
+      });
+      return rects;
+    }
+    function reducedMotionFx(){
+      try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+      catch(e){ return false; }
+    }
+    /* 移動クローンを滑らせる。出撃は少し前に出てから戦闘区域へ、
+       退場は少し下がってから待機区域へ（合計約420ms、入力は止めない）。
+       戦闘区域にいたままの出撃は、その場で前に出て戻るモーション */
+    function playMoveClones(moves, prevRects, lunges){
+      var overlay = document.getElementById("fxOverlay");
+      if(!overlay || reducedMotionFx()) return;
+      var jobs = [];
+      (moves || []).forEach(function(m){
+        var destEl = fxElFor(m.side, m.id);
+        var from = prevRects ? prevRects[m.key] : null;
+        var to = destEl ? fxRectOf(destEl) : null;
+        if(!destEl || !from || !to) return;
+        var fwd = (m.side==="player" ? -1 : 1); /* 前＝相手側（自分は上・相手は下） */
+        var stepDy = (m.kind==="sortie" ? fwd*26 : -fwd*26);
+        jobs.push({ key:m.key, side:m.side, id:m.id, destEl:destEl, from:from, to:to,
+                    frames:[
+                      { left:from.x+"px", top:from.y+"px", width:from.w+"px", height:from.h+"px", offset:0 },
+                      { left:from.x+"px", top:(from.y+stepDy)+"px", width:from.w+"px", height:from.h+"px", offset:0.28 },
+                      { left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px", offset:1 }
+                    ], dur:420 });
+      });
+      (lunges || []).forEach(function(l){
+        var key = l.side+":"+l.id;
+        if(jobs.some(function(j){ return j.key===key; })) return;
+        if(!S[l.side] || S[l.side].battle!==l.id) return;
+        var destEl = fxElFor(l.side, l.id);
+        var r = destEl ? fxRectOf(destEl) : null;
+        if(!destEl || !r) return;
+        var fwd = (l.side==="player" ? -1 : 1);
+        jobs.push({ key:key, side:l.side, id:l.id, destEl:destEl, from:r, to:r,
+                    frames:[
+                      { left:r.x+"px", top:r.y+"px", width:r.w+"px", height:r.h+"px", offset:0 },
+                      { left:r.x+"px", top:(r.y+fwd*24)+"px", width:r.w+"px", height:r.h+"px", offset:0.42 },
+                      { left:r.x+"px", top:r.y+"px", width:r.w+"px", height:r.h+"px", offset:1 }
+                    ], dur:360 });
+      });
+      jobs.forEach(function(j){
+        var clone = j.destEl.cloneNode ? j.destEl.cloneNode(true) : null;
+        if(!clone) return;
+        clone.removeAttribute("data-sk");
+        clone.removeAttribute("id");
+        clone.removeAttribute("onclick");
+        clone.classList.remove("move-hidden");
+        clone.classList.add("move-clone");
+        clone.style.left = j.from.x+"px"; clone.style.top = j.from.y+"px";
+        clone.style.width = j.from.w+"px"; clone.style.height = j.from.h+"px";
+        overlay.appendChild(clone);
+        moveHidden[j.key] = Date.now() + j.dur + 60;
+        j.destEl.classList.add("move-hidden");
+        var done = false;
+        function finish(){
+          if(done) return; done = true;
+          if(clone.parentNode) clone.parentNode.removeChild(clone);
+          delete moveHidden[j.key];
+          var el2 = fxElFor(j.side, j.id);
+          if(el2) el2.classList.remove("move-hidden");
+        }
+        if(clone.animate){
+          try{
+            var anim = clone.animate(j.frames, { duration:j.dur, easing:"ease-in-out", fill:"forwards" });
+            if(anim) anim.onfinish = finish;
+          }catch(e){}
+        }
+        setTimeout(finish, j.dur + 80);
+      });
     }
     function fxElFor(sideKey, id){
       if(!id) return null;
@@ -3894,22 +4176,41 @@
         overlay.appendChild(dn);
         setTimeout(function(){ if(dn.parentNode) dn.parentNode.removeChild(dn); }, 1000);
       }
+      /* 着弾したので表示ホールドを1段進める（HP・気絶表示はここで初めて変わる） */
+      var needRender = releaseFxHold(ev);
       var tel = fxElFor(ev.side, ev.id);
       if(tel && ev.kind!=="heal"){
         tel.classList.add("fx-hit-shake");
         setTimeout(function(){ tel.classList.remove("fx-hit-shake"); }, 500);
       }
+      return needRender;
+    }
+    /* 着弾の再描画で消えた揺れを、新しい要素へ付け直す */
+    function reapplyLandingShake(jobs){
+      jobs.forEach(function(j){
+        if(j.ev.kind==="heal") return;
+        var tel = fxElFor(j.ev.side, j.ev.id);
+        if(tel){
+          tel.classList.add("fx-hit-shake");
+          setTimeout(function(){ tel.classList.remove("fx-hit-shake"); }, 500);
+        }
+      });
     }
     /* 1グループ（同時飛行分）を流す。飛行は試作の感触で約480〜590ms、
        待ち行列が溜まっているときは詰めて速くする。入力は止めない。 */
     function playFxGroup(overlay, group, speed, gen){
-      var jobs = group.map(function(ev){
+      var allJobs = group.map(function(ev){
         var srcEl = ev.srcId ? fxElFor(ev.srcSide, ev.srcId) : null;
         var tgtEl = fxElFor(ev.side, ev.id);
         var from = srcEl ? fxCenterOf(srcEl) : null;
         var to = tgtEl ? fxCenterOf(tgtEl) : null;
         return { ev:ev, srcEl:srcEl, from:from, to:to };
-      }).filter(function(j){ return j.to; });
+      });
+      var jobs = allJobs.filter(function(j){ return j.to; });
+      /* 対象要素がない分はホールドだけ解いて表示を進める */
+      var lostRender = false;
+      allJobs.forEach(function(j){ if(!j.to && releaseFxHold(j.ev)) lostRender = true; });
+      if(lostRender) requestPresentationRender();
       if(jobs.length===0) return Promise.resolve();
       var flashed = {};
       jobs.forEach(function(j){
@@ -3931,7 +4232,9 @@
       var dur = (reduced || maxDist<10) ? 0
         : Math.round((480 + Math.min(110, maxDist*0.22)) * speed);
       if(dur<=0){
-        jobs.forEach(function(j){ fxLanding(overlay, j.ev, j.to); });
+        var needR0 = false;
+        jobs.forEach(function(j){ if(fxLanding(overlay, j.ev, j.to)) needR0 = true; });
+        if(needR0 && requestPresentationRender()) reapplyLandingShake(jobs);
         return Promise.resolve();
       }
       var dots = jobs.map(function(j){
@@ -3953,7 +4256,7 @@
       return new Promise(function(resolve){
         var t0 = null;
         function frame(ts){
-          if(gen!==fxGen){ cleanup(); resolve(); return; }
+          if(gen!==fxGen){ cleanup(); jobs.forEach(function(j){ releaseFxHold(j.ev); }); resolve(); return; }
           if(t0===null) t0 = ts;
           var t = fxSkip ? 1 : Math.min(1, (ts-t0)/dur);
           jobs.forEach(function(j, ji){
@@ -3975,7 +4278,9 @@
           });
           if(t<1){ requestAnimationFrame(frame); return; }
           cleanup();
-          jobs.forEach(function(j){ fxLanding(overlay, j.ev, j.to); });
+          var needR = false;
+          jobs.forEach(function(j){ if(fxLanding(overlay, j.ev, j.to)) needR = true; });
+          if(needR && requestPresentationRender()) reapplyLandingShake(jobs);
           resolve();
         }
         function cleanup(){
@@ -3994,10 +4299,18 @@
       if(!fxTapBound && document.addEventListener){
         fxTapBound = true;
         /* タップ早送り：飛行中の光弾を着弾まで進める。入力自体は止めない */
-        document.addEventListener("pointerdown", function(){ if(fxBusy) fxSkip = true; }, true);
+        document.addEventListener("pointerdown", function(){ fxPointerDown = true; if(fxBusy) fxSkip = true; }, true);
+        document.addEventListener("pointerup", function(){ fxPointerDown = false; }, true);
+        document.addEventListener("pointercancel", function(){ fxPointerDown = false; }, true);
       }
       fxQueue.push(events);
-      if(fxQueue.length>4) fxQueue.splice(0, fxQueue.length-4); /* 溜まりすぎたら古い分は捨てる */
+      if(fxQueue.length>4){
+        /* 溜まりすぎたら古い分は捨てる（表示ホールドも一緒に解く） */
+        var dropped = fxQueue.splice(0, fxQueue.length-4);
+        var needRD = false;
+        dropped.forEach(function(b){ b.forEach(function(ev){ if(releaseFxHold(ev)) needRD = true; }); });
+        if(needRD) setTimeout(function(){ requestPresentationRender(); }, 0);
+      }
       processFxQueue();
     }
     async function processFxQueue(){
@@ -4014,6 +4327,16 @@
           var wait = Math.min(600, Math.max(0, cutinEndsAt - Date.now()));
           if(wait>40) await fxSleep(wait);
         }
+        /* 出撃・退場の移動クローンが着いてから光弾を飛ばす（最大320ms。
+           カットイン待ちと重なる分は二重に待たない） */
+        if(fxQueue.length===0){
+          var moveWait = 0, nowMs = Date.now();
+          Object.keys(moveHidden).forEach(function(k){
+            moveWait = Math.max(moveWait, moveHidden[k] - nowMs);
+          });
+          moveWait = Math.min(320, moveWait);
+          if(moveWait>40) await fxSleep(moveWait);
+        }
         var groups = groupFxEvents(batch);
         for(var gi=0; gi<groups.length; gi++){
           if(gen!==fxGen) break;
@@ -4028,8 +4351,14 @@
     }
     function clearFxFx(){
       fxGen++; fxQueue = []; fxBusy = false; fxSkip = false; fxEvents = [];
+      Object.keys(fxHold).forEach(function(k){ if(fxHold[k].timer) clearTimeout(fxHold[k].timer); });
+      fxHold = {}; fxZoneHold = {}; dispSnap = {}; dispZoneSnap = {};
+      moveHidden = {}; moveLungeQueue = [];
       var overlay = document.getElementById("fxOverlay");
       if(overlay) overlay.innerHTML = "";
+      var tb = document.getElementById("turnBanner");
+      if(tb) tb.classList.add("hidden");
+      turnBannerSeq++;
     }
     /* 攻撃低下の付与（次の相手ターン終了まで。endTurnCleanupで所有側のターン終了時に解ける） */
     function applyAtkDown(target, amount){
@@ -4506,6 +4835,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       beginTurn(foeKey(key), false);
     }
     function beginTurn(key, isFirst){
+      showTurnBanner(key);
       startTurn(key, isFirst);
       if(S.winner){ busy = false; render(); showGameOver(); return; }
       if(key==="player"){
@@ -5698,6 +6028,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var usedDash = !!s.dash;
       if(usedDash) s.dash = false; else side.onibi--;
       enterBattle(side, s); side.sortied = true;
+      if(wasInBattle) noteMoveLunge(key, shikiId);
       applyKobiOnSortie(side, s);
       if(wasInBattle){
         log((key==="enemy" ? "相手の" : "")+defOf(s).name+"が出撃して攻撃！"+(usedDash?"（疾走）":""), "t");
@@ -5719,6 +6050,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var wasInBattle = side.battle===owner.id;
       var prev = (side.battle && side.battle!==owner.id) ? getShiki(side, side.battle) : null;
       enterBattle(side, owner);
+      if(wasInBattle) noteMoveLunge(key, owner.id);
       /* 鼓舞は通常出撃の攻撃でのみ発動・消費する。戦闘カード攻撃（黒羽含む）では蓄積が残る */
       log((key==="enemy" ? "相手の" : "")+defOf(owner).name+"が"+(viaLabel||"戦闘カード")+"で攻撃！", "t");
       performAttack(key, buff, fixedPow, targetId);
@@ -6973,7 +7305,16 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
     /* HP残量の段階：full=緑 / mid=橙（半分以下） / low=赤（1/4以下）。数字とバーの色に使う */
     function hpCls(cur, max){ var r = max>0 ? cur/max : 0; return r<=0.25 ? "hp-low" : (r<=0.5 ? "hp-mid" : "hp-full"); }
-    function chipsHtml(s){
+    function chipsHtml(s, sideKey, disp){
+      /* 表示ホールド中は着弾前のチップのまま（気絶で消える分を先に見せない） */
+      if(disp){
+        var c = {};
+        Object.keys(s).forEach(function(k){ c[k] = s[k]; });
+        ["bonus","tempAtk","atkDebuff","kiraraAtkDebuff","kiraraHpDebuff",
+         "nightmareDebuff","madoromiDebuff","dazed","dash","guts"].forEach(function(k){ c[k] = disp[k]; });
+        c.form = disp.form; c.downed = disp.downed;
+        s = c;
+      }
       var h = "";
       if(s.lv<1) h += '<span class="chip st">レベルなし</span>';
       if(s.dazed) h += '<span class="chip dz">目眩</span>';
@@ -6984,7 +7325,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if((s.nightmareDebuff||0)>0) h += '<span class="chip dz" title="悪夢：このターン攻撃-'+s.nightmareDebuff+'">悪夢攻-'+s.nightmareDebuff+'</span>';
       if((s.madoromiDebuff||0)>0) h += '<span class="chip dz" title="まどろみ：気絶するまで攻撃-'+s.madoromiDebuff+'">まどろみ攻-'+s.madoromiDebuff+'</span>';
       if(s.form) h += '<span class="chip bf">形態</span>';
-      var chipSide = sideOfUnit(s);
+      var chipSide = sideKey ? S[sideKey] : sideOfUnit(s);
       if(chipSide && isSealedUnit(chipSide, s)) h += '<span class="chip dz" title="水底の封印：出撃できず、カードを使えない">封印中</span>';
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
@@ -7011,11 +7352,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     /* 気絶オーバーレイ：砂時計の上に気絶時限をそのまま表示。
        stunは所有者のターン開始ごとに1減り、0になったらその場で復活するので0表示はない。 */
-    function timerBadgeHtml(s){
-      if(!s || s.downed || !(s.formTimer>0)) return "";
-      return '<span class="timer-badge" title="形態の時限'+s.formTimer+'" aria-label="形態の時限'+s.formTimer+'">' +
+    function timerBadgeHtml(s, disp){
+      var downed = disp ? disp.downed : s.downed;
+      var ft = disp ? disp.formTimer : s.formTimer;
+      if(!s || downed || !(ft>0)) return "";
+      return '<span class="timer-badge" title="形態の時限'+ft+'" aria-label="形態の時限'+ft+'">' +
         '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="#cdbcf5" stroke-width="2.4"/><path d="M12 8v5l3.5 2M9 2.5h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' +
-        s.formTimer + '</span>';
+        ft + '</span>';
     }
     /* 水底の封印中：鎖の×＋錠前をタイルに重ねる（「封印中」チップと併用・30a） */
     function sealOverlayHtml(sideKey, s){
@@ -7028,9 +7371,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         '<circle cx="12" cy="14.5" r="1.8" fill="#1b2148"/><path d="M12 15.5v2.4" stroke="#1b2148" stroke-width="1.8" stroke-linecap="round"/>' +
         '</svg></span></div>';
     }
-    function stunOverlayHtml(s){
-      if(!s.downed) return "";
-      var n = s.stun;
+    function stunOverlayHtml(s, disp){
+      var downed = disp ? disp.downed : s.downed;
+      if(!downed) return "";
+      var n = disp ? disp.stun : s.stun;
       return '<div class="stun-overlay" aria-hidden="true">' +
         '<svg viewBox="0 0 48 64" fill="none" aria-hidden="true">' +
         '<path d="M8 4h32M8 60h32" stroke="#e8c15a" stroke-width="5" stroke-linecap="round"/>' +
@@ -7069,20 +7413,26 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       return '<div class="unit-namebar"><span class="'+(isSlot?"slot-name":"nm")+'">'+d.name+'</span>' +
         '<span class="'+(isSlot?"slot-lv":"lv"+(s.lv<1?" none":""))+'">'+(s.lv>0 ? "Lv"+s.lv : (isSlot ? "レベルなし" : "Lv-"))+'</span></div>';
     }
-    function unitStatsBarHtml(s){
-      var maxHp = effMaxHp(s);
+    function unitStatsBarHtml(s, disp){
+      var maxHp = disp ? disp.maxHp : effMaxHp(s);
+      var atk = disp ? disp.atk : effAtk(s);
+      var cur = disp ? disp.cur : s.cur;
+      var shield = disp ? disp.shield : s.shield;
       return '<div class="unit-statsbar">' +
-        '<span class="ustat ustat-atk" title="攻撃 '+effAtk(s)+'">'+BMOD_FAN+'<b>'+effAtk(s)+'</b></span>' +
+        '<span class="ustat ustat-atk" title="攻撃 '+atk+'">'+BMOD_FAN+'<b>'+atk+'</b></span>' +
         '<span class="unit-stats-right">' +
-        (s.shield>0 ? '<span class="ustat ustat-shd" title="盾 '+s.shield+'">'+BMOD_SHIELD+'<b>'+s.shield+'</b></span>' : '') +
-        '<span class="ustat ustat-hp '+hpCls(s.cur, maxHp)+'" title="HP '+s.cur+'/'+maxHp+'">'+BMOD_HEART+'<b>'+s.cur+'</b></span>' +
+        (shield>0 ? '<span class="ustat ustat-shd" title="盾 '+shield+'">'+BMOD_SHIELD+'<b>'+shield+'</b></span>' : '') +
+        '<span class="ustat ustat-hp '+hpCls(cur, maxHp)+'" title="HP '+cur+'/'+maxHp+'">'+BMOD_HEART+'<b>'+cur+'</b></span>' +
         '<span class="unit-hp-max">/'+maxHp+'</span></span></div>';
     }
     function shikiTileHtml(sideKey, s){
       var d = defOf(s);
-      var isBattle = S[sideKey].battle===s.id;
+      var disp = dispOfUnit(sideKey, s);
+      var isBattle = displayBattleId(sideKey)===s.id;
       var sealed = isSealedUnit(S[sideKey], s);
-      var cls = "shiki" + (s.lv<1?" no-level":"") + (s.downed?" downed":"") + (isBattle?" inbattle":"") + (sealed?" sealed":"") + auraCls(s);
+      var cls = "shiki" + (s.lv<1?" no-level":"") + (disp.downed?" downed":"") + (isBattle?" inbattle":"") + (sealed?" sealed":"")
+        + auraCls({ form:disp.form, downed:disp.downed, awakened:s.awakened });
+      if(moveHidden[sideKey+":"+s.id] && moveHidden[sideKey+":"+s.id] > Date.now()) cls += " move-hidden";
       if(selected && selected.kind==="shiki" && selected.side===sideKey && selected.id===s.id) cls += " sel";
       if(sideKey==="player" && S.phase==="main" && !busy && canSortie("player", s.id).ok) cls += " sortie-ready";
       var isLvupReady = false;
@@ -7097,36 +7447,35 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(hit) cls += " just-hit";
       var justDown = downMap[sideKey+":"+s.id];
       if(justDown) cls += " just-downed";
-      var maxHp = effMaxHp(s);
-      cls += " " + hpCls(s.cur, maxHp);
-      var pct = Math.max(0, Math.round(s.cur/maxHp*100));
-      var art = artOf(s);
+      var maxHp = disp.maxHp;
+      cls += " " + hpCls(disp.cur, maxHp);
+      var art = artOf({ id:s.id, form:disp.form, awakened:s.awakened });
       var artStyle = 'background-color:'+d.color;
-      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+effAtk(s)+' HP'+s.cur+'/'+maxHp+(s.shield>0 ? ' 盾'+s.shield : '') +(s.downed ? (s.stun>0 ? ' 気絶中 あと'+s.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+(sealed ? ' 水底の封印中' : '')+'">' +
-        '<div class="p-art" style="'+artStyle+'">'+artInner+sealOverlayHtml(sideKey, s)+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
+      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(disp.form ? CARD_MAP[disp.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
+      return '<div class="'+cls+'" style="'+auraStyle(s)+'" data-sk="'+sideKey+':'+s.id+'" tabindex="0" onclick="onShikiTap(\''+sideKey+'\',\''+s.id+'\')" role="button" aria-label="'+d.name+' '+lvText(s)+' 攻'+disp.atk+' HP'+disp.cur+'/'+maxHp+(disp.shield>0 ? ' 盾'+disp.shield : '') +(disp.downed ? (disp.stun>0 ? ' 気絶中 あと'+disp.stun+'ターンで復帰' : ' 気絶中 次の自ターンで復帰') : '')+(sealed ? ' 水底の封印中' : '')+'">' +
+        '<div class="p-art" style="'+artStyle+'">'+artInner+sealOverlayHtml(sideKey, s)+stunOverlayHtml(s, disp)+timerBadgeHtml(s, disp)+'</div>' +
         unitNameBarHtml(s, false) +
-        '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:56px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
-        unitStatsBarHtml(s) +
+        '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:56px"':'')+'>'+chipsHtml(s, sideKey, disp)+'</div>' + keshinBadgeHtml(s) +
+        unitStatsBarHtml(s, disp) +
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (justDown ? '<span class="down-burst">気絶！</span>' : '') +
         '</div>';
     }
     function slotHtml(sideKey){
       var side = S[sideKey];
-      var s = battleShiki(side);
+      var dispId = displayBattleId(sideKey);
+      var s = dispId ? getShiki(side, dispId) : null;
       if(!s) return '<div class="empty">（不在）<br>守る式神がいません<br>本体が直接狙われます</div>';
       var d = defOf(s);
-      var maxHp = effMaxHp(s);
-      var pct = Math.max(0, Math.round(s.cur/maxHp*100));
+      var disp = dispOfUnit(sideKey, s);
       var hit = hitMap[sideKey+":"+s.id];
-      var art = artOf(s);
+      var art = artOf({ id:s.id, form:disp.form, awakened:s.awakened });
       var artStyle = 'background-color:'+d.color;
-      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(s.form ? CARD_MAP[s.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
-      return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls(s)+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+sealOverlayHtml(sideKey, s)+stunOverlayHtml(s)+timerBadgeHtml(s)+'</div>' +
+      var artInner = art ? '<img class="p-img" src="'+art+'" alt=""'+cropStyle(disp.form ? CARD_MAP[disp.form] : (s.awakened ? null : d))+'>' : '<span class="p-kanji">'+d.kanji+'</span><span class="p-note">絵（予定）</span>';
+      return '<div class="p-art slot-art-main'+(s.lv<1?" no-level":"")+auraCls({ form:disp.form, downed:disp.downed, awakened:s.awakened })+'" style="'+artStyle+';'+auraStyle(s)+'">'+artInner+sealOverlayHtml(sideKey, s)+stunOverlayHtml(s, disp)+timerBadgeHtml(s, disp)+'</div>' +
         unitNameBarHtml(s, true) +
-        '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:64px"':'')+'>'+chipsHtml(s)+'</div>' + keshinBadgeHtml(s) +
-        unitStatsBarHtml(s) +
+        '<div class="chips p-chips"'+(keshinActive(s)?' style="bottom:64px"':'')+'>'+chipsHtml(s, sideKey, disp)+'</div>' + keshinBadgeHtml(s) +
+        unitStatsBarHtml(s, disp) +
         (hit ? '<span class="dmg-float">-'+hit+'</span>' : '') +
         (downMap[sideKey+":"+s.id] ? '<span class="down-burst">気絶！</span>' : '');
     }
@@ -7175,17 +7524,18 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     function statusHtml(key){
       var side = S[key];
-      var pct = Math.max(0, Math.round(side.hp/side.maxHp*100));
+      var dispP = dispOfPlayer(key);
+      var pct = Math.max(0, Math.round(dispP.hp/dispP.maxHp*100));
       var pips = "";
       var maxO = side.maxOnibi || 2;
       for(var i=0;i<maxO;i++) pips += '<span class="onibi-flame'+(i<side.onibi?" on":" off")+'" aria-hidden="true">🔥</span>';
-      var shieldHtml = side.playerShield>0 ? '<span class="player-shield shield-big" title="本体の盾'+side.playerShield+'" aria-label="本体の盾'+side.playerShield+'">'+BMOD_SHIELD+'<b>'+side.playerShield+'</b></span>' : '';
+      var shieldHtml = dispP.shield>0 ? '<span class="player-shield shield-big" title="本体の盾'+dispP.shield+'" aria-label="本体の盾'+dispP.shield+'">'+BMOD_SHIELD+'<b>'+dispP.shield+'</b></span>' : '';
       if(key==="player" && side.kobi>0) shieldHtml += '<span class="player-shield" title="鼓舞の蓄積（次の出撃で攻撃力と盾になる）">鼓舞 '+side.kobi+'/'+side.kobi+'</span>';
       var countsHtml = '<span class="deck-hand-count" aria-label="山札 '+side.deck.length+'枚、手札 '+side.hand.length+'枚">山札 '+side.deck.length+'枚 ／ 手札 '+side.hand.length+'枚</span>';
       var yumegouHtml = yumegouTilesHtml(key);
       return (hitMap["hp:"+key] ? '<span class="dmg-float status-dmg">-'+hitMap["hp:"+key]+'</span>' : '') +
         '<span class="who">'+(key==="enemy"?"相手":"あなた")+'<span class="mini">（'+(S.firstKey===key?"先手":"後手")+'）</span></span>' +
-        '<span class="hpnum">HP '+side.hp+'</span>' +
+        '<span class="hpnum">HP '+dispP.hp+'</span>' +
         '<div class="hpbar"><div class="track"><div class="fill" style="width:'+pct+'%"></div></div></div>' +
         '<span class="status-sub">' + shieldHtml +
         '<span class="onibi-row" title="ソウル（自分ターン開始時に補充。余りは相手ターンの誘発に使える）" aria-label="ソウル 残り'+side.onibi+'個"><span class="onibi-label">ソウル</span>'+pips+'<span class="onibi-num">'+side.onibi+'<small>/'+maxO+'</small></span></span>' +
@@ -7209,8 +7559,15 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       // 旧来の即時バッジ（hitMap）は、イベントに乗らなかったHP減少だけに残す
       // （二重に数字を出さないため）。気絶バッジも光弾側で着弾時に出す。
       hitMap = {}; downMap = {};
+      /* 移動アニメーション用に、描き替える前のタイル位置を控える（Ver.31h） */
+      var prevTileRects = captureTileRects();
       var fxBatch = mergeFxEvents(fxEvents);
       fxEvents = [];
+      /* 待ち行列が満杯のときは演出バッチごと落とし、表示ホールドも付けない
+         （数字なしで即時表示になるが、表示が固まるよりよい） */
+      var fxAccepted = fxBatch.length>0 && fxQueue.length<4;
+      if(fxAccepted) registerFxHolds(fxBatch);
+      else fxBatch = [];
       var fxCovered = {};
       fxBatch.forEach(function(ev){ fxCovered[ev.side+":"+ev.id] = true; });
       ["player","enemy"].forEach(function(k){
@@ -7233,11 +7590,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       document.getElementById("enemyDeckInfo").textContent = "山札 "+S.enemy.deck.length+"枚 ／ 手札 "+S.enemy.hand.length+"枚";
       document.getElementById("playerDeckInfo").textContent = "山札 "+S.player.deck.length+"枚 ／ 手札 "+S.player.hand.length+"枚";
       /* 戦闘区域に出たユニットは待機区域から消す（空き枠でレイアウトは保つ） */
+      var dispBattleEnemy = displayBattleId("enemy");
+      var dispBattlePlayer = displayBattleId("player");
       document.getElementById("enemyShiki").innerHTML = S.enemy.shiki.map(function(s){
-        return S.enemy.battle===s.id ? '<div class="shiki-placeholder" aria-hidden="true"></div>' : shikiTileHtml("enemy", s);
+        return dispBattleEnemy===s.id ? '<div class="shiki-placeholder" aria-hidden="true"></div>' : shikiTileHtml("enemy", s);
       }).join("");
       document.getElementById("playerShiki").innerHTML = S.player.shiki.map(function(s){
-        return S.player.battle===s.id ? '<div class="shiki-placeholder" aria-hidden="true"></div>' : shikiTileHtml("player", s);
+        return dispBattlePlayer===s.id ? '<div class="shiki-placeholder" aria-hidden="true"></div>' : shikiTileHtml("player", s);
       }).join("");
       document.querySelectorAll(".shiki[data-sk]").forEach(function(el){
         el.addEventListener("keydown", function(e){
@@ -7246,7 +7605,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         attachShikiDrag(el);
       });
       var eb = document.getElementById("enemyBattle"); eb.innerHTML = slotHtml("enemy");
-      var ebs = battleShiki(S.enemy); eb.className = "slot enemy" + (ebs ? " filled " + hpCls(ebs.cur, effMaxHp(ebs)) + auraCls(ebs) : "");
+      var ebs = dispBattleEnemy ? getShiki(S.enemy, dispBattleEnemy) : null;
+      var ebd = ebs ? dispOfUnit("enemy", ebs) : null;
+      eb.className = "slot enemy" + (ebs ? " filled " + hpCls(ebd.cur, ebd.maxHp) + auraCls({ form:ebd.form, downed:ebd.downed, awakened:ebs.awakened }) + (ebd.downed ? " downed" : "") : "");
+      if(ebs && moveHidden["enemy:"+ebs.id] && moveHidden["enemy:"+ebs.id] > Date.now()) eb.classList.add("move-hidden");
       if(ebs){ eb.style.setProperty("--aura", auraColorOf(ebs)); eb.setAttribute("data-sk", "enemy:"+ebs.id); eb.setAttribute("role","button"); eb.setAttribute("tabindex","0");
         eb.onclick = function(){ onShikiTap("enemy", ebs.id); };
         if(hitMap["enemy:"+ebs.id]) eb.classList.add("just-hit");
@@ -7255,7 +7617,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(selected && selected.kind==="shiki" && selected.side==="enemy" && selected.id===ebs.id) eb.classList.add("sel");
       } else { eb.removeAttribute("data-sk"); eb.onclick = null; }
       var pb = document.getElementById("playerBattle"); pb.innerHTML = slotHtml("player");
-      var pbs = battleShiki(S.player); pb.className = "slot" + (pbs ? " filled " + hpCls(pbs.cur, effMaxHp(pbs)) + auraCls(pbs) : "");
+      var pbs = dispBattlePlayer ? getShiki(S.player, dispBattlePlayer) : null;
+      var pbd = pbs ? dispOfUnit("player", pbs) : null;
+      pb.className = "slot" + (pbs ? " filled " + hpCls(pbd.cur, pbd.maxHp) + auraCls({ form:pbd.form, downed:pbd.downed, awakened:pbs.awakened }) + (pbd.downed ? " downed" : "") : "");
+      if(pbs && moveHidden["player:"+pbs.id] && moveHidden["player:"+pbs.id] > Date.now()) pb.classList.add("move-hidden");
       if(pbs){ pb.style.setProperty("--aura", auraColorOf(pbs)); pb.setAttribute("data-sk", "player:"+pbs.id); pb.setAttribute("role","button"); pb.setAttribute("tabindex","0");
         pb.onclick = function(){ onShikiTap("player", pbs.id); };
         pb.onkeydown = function(e){ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); onShikiTap("player", pbs.id); } };
@@ -7372,6 +7737,21 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         snap["hp:"+k] = S[k].hp;
       });
       prevHp = snap;
+      /* 表示スナップショットと区域差分（Ver.31h）：見せた値が次のホールドの
+         出発点になり、区域が変わったユニットはクローンで滑らせる */
+      var nextZones = {};
+      ["player","enemy"].forEach(function(k){
+        var db = displayBattleId(k);
+        S[k].shiki.forEach(function(s){
+          dispSnap[k+":"+s.id] = dispOfUnit(k, s);
+          nextZones[k+":"+s.id] = (db===s.id ? "battle" : "standby");
+        });
+        dispSnap[k+":__player__"] = dispOfPlayer(k);
+      });
+      var moves = planMoveAnimations(dispZoneSnap, nextZones);
+      dispZoneSnap = nextZones;
+      var lunges = moveLungeQueue; moveLungeQueue = [];
+      if(moves.length>0 || lunges.length>0) playMoveClones(moves, prevTileRects, lunges);
       refreshCardDetailPanel();
       if(fxBatch.length>0) queueFxBatch(fxBatch);
     }
