@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31e";
+      window.GAME_VERSION = "Ver. 2026.12.31f";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1559,6 +1559,34 @@
       }
       .aura-cutin{ animation-duration:.78s; }
       .aura-cutin .cutin-art{ animation-duration:.78s; }
+      /* 攻撃アニメーション（Ver. 2026.12.31f）：発生源から対象へ光弾が飛び、着弾で揺れ＋数字。
+         オーバーレイはステージ内・入力を一切受けない（pointer-events:none） */
+      #fxOverlay{ position:absolute; inset:0; z-index:58; pointer-events:none; overflow:hidden; }
+      .fx-dot{ position:absolute; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+      .fx-ring{ position:absolute; border:3px solid; border-radius:50%; transform:translate(-50%,-50%);
+        pointer-events:none; animation:fxRing .5s ease-out forwards; }
+      @keyframes fxRing{ from{ width:14px; height:14px; opacity:.95; } to{ width:88px; height:88px; opacity:0; } }
+      .fx-num{ position:absolute; z-index:2; transform:translate(-50%,-50%); pointer-events:none;
+        font-weight:900; font-size:27px; line-height:1; color:#ff6a5e;
+        text-shadow:0 2px 0 rgba(60,0,0,.85), 0 0 10px rgba(255,60,40,.65), 0 3px 8px rgba(0,0,0,.7);
+        animation:fxNum .9s ease-out forwards; }
+      .fx-num.heal{ color:#57e88f; text-shadow:0 2px 0 rgba(0,50,20,.85), 0 0 10px rgba(60,255,140,.6), 0 3px 8px rgba(0,0,0,.7); }
+      @keyframes fxNum{
+        0%{ opacity:0; transform:translate(-50%,-25%) scale(.6); }
+        25%{ opacity:1; transform:translate(-50%,-65%) scale(1.28); }
+        60%{ opacity:1; transform:translate(-50%,-105%) scale(1); }
+        100%{ opacity:0; transform:translate(-50%,-175%) scale(1); }
+      }
+      .fx-down{ position:absolute; z-index:3; transform:translate(-50%,-50%); pointer-events:none;
+        background:rgba(150,30,20,.94); color:#fff; font-weight:900; font-size:1.05rem;
+        border:2px solid #ffd98a; border-radius:99px; padding:2px 14px; white-space:nowrap;
+        box-shadow:0 3px 14px rgba(0,0,0,.6); animation:downpop .95s ease-out forwards; }
+      .fx-src-flash{ animation:fxSrcFlash .4s ease !important; }
+      @keyframes fxSrcFlash{
+        0%{ filter:brightness(1.95); box-shadow:0 0 0 4px rgba(255,240,180,.95), 0 0 28px 9px rgba(255,220,120,.8); }
+        100%{ filter:brightness(1); }
+      }
+      .fx-hit-shake{ animation:hitshake .45s ease !important; }
       .shiki-placeholder{ visibility:hidden; }
       .slot.filled{ cursor:pointer; position:relative; }
       .slot.targetable{ border-color:var(--good) !important; box-shadow:0 0 0 3px rgba(46,160,100,.55), var(--shadow) !important; }
@@ -1611,7 +1639,7 @@
         100%{ transform:translate(-50%,-62%) scale(1); opacity:.9; }
       }
       @media (prefers-reduced-motion: reduce){
-        .just-hit, .just-downed, .dmg-float, .down-burst{ animation:none !important; }
+        .just-hit, .just-downed, .dmg-float, .down-burst, .fx-hit-shake, .fx-src-flash{ animation:none !important; }
       }
 
       /* ===== Ver. 2026.12.22f UI試作：左=詳細／中央=待機・戦闘・待機＋扇形手札／右=ログ =====
@@ -2209,6 +2237,7 @@
     <!-- 相手が使ったカードの通知（操作を妨げない・自動で消える） -->
     <div id="foeCardToast" class="foe-toast hidden" aria-live="polite"></div>
     <div id="auraCutin" class="aura-cutin hidden" aria-hidden="true"></div>
+    <div id="fxOverlay" aria-hidden="true"></div>
 
     <!-- 遊び方 -->
     <div class="overlay hidden" id="howtoOverlay">
@@ -3111,7 +3140,14 @@
     var infoOnlyDetail = false; // ログ等から開いた読み取り専用カード詳細かどうか
     var unitDetail = null;     // ユニット詳細パネル表示中 {side, id}
     var yumegouDetail = null;  // 夢郷詳細パネル表示中 {side, uid}
-    var fxEvents = [];         // ダメージ／気絶エフェクト用イベント（描画で消費）
+    var fxEvents = [];         // ダメージ／気絶／回復エフェクト用イベント（描画で消費）
+    var fxSourceCtx = null;    // いま解決中の効果の発生源 {side, id}（攻撃アニメーション用。withFxSourceで積む）
+    var fxQueue = [];          // 攻撃アニメーションのバッチ待ち行列
+    var fxBusy = false;
+    var fxSkip = false;        // タップ早送り（着弾演出は出す）
+    var fxGen = 0;             // 対戦の世代（前ゲームの演出を無効化）
+    var fxTapBound = false;
+    var cutinEndsAt = 0;       // 表示中カットインの終了予定（光弾をカットインの後に飛ばすため）
     var cutinQueue = [];       // カードカットインのキュー（連続使用でも順に見せる）
     var cutinBusy = false;
     var cutinGen = 0; // 対戦の世代（前ゲームのカットインタイマーを無効化する）
@@ -3708,6 +3744,7 @@
       var artEl = el.querySelector(".cutin-art");
       if(artEl){ artEl.style.animation = "none"; void artEl.offsetWidth; artEl.style.animation = ""; }
       var dur = item.dur || 780;
+      cutinEndsAt = Date.now() + dur;
       el.style.animationDuration = dur + "ms";
       if(artEl) artEl.style.animationDuration = dur + "ms";
       var gen = cutinGen;
@@ -3732,12 +3769,254 @@
         label:(sideKey==="enemy" ? "相手：" : "") + d.name + "「" + card.name + "」",
         sub:sub || "", dur:760 });
     }
-    /* ダメージ／気絶エフェクトの記録。render が消費して対象を光らせ、数字を出す */
-    function noteFx(sideKey, id, amount, downed){
+    /* ダメージ／気絶／回復エフェクトの記録。render が消費して、発生源から対象へ
+       光弾を飛ばし、着弾で対象を揺らして数字を出す（Ver. 2026.12.31f）。
+       発生源は解決中の文脈（fxSourceCtx）から取る。opts.noSource のときは
+       発生源なし（着弾側の揺れ＋数字だけ。夢郷の耐久減少など）。
+       解決順・結果は変えない：エンジンは従来どおり同期解決し、演出は描画後に流す。 */
+    function withFxSource(sideKey, unitId, fn, color){
+      var prev = fxSourceCtx;
+      fxSourceCtx = unitId ? { side:sideKey, id:unitId, color:color||null } : null;
+      try{ return fn(); } finally { fxSourceCtx = prev; }
+    }
+    function noteFx(sideKey, id, amount, downed, opts){
       if(typeof aiSimulating!=="undefined" && aiSimulating) return;
       if(!(amount>0) && !downed) return;
-      fxEvents.push({ side:sideKey, id:id, amount:amount||0, downed:!!downed });
-      if(fxEvents.length>40) fxEvents.splice(0, fxEvents.length-40);
+      opts = opts || {};
+      var srcSide = null, srcId = null;
+      if(!opts.noSource){
+        srcSide = opts.srcSide || (fxSourceCtx ? fxSourceCtx.side : null);
+        srcId = opts.srcId || (fxSourceCtx ? fxSourceCtx.id : null);
+        if(!srcId) srcSide = null;
+      }
+      var kind = opts.kind || "dmg";
+      var color = opts.color || (fxSourceCtx && fxSourceCtx.color) || (kind==="heal" ? "#57e88f"
+        : (srcId && AURA_COLORS[srcId]) ? AURA_COLORS[srcId] : "#ffb04e");
+      fxEvents.push({ side:sideKey, id:id, amount:amount||0, downed:!!downed,
+                      kind:kind, srcSide:srcSide, srcId:srcId, color:color,
+                      noMerge:!!opts.noMerge });
+      if(fxEvents.length>60) fxEvents.splice(0, fxEvents.length-60);
+    }
+    /* 同じ発生源・同じ対象・同じ種類の連続分は1発にまとめる（数字は合計）。
+       全体効果は対象が違うので同時飛行のまま、連撃・反撃は順番に流れる。 */
+    function mergeFxEvents(events){
+      var out = [];
+      (events || []).forEach(function(ev){
+        var last = out[out.length-1];
+        /* 連撃など戦闘ダメージ（noMerge）は1発ずつ。気絶マーカー（amount0）は直前へ吸収 */
+        if(last && last.side===ev.side && last.id===ev.id && last.kind===ev.kind
+           && last.srcSide===ev.srcSide && last.srcId===ev.srcId
+           && (!ev.noMerge || !(ev.amount>0)) && (!last.noMerge || !(ev.amount>0))){
+          last.amount += ev.amount || 0;
+          last.downed = last.downed || ev.downed;
+        } else {
+          out.push({ side:ev.side, id:ev.id, amount:ev.amount||0, downed:!!ev.downed,
+                     kind:ev.kind, srcSide:ev.srcSide, srcId:ev.srcId, color:ev.color,
+                     noMerge:!!ev.noMerge });
+        }
+      });
+      return out;
+    }
+    /* 順番の単位（グループ）：同じ発生源で対象が重ならない分は同時飛行。
+       発生源が変わる／同じ対象へもう一度当たる分は次のグループで順に流す。 */
+    function groupFxEvents(events){
+      var groups = [], cur = null;
+      events.forEach(function(ev){
+        var dup = cur && cur.some(function(e){ return e.side===ev.side && e.id===ev.id && e.kind===ev.kind; });
+        var srcChange = cur && (cur[0].srcSide!==ev.srcSide || cur[0].srcId!==ev.srcId);
+        if(!cur || dup || srcChange){ cur = []; groups.push(cur); }
+        cur.push(ev);
+      });
+      return groups;
+    }
+    function fxElFor(sideKey, id){
+      if(!id) return null;
+      if(id==="__player__") return document.getElementById(sideKey==="enemy" ? "enemyStatus" : "playerStatus");
+      if(id.indexOf("__yumegou__:")===0)
+        return document.querySelector('[data-yg="'+sideKey+":"+id.slice(12)+'"]');
+      return document.querySelector('[data-sk="'+sideKey+":"+id+'"]');
+    }
+    /* 実DOMの中心をステージ座標（1080x540）へ。縦持ち90度回転にも対応する */
+    function fxCenterOf(el){
+      var scaler = document.getElementById("scaler");
+      if(!el || !scaler || !el.getBoundingClientRect) return null;
+      var r = el.getBoundingClientRect(), sr = scaler.getBoundingClientRect();
+      if(!r.width && !r.height) return null;
+      var sc = window.__stageScale || 1;
+      var cx = r.left + r.width/2, cy = r.top + r.height/2;
+      if(sr.height > sr.width){ /* 縦持ち回転中 */
+        var scx = sr.left + sr.width/2, scy = sr.top + sr.height/2;
+        return { x:540 + (cy-scy)/sc, y:270 - (cx-scx)/sc };
+      }
+      return { x:(cx-sr.left)/sc, y:(cy-sr.top)/sc };
+    }
+    function fxSleep(ms){
+      return new Promise(function(resolve){
+        var t0 = Date.now();
+        (function tick(){
+          if(fxSkip || Date.now()-t0 >= ms){ resolve(); return; }
+          setTimeout(tick, 30);
+        })();
+      });
+    }
+    function fxLanding(overlay, ev, pt){
+      var ring = document.createElement("div");
+      ring.className = "fx-ring";
+      ring.style.left = pt.x+"px"; ring.style.top = pt.y+"px";
+      ring.style.borderColor = ev.color;
+      overlay.appendChild(ring);
+      setTimeout(function(){ if(ring.parentNode) ring.parentNode.removeChild(ring); }, 560);
+      if(ev.amount>0){
+        var num = document.createElement("div");
+        num.className = "fx-num" + (ev.kind==="heal" ? " heal" : "");
+        num.textContent = (ev.kind==="heal" ? "+" : "-") + ev.amount;
+        num.style.left = pt.x+"px"; num.style.top = (pt.y-14)+"px";
+        overlay.appendChild(num);
+        setTimeout(function(){ if(num.parentNode) num.parentNode.removeChild(num); }, 950);
+      }
+      if(ev.downed){
+        var dn = document.createElement("div");
+        dn.className = "fx-down"; dn.textContent = "気絶！";
+        dn.style.left = pt.x+"px"; dn.style.top = pt.y+"px";
+        overlay.appendChild(dn);
+        setTimeout(function(){ if(dn.parentNode) dn.parentNode.removeChild(dn); }, 1000);
+      }
+      var tel = fxElFor(ev.side, ev.id);
+      if(tel && ev.kind!=="heal"){
+        tel.classList.add("fx-hit-shake");
+        setTimeout(function(){ tel.classList.remove("fx-hit-shake"); }, 500);
+      }
+    }
+    /* 1グループ（同時飛行分）を流す。飛行は試作の感触で約480〜590ms、
+       待ち行列が溜まっているときは詰めて速くする。入力は止めない。 */
+    function playFxGroup(overlay, group, speed, gen){
+      var jobs = group.map(function(ev){
+        var srcEl = ev.srcId ? fxElFor(ev.srcSide, ev.srcId) : null;
+        var tgtEl = fxElFor(ev.side, ev.id);
+        var from = srcEl ? fxCenterOf(srcEl) : null;
+        var to = tgtEl ? fxCenterOf(tgtEl) : null;
+        return { ev:ev, srcEl:srcEl, from:from, to:to };
+      }).filter(function(j){ return j.to; });
+      if(jobs.length===0) return Promise.resolve();
+      var flashed = {};
+      jobs.forEach(function(j){
+        if(j.srcEl && j.from){
+          var k = j.ev.srcSide+":"+j.ev.srcId;
+          if(!flashed[k]){
+            flashed[k] = true;
+            j.srcEl.classList.add("fx-src-flash");
+            (function(el){ setTimeout(function(){ el.classList.remove("fx-src-flash"); }, 430); })(j.srcEl);
+          }
+        }
+      });
+      var reduced = false;
+      try{ reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+      var maxDist = 0;
+      jobs.forEach(function(j){
+        if(j.from) maxDist = Math.max(maxDist, Math.hypot(j.to.x-j.from.x, j.to.y-j.from.y));
+      });
+      var dur = (reduced || maxDist<10) ? 0
+        : Math.round((480 + Math.min(110, maxDist*0.22)) * speed);
+      if(dur<=0){
+        jobs.forEach(function(j){ fxLanding(overlay, j.ev, j.to); });
+        return Promise.resolve();
+      }
+      var dots = jobs.map(function(j){
+        if(!j.from || Math.hypot(j.to.x-j.from.x, j.to.y-j.from.y)<10) return null;
+        var arr = [];
+        for(var i=0;i<7;i++){
+          var d = document.createElement("div");
+          var sz = 15 - i*1.7;
+          d.className = "fx-dot";
+          d.style.width = sz+"px"; d.style.height = sz+"px";
+          d.style.background = j.ev.color;
+          d.style.boxShadow = "0 0 "+(14-i)+"px 3px "+j.ev.color;
+          d.style.opacity = String(1 - i*0.12);
+          overlay.appendChild(d);
+          arr.push(d);
+        }
+        return arr;
+      });
+      return new Promise(function(resolve){
+        var t0 = null;
+        function frame(ts){
+          if(gen!==fxGen){ cleanup(); resolve(); return; }
+          if(t0===null) t0 = ts;
+          var t = fxSkip ? 1 : Math.min(1, (ts-t0)/dur);
+          jobs.forEach(function(j, ji){
+            var arr = dots[ji];
+            if(!arr) return;
+            var dx = j.to.x-j.from.x, dy = j.to.y-j.from.y;
+            var dist = Math.hypot(dx, dy) || 1;
+            /* 弧：中点を上へ持ち上げる（横移動が大きいほど高く） */
+            var lift = Math.min(95, 26 + Math.abs(dx)*0.22);
+            var mx = (j.from.x+j.to.x)/2, my = (j.from.y+j.to.y)/2 - lift;
+            for(var i=0;i<arr.length;i++){
+              var tt = Math.max(0, t - i*0.038);
+              var e = tt<0.5 ? 2*tt*tt : 1-Math.pow(-2*tt+2,2)/2; /* easeInOut */
+              var x = (1-e)*(1-e)*j.from.x + 2*(1-e)*e*mx + e*e*j.to.x;
+              var y = (1-e)*(1-e)*j.from.y + 2*(1-e)*e*my + e*e*j.to.y;
+              arr[i].style.left = x+"px"; arr[i].style.top = y+"px";
+              arr[i].style.display = (t===0 && i>0) ? "none" : "";
+            }
+          });
+          if(t<1){ requestAnimationFrame(frame); return; }
+          cleanup();
+          jobs.forEach(function(j){ fxLanding(overlay, j.ev, j.to); });
+          resolve();
+        }
+        function cleanup(){
+          dots.forEach(function(arr){
+            if(arr) arr.forEach(function(d){ if(d.parentNode) d.parentNode.removeChild(d); });
+          });
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+    function queueFxBatch(events){
+      if(!events || events.length===0) return;
+      if(typeof aiSimulating!=="undefined" && aiSimulating) return;
+      var overlay = document.getElementById("fxOverlay");
+      if(!overlay) return;
+      if(!fxTapBound && document.addEventListener){
+        fxTapBound = true;
+        /* タップ早送り：飛行中の光弾を着弾まで進める。入力自体は止めない */
+        document.addEventListener("pointerdown", function(){ if(fxBusy) fxSkip = true; }, true);
+      }
+      fxQueue.push(events);
+      if(fxQueue.length>4) fxQueue.splice(0, fxQueue.length-4); /* 溜まりすぎたら古い分は捨てる */
+      processFxQueue();
+    }
+    async function processFxQueue(){
+      if(fxBusy) return;
+      var batch = fxQueue.shift();
+      if(!batch) return;
+      fxBusy = true; fxSkip = false;
+      var gen = fxGen;
+      var overlay = document.getElementById("fxOverlay");
+      try{
+        /* カットイン表示中なら、その終了に合わせて飛ばす（最大600ms待ち。
+           待ち行列が溜まっているときは待たない） */
+        if(fxQueue.length===0 && cutinBusy){
+          var wait = Math.min(600, Math.max(0, cutinEndsAt - Date.now()));
+          if(wait>40) await fxSleep(wait);
+        }
+        var groups = groupFxEvents(batch);
+        for(var gi=0; gi<groups.length; gi++){
+          if(gen!==fxGen) break;
+          var speed = (fxQueue.length>0 || groups.length>2) ? 0.58 : 1;
+          await playFxGroup(overlay, groups[gi], speed, gen);
+          if(gi<groups.length-1 && !fxSkip) await fxSleep(110);
+          fxSkip = false;
+        }
+      }catch(e){ /* 演出の失敗でゲームを止めない */ }
+      fxBusy = false; fxSkip = false;
+      if(fxQueue.length>0) processFxQueue();
+    }
+    function clearFxFx(){
+      fxGen++; fxQueue = []; fxBusy = false; fxSkip = false; fxEvents = [];
+      var overlay = document.getElementById("fxOverlay");
+      if(overlay) overlay.innerHTML = "";
     }
     /* 攻撃低下の付与（次の相手ターン終了まで。endTurnCleanupで所有側のターン終了時に解ける） */
     function applyAtkDown(target, amount){
@@ -3818,7 +4097,8 @@
     /* シジル強化＋固有能力の投射2（戦闘区域の敵優先、いなければ相手プレイヤー）。
        覚醒後は基本能力が覚醒能力に置き換わるため、投射は発動しない
        （覚醒カード使用時の全シジル強化でも飛ばない）。 */
-    function enhanceSigil(side, id, why){
+    function enhanceSigil(side, id, why){ return withFxSource(side ? side.key : null, "azalea", function(){ return enhanceSigilInner(side, id, why); }); }
+    function enhanceSigilInner(side, id, why){
       if(!side || SIGIL_IDS.indexOf(id)<0) return;
       side.sigilUp[id] = (side.sigilUp[id]||0) + 1;
       var card = CARD_MAP[id];
@@ -3835,7 +4115,8 @@
     }
     /* シジル効果の実行。targetId 指定時は手札使用の対象、null は自動使用（優先順位で対象決定）。
        強化はここでは行わない（手札使用側で効果の後に強化する）。 */
-    function executeSigil(side, id, targetId){
+    function executeSigil(side, id, targetId){ return withFxSource(side ? side.key : null, "azalea", function(){ return executeSigilInner(side, id, targetId); }); }
+    function executeSigilInner(side, id, targetId){
       var foe = S[foeKey(side.key)];
       var v = sigilValue(side, id);
       side.sigilUsedThisTurn[id] = true;
@@ -4229,6 +4510,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
          ユニットが「HPが減った」と誤判定されて被弾演出から始まる。
          uidSeqも1に戻るため、引いた表示・カットインの残りタイマーも世代で無効化する */
       fxEvents = []; hitMap = {}; downMap = {}; prevHp = {};
+      clearFxFx();
       cutinQueue = []; cutinBusy = false; cutinGen++;
       justDrawnUntil = {}; handScrollLeft = 0; healSource = null; motherSeaGuard = false;
       var ac=document.getElementById("auraCutin"); if(ac){ ac.classList.add("hidden"); ac.innerHTML=""; }
@@ -4403,7 +4685,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     /* ハーゼルの形態回復（紡ぐ生命／樹霊形態）：ターン開始時と形態が場に出たとき（入場時）に、
        最も傷ついた味方を回復する（樹霊形態は2回。同じ味方に2回当たることもある）。
        回復対象の自動選択はどちらも同じ基準。 */
-    function hazelFormHeal(side){
+    function hazelFormHeal(side){ return withFxSource(side ? side.key : null, "hazel", function(){ return hazelFormHealInner(side); }); }
+    function hazelFormHealInner(side){
       var hzF = getShiki(side,"hazel");
       if(!hzF || hzF.downed || hzF.lv<1 || !hzF.form || S.winner) return;
       var hzFormCard = CARD_MAP[hzF.form];
@@ -4529,7 +4812,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     var yumegouSeq = 1;
     function yumegouSpecOf(card){ return (card && card.fx && card.fx.yumegou) ? card.fx.yumegou : null; }
     function isYumegouCard(card){ return !!(card && (card.type==="夢郷" || yumegouSpecOf(card))); }
-    function applyYumegouEffect(side, y, eff, whenLabel){
+    function applyYumegouEffect(side, y, eff, whenLabel){ return withFxSource(side ? side.key : null, y ? "__yumegou__:"+y.uid : null, function(){ return applyYumegouEffectInner(side, y, eff, whenLabel); }, y ? AURA_COLORS[y.ownerId] : null); }
+    function applyYumegouEffectInner(side, y, eff, whenLabel){
       if(!side || !eff || (S && S.winner)) return;
       if(typeof eff==="function"){ eff({ side:side, foe:S[foeKey(side.key)], yumegou:y, when:whenLabel }); return; }
       var foe = S[foeKey(side.key)];
@@ -4647,7 +4931,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           }));
           if(hasBanish){
             log("永遠に葬れ："+unitName+"は悪夢に葬られる！", "dmg", "lil4");
-            finalizeStun(foe.key, side, unit, "lilian");
+            withFxSource(foe.key, "lilian", function(){ finalizeStun(foe.key, side, unit, "lilian"); });
           } else {
             unit.nightmareDebuff = (unit.nightmareDebuff||0) + 2 * marks;
             log(unitName+"は悪夢でこのターン攻撃-"+(2*marks)+"（現在 攻"+effAtk(unit)+"）。", "dmg");
@@ -4709,7 +4993,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         return !!(sp && sp.seal && y.sealedId===unit.id);
       });
     }
-    function elaineOnYumegouPlaced(side){
+    function elaineOnYumegouPlaced(side){ return withFxSource(side ? side.key : null, "elaine", function(){ return elaineOnYumegouPlacedInner(side); }); }
+    function elaineOnYumegouPlacedInner(side){
       if(!side || (S && S.winner)) return;
       var ele = getShiki(side, "elaine");
       if(!ele || ele.lv<1 || ele.downed) return;
@@ -4727,7 +5012,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       healSource = prevHealSource;
     }
     /* 眠る聖剣：相手プレイヤーに戦闘ダメージを与えたとき1回復（夢郷の枚数分） */
-    function elaineSwordHeal(side, hpDamage){
+    function elaineSwordHeal(side, hpDamage){ return withFxSource(null, null, function(){ return elaineSwordHealInner(side, hpDamage); }); } /* 眠る聖剣：発生源は夢郷だが特定しないため着弾のみ */
+    function elaineSwordHealInner(side, hpDamage){
       if(!side || !(hpDamage>0) || !side.yumegou || (S && S.winner)) return;
       var n = 0;
       side.yumegou.forEach(function(y){ var sp = yumegouSpecOf(y.def); if(sp && sp.swordHeal) n += sp.swordHeal; });
@@ -4787,6 +5073,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       var y = side.yumegou[0];
       y.durability -= amount;
+      noteFx(side.key, "__yumegou__:"+y.uid, amount, false, { kind:"dmg", noSource:true });
       log(sideName(side.key)+"の夢郷『"+y.def.name+"』の耐久度が"+amount+"減った（残り"+Math.max(0, y.durability)+"）。", "dmg");
       if(y.durability<=0) vanishYumegou(side, y, "耐久度0");
     }
@@ -4864,8 +5151,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         var target = battleShiki(foe);
         if(target && !aliveUnit(target)) target = null;
         log("リブラの能力：投射1！", "dmg");
-        if(target){ var prevSrc = stunSourceOwner; stunSourceOwner = "libra"; damageShiki(side.key, foe, target, 1, {}); stunSourceOwner = prevSrc; }
-        else damagePlayer(foe, 1, "リブラの投射");
+        withFxSource(side.key, "libra", function(){
+          if(target){ var prevSrc = stunSourceOwner; stunSourceOwner = "libra"; damageShiki(side.key, foe, target, 1, {}); stunSourceOwner = prevSrc; }
+          else damagePlayer(foe, 1, "リブラの投射");
+        });
       }});
       entries.push({ sideKey:side.key, order:20, label:"知識の化身", run:function(){
         if(S.winner || lib.downed) return;
@@ -5006,7 +5295,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     var motherSeaGuard = false;
     /* 母なる海：盾がなくなったとき（割れた・消えた区別なし）、なくなる直前の盾量分（最大2）を相手全体＋相手プレイヤーへ */
-    function checkMotherSea(side, target, beforeShield, formBefore){
+    function checkMotherSea(side, target, beforeShield, formBefore){ return withFxSource(side ? side.key : null, "melusine", function(){ return checkMotherSeaInner(side, target, beforeShield, formBefore); }); }
+    function checkMotherSeaInner(side, target, beforeShield, formBefore){
       if(motherSeaGuard || !S || S.winner) return;
       if(!target || target.id!=="melusine" || beforeShield<=0 || target.shield>0) return;
       if((formBefore || target.form)!=="mel8") return;
@@ -5039,17 +5329,20 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         }
       }
     }
-    function healPlayerByMomono(side, amount){
+    function healPlayerByMomono(side, amount){ return withFxSource(side ? side.key : null, "momono", function(){ return healPlayerByMomonoInner(side, amount); }); }
+    function healPlayerByMomonoInner(side, amount){
       if(amount<=0) return 0;
       var healed = Math.min(side.maxHp - side.hp, amount);
       side.hp += healed;
       log(sideName(side.key)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
+      if(healed>0) noteFx(side.key, "__player__", healed, false, { kind:"heal" });
       momonoOverheal(side, null, amount - healed, true);
       onPlayerHealed(side, healed);
       return healed;
     }
     /* 天翔ける一角：戦闘ダメージ分、モモノ以外の味方全員とプレイヤーを同時に回復 */
-    function momonoFormHeal(side, amount){
+    function momonoFormHeal(side, amount){ return withFxSource(side ? side.key : null, "momono", function(){ return momonoFormHealInner(side, amount); }); }
+    function momonoFormHealInner(side, amount){
       if(amount<=0 || S.winner) return;
       var mom = getShiki(side, "momono");
       if(!mom || mom.downed || mom.form!=="mom7") return;
@@ -5084,7 +5377,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
       if(targetSide.battle === target.id) targetSide.battle = null;
       log(defOf(target).name+"は気絶した！"+(stunPlus ? "（お墓参りコーデ：時限+1）" : ""), "dmg");
-      noteFx(targetSide.key, target.id, 0, true);
+      var fxSrc = (fxSourceCtx && fxSourceCtx.side===attKey) ? fxSourceCtx
+        : (sourceOwnerId && attKey) ? { side:attKey, id:sourceOwnerId } : null;
+      noteFx(targetSide.key, target.id, 0, true, fxSrc
+        ? { kind:"dmg", srcSide:fxSrc.side, srcId:fxSrc.id } : { kind:"dmg", noSource:true });
       if(attKey && attKey!==targetSide.key && S[attKey]){
         S[attKey].stunCount = (S[attKey].stunCount||0) + 1;
         kiraraStunAbility(attKey, sourceOwnerId);
@@ -5101,7 +5397,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     /* キララ基本能力／覚醒能力：相手ユニットを気絶させたとき発動。
        基本はキララ自身が気絶させた場合のみ1回復・1ダメージ。
        覚醒後は味方誰が気絶させても1回復・1ダメージ（28bで2から変更）。キララ気絶中・レベルなしは発動しない。 */
-    function kiraraStunAbility(attKey, sourceOwnerId){
+    function kiraraStunAbility(attKey, sourceOwnerId){ return withFxSource(attKey, "kirara", function(){ return kiraraStunAbilityInner(attKey, sourceOwnerId); }); }
+    function kiraraStunAbilityInner(attKey, sourceOwnerId){
       if(!S || S.winner) return;
       var side = S[attKey]; if(!side) return;
       var kir = getShiki(side, "kirara");
@@ -5124,7 +5421,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       target.cur -= 1;
       log(defOf(target).name+"は気絶するまで攻撃-2/体力-1（現在 攻"+effAtk(target)+"／HP"+Math.max(0,target.cur)+"）。", "dmg");
       if(target.cur<=0) finalizeStun(attKey, targetSide, target, sourceOwnerId);
-      else noteFx(targetSide.key, target.id, 1, false);
+      else noteFx(targetSide.key, target.id, 1, false, { kind:"dmg", srcSide:attKey, srcId:sourceOwnerId });
     }
     /* 誘発「好きピと滅！」：味方戦闘区域ユニットが攻撃された時、ダメージ計算前に割り込む。
        手札にあり、キララがLv2以上で気絶しておらず、余らせたソウルが1個以上あれば自動使用し、
@@ -5165,7 +5462,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var e = eiraOf(sourceSide);
       return !!(e && e.lv>=1 && !e.downed && e.form==="eir7");
     }
-    function onPlayerHealed(side, healed){
+    function onPlayerHealed(side, healed){ return withFxSource(side ? side.key : null, "eira", function(){ return onPlayerHealedInner(side, healed); }); }
+    function onPlayerHealedInner(side, healed){
       if(!(healed>0) || !S || S.winner || eiraTriggerDepth>=10) return;
       var e = eiraOf(side);
       if(!e || e.lv<1 || e.downed) return;
@@ -5195,12 +5493,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(!side || !(amount>0) || (S && S.winner)) return 0;
       if(sourceSide && sourceSide!==side && eiraConversionActive(sourceSide)){
         log("過剰摂取：相手への回復"+amount+"は同量のダメージになる！", "dmg", "eir7");
-        damagePlayer(side, amount, "過剰摂取");
+        withFxSource(sourceSide.key, "eira", function(){ damagePlayer(side, amount, "過剰摂取"); });
         return 0;
       }
       var healed = Math.min(side.maxHp - side.hp, amount);
       side.hp += healed;
       log((label ? label+"：" : "")+sideName(side.key)+"の本体が"+healed+"回復（HP "+side.hp+"）。", "good");
+      if(healed>0) noteFx(side.key, "__player__", healed, false, { kind:"heal" });
       onPlayerHealed(side, healed);
       return healed;
     }
@@ -5211,9 +5510,9 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var e = eiraOf(targetSide);
       if(!e || e.lv<1 || e.downed || !e.awakened) return;
       var amt = Math.floor(actualDamage/2);
-      if(amt>0) healPlayerAmount(targetSide, amt, targetSide, "慈悲なる救済");
+      if(amt>0) withFxSource(targetSide.key, "eira", function(){ healPlayerAmount(targetSide, amt, targetSide, "慈悲なる救済"); });
     }
-    function damagePlayer(side, amount, why){
+    function damagePlayer(side, amount, why, fxOpts){
       if(S.winner || amount<=0) return 0;
       var rest = amount;
       if(side.playerShield>0){
@@ -5230,7 +5529,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       } else {
         log(sideName(side.key)+"の本体はシールドで守られた（HP "+side.hp+"）。", "good");
       }
-      if(amount>0) noteFx(side.key, "__player__", amount, false);
+      if(amount>0) noteFx(side.key, "__player__", amount, false, fxOpts || {});
       /* 夢郷：本体HPダメージを受けた分だけ、一番古い夢郷の耐久度が減る。
          盾で防いだ分は数えない。決着した場合は消滅時効果で覆らないよう処理しない。 */
       if(rest>0 && side.hp>0) damageYumegouFront(side, rest);
@@ -5268,7 +5567,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(target.cur<=0 && !target.downed){
         finalizeStun(attKey, targetSide, target, stunSourceOwner);
       }
-      if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed);
+      if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed, opts.combat ? { noMerge:true } : {});
       checkMotherSea(targetSide, target, beforeShield, formBefore);
       /* 覚醒エイラ「慈悲なる救済」：味方が実際に受けたダメージ（盾・根性・必殺込みの実HP減少）の半分を回復 */
       eiraAwakenedHealOnDamage(targetSide, curBefore - Math.max(0, target.cur));
@@ -5279,7 +5578,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       /* 過剰摂取：相手ユニットへの回復効果は同量のダメージになる */
       if(sourceSide && sourceSide!==side && eiraConversionActive(sourceSide)){
         log("過剰摂取："+defOf(target).name+"への回復"+amount+"は同量のダメージになる！", "dmg", "eir7");
-        damageShiki(sourceSide.key, side, target, amount, {});
+        withFxSource(sourceSide.key, "eira", function(){ damageShiki(sourceSide.key, side, target, amount, {}); });
         return 0;
       }
       var healed = Math.min(effMaxHp(target) - target.cur, amount);
@@ -5287,6 +5586,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(healed>0){
         target.cur += healed;
         log(defOf(target).name+"が"+healed+"回復（HP "+target.cur+"）。", "good");
+        noteFx(side.key, target.id, healed, false, { kind:"heal" });
         // ハーゼルの能力：味方を回復したとき、その味方の攻撃+1（回復が実際に起きたときだけ）。
         // 覚醒後は基本能力が覚醒能力に置き換わり、攻撃+1は消えて永続的に攻撃と体力+1だけになる
         if(healSource==="hazel"){
@@ -5453,7 +5753,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         }
         if(!def){
           log(attName+"の直接攻撃！"+(hits>1 ? "（"+hit+"回目）" : ""), "t");
-          var hpDmg = damagePlayer(foe, pow, attName+"の攻撃");
+          var hpDmg = withFxSource(key, att.id, function(){ return damagePlayer(foe, pow, attName+"の攻撃", { noMerge:true }); });
           /* 冥界しか勝たん！：相手ユニットを10体気絶させている場合、プレイヤーへの
              戦闘ダメージでも必殺が有効（盾で全て防がれた場合はダメージが入っていないので不発） */
           if(bb && bb.instantKillPlayerAt && (side.stunCount||0) >= bb.instantKillPlayerAt && hpDmg>0 && !S.winner){
@@ -5477,7 +5777,9 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         var pierceExcess = hasPierce ? pow - (def.shield + def.cur) : 0;
         var defUndamaged = def.cur >= effMaxHp(def);
         var prevSrcA = stunSourceOwner; stunSourceOwner = att.id;
-        var dealt = damageShiki(key, foe, def, pow, { combat:true, instantKill: !!(bb && (bb.instantKill || (bb.instantKillUndamaged && defUndamaged))) });
+        var dealt = withFxSource(key, att.id, function(){
+          return damageShiki(key, foe, def, pow, { combat:true, instantKill: !!(bb && (bb.instantKill || (bb.instantKillUndamaged && defUndamaged))) });
+        });
         stunSourceOwner = prevSrcA;
         if(att.id==="momono" && dealt>0) momonoFormHeal(side, dealt);
         if(pierceExcess>0 && !S.winner){
@@ -5486,7 +5788,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           var pierceMult = (att.form==="min8") ? 2 : 1;
           var pierceToPlayer = pierceExcess * pierceMult;
           var pierceLabel = (bb && bb.pierceLabel) ? bb.pierceLabel : (attName+"の貫通");
-          var pierceHpDmg = damagePlayer(foe, pierceToPlayer, pierceLabel);
+          var pierceHpDmg = withFxSource(key, att.id, function(){ return damagePlayer(foe, pierceToPlayer, pierceLabel); });
           noteLunaPlayerCombatDamage(side, att, pierceHpDmg);
           lilianPlayerDamage(side, att, pierceHpDmg);
           elaineSwordHeal(side, pierceHpDmg);
@@ -5499,7 +5801,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
               var spillDmg = pierceExcess * pierceMult;
               log("倒木の余波："+defOf(spillPick).name+"にも"+spillDmg+"ダメージ！", "dmg");
               var prevSrcS = stunSourceOwner; stunSourceOwner = att.id;
-              damageShiki(key, foe, spillPick, spillDmg, {});
+              withFxSource(key, att.id, function(){ damageShiki(key, foe, spillPick, spillDmg, {}); });
               stunSourceOwner = prevSrcS;
             }
           }
@@ -5512,7 +5814,9 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(!noCounter && counterPow>0 && !att.downed && !S.winner){
           log(defOf(def).name+"の反撃！ "+attName+"は"+counterPow+"ダメージを受ける側になる。", "dmg");
           var prevSrcC = stunSourceOwner; stunSourceOwner = def.id;
-          var counterDealt = damageShiki(fk, side, att, counterPow, { combat:true });
+          var counterDealt = withFxSource(fk, def.id, function(){
+            return damageShiki(fk, side, att, counterPow, { combat:true });
+          });
           stunSourceOwner = prevSrcC;
           if(bb && bb.counterHealPlayer && counterDealt>0){
             healSource = "momono"; healPlayerByMomono(side, counterDealt); healSource = null;
@@ -5587,7 +5891,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     /* 形態「陽炎の踊り子」の誘発：ランダムな相手ユニット1体に2ダメージを2回。
        レベルなし・気絶中は対象にならない。対象がいなければ何も起きない */
-    function triggerHaneForm(key, side, owner, foe){
+    function triggerHaneForm(key, side, owner, foe){ return withFxSource(key, owner ? owner.id : null, function(){ return triggerHaneFormInner(key, side, owner, foe); }); }
+    function triggerHaneFormInner(key, side, owner, foe){
       if(!owner || owner.form!=="pyr6" || owner.downed || S.winner) return;
       for(var hfi=0; hfi<2; hfi++){
         var haneCands = foe.shiki.filter(function(s){ return aliveUnit(s); });
@@ -6123,7 +6428,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       else if(ci.cost===0){ log("「"+inst.def.name+"」：ソウルを消費しない。", "good"); }
       else side.onibi--;
       var prevSrcP = stunSourceOwner; stunSourceOwner = inst.def.owner;
-      resolveCard(key, inst, targetId);
+      withFxSource(key, inst.def.owner, function(){ resolveCard(key, inst, targetId); });
       stunSourceOwner = prevSrcP;
       if(!S.winner && (key!=="player" || (!pendingSigilChoice && !pendingRedraw))) keshinRoll(side, 8, "手札使用");
     }
@@ -6812,7 +7117,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var tiles = side.yumegou.map(function(y, i){
         var od = SHIKI_MAP[y.ownerId] || { name:"", kanji:"夢", color:"#3a2d5e" };
         var art = y.def.img || null;
-        return '<button class="yumegou-tile'+(i===0 ? " yg-front" : "")+'" type="button" ' +
+        return '<button class="yumegou-tile'+(i===0 ? " yg-front" : "")+'" type="button" data-yg="'+key+':'+y.uid+'" ' +
           'aria-label="夢郷 '+esc(y.def.name)+' 耐久度 '+y.durability+(i===0 ? "（一番前。本体ダメージで耐久度が減る）" : "")+(y.sealedId && SHIKI_MAP[y.sealedId] ? "（"+SHIKI_MAP[y.sealedId].name+"を封印中）" : "")+'" ' +
           'onclick="event.stopPropagation();showYumegouDetail(\''+key+'\','+y.uid+')">' +
           (art ? '<img src="'+art+'" alt="">' : '<span class="yg-kanji" style="background:'+od.color+'">'+esc(od.kanji)+'</span>') +
@@ -6879,22 +7184,21 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         S.player.levelUpsLeft = 0;
         S.phase = "main";
       }
-      // 被弾差分＋ダメージイベント：前回描画からHPが減った式神・本体をこの描画で光らせ、
-      // 盾で防いだ分も含め、誰がダメージを受けたか数字で出す。気絶は別エフェクト。
+      // ダメージ／回復イベント（Ver. 2026.12.31f）：描画後に光弾アニメーションで流す。
+      // 旧来の即時バッジ（hitMap）は、イベントに乗らなかったHP減少だけに残す
+      // （二重に数字を出さないため）。気絶バッジも光弾側で着弾時に出す。
       hitMap = {}; downMap = {};
-      fxEvents.forEach(function(ev){
-        var k2 = ev.id==="__player__" ? "hp:"+ev.side : ev.side+":"+ev.id;
-        hitMap[k2] = Math.max(hitMap[k2]||0, ev.amount||0);
-        if(ev.downed) downMap[k2] = true;
-      });
+      var fxBatch = mergeFxEvents(fxEvents);
       fxEvents = [];
+      var fxCovered = {};
+      fxBatch.forEach(function(ev){ fxCovered[ev.side+":"+ev.id] = true; });
       ["player","enemy"].forEach(function(k){
         S[k].shiki.forEach(function(s){
           var key = k+":"+s.id;
-          if(prevHp[key]!==undefined && s.cur < prevHp[key]) hitMap[key] = Math.max(hitMap[key]||0, prevHp[key] - s.cur);
+          if(!fxCovered[key] && prevHp[key]!==undefined && s.cur < prevHp[key]) hitMap[key] = Math.max(hitMap[key]||0, prevHp[key] - s.cur);
         });
         var hk = "hp:"+k;
-        if(prevHp[hk]!==undefined && S[k].hp < prevHp[hk]) hitMap[hk] = Math.max(hitMap[hk]||0, prevHp[hk] - S[k].hp);
+        if(!fxCovered[k+":__player__"] && prevHp[hk]!==undefined && S[k].hp < prevHp[hk]) hitMap[hk] = Math.max(hitMap[hk]||0, prevHp[hk] - S[k].hp);
       });
       document.getElementById("turnLabel").textContent = "第"+S.turn+"ターン";
       if(S.phase==="mulligan") document.getElementById("phaseLabel").textContent = "マリガン（残り"+(S.mulliganLeft||0)+"回）";
@@ -7048,6 +7352,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       });
       prevHp = snap;
       refreshCardDetailPanel();
+      if(fxBatch.length>0) queueFxBatch(fxBatch);
     }
     /* 直近の戦況（最新3件）：全ログはボタン裏のまま、相手の直近の動きだけは常時見えるようにする */
     function recentLogHtml(){
@@ -7782,6 +8087,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     function goTitle(){
       if(S) S.gameId = ++gameSeq; // 進行中のAIターンを無効化する
       busy = false; pendingTarget = null; selected = null; pendingSigilChoice = false;
+      clearFxFx();
       cutinQueue = []; cutinBusy = false; cutinGen++;
       ["overOverlay","confirmOverlay","choicePopup","logOverlay"].forEach(function(id){
         var n = document.getElementById(id); if(n) n.classList.add("hidden");
