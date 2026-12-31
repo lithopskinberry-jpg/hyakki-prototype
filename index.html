@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31b";
+      window.GAME_VERSION = "Ver. 2026.12.31c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -3288,7 +3288,7 @@
     }
     function auraStyle(shiki){ return "--aura:" + auraColorOf(shiki) + ";"; }
 
-    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h／アザレア31a） ============
+    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h／アザレア31a／リリアン31c） ============
        パーツ分けしたレイヤーを支点で動かす待機アニメーション。詳細欄と
        カットインの大表示のみで使い、盤面・手札の小さいタイルは静止画。
        パーツは編成にいる対戦開始時か最初の大表示で遅延読み込みし、
@@ -3300,7 +3300,8 @@
       kir6: { owner:"kirara", file:"./rig-kirara.js", global:"KIRARA_RIG_PARTS", w:1024, h:1536, label:"キララ「冥界デビュー」" },
       haz8: { owner:"hazel", file:"./rig-hazel.js", global:"HAZEL_RIG_PARTS", w:1280, h:1920, label:"ハーゼル「世界樹の名代」" },
       pyr8: { owner:"pyra", file:"./rig-pyura.js", global:"PYURA_RIG_PARTS", w:1280, h:1920, label:"ピュラ「太陽の巫女」" },
-      aza8: { owner:"azalea", file:"./rig-azalea.js", global:"AZALEA_RIG_PARTS", w:1024, h:1536, label:"アザレア「天魔の魔女」" }
+      aza8: { owner:"azalea", file:"./rig-azalea.js", global:"AZALEA_RIG_PARTS", w:1024, h:1536, label:"アザレア「天魔の魔女」" },
+      lil6: { owner:"lilian", file:"./rig-lilian.js", global:"LILIAN_RIG_PARTS", w:1016, h:1548, label:"リリアン「甘美な添い寝」" }
     };
     var rigState = {};
     Object.keys(RIG_DEFS).forEach(function(k){ rigState[k] = { loading:false, ready:false, failed:false, imgs:{} }; });
@@ -3392,6 +3393,7 @@
       else if(key === "haz8") drawHazelRig(ctx, draw, t);
       else if(key === "pyr8") drawPyuraRig(ctx, draw, t);
       else if(key === "aza8") drawAzaleaRig(ctx, draw, t);
+      else if(key === "lil6") drawLilianRig(ctx, draw, t);
     }
     function drawKiraraRig(ctx, draw, t){
       var D = Math.PI/180, w = 2*Math.PI/3.6; /* 呼吸3.6秒周期（試作どおり） */
@@ -3564,6 +3566,62 @@
         ctx.shadowColor = "rgba(200,180,255,.8)"; ctx.shadowBlur = 14;
         ctx.fillStyle = scols[j%4];
         ctx.beginPath(); ctx.arc(sx2, sy2, ssz/2, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+    }
+    /* リリアン「甘美な添い寝」：横たわり構図のため呼吸を軸にする（体4.6秒、
+       dy振幅2.2px＋胸の縦伸縮0.35%、200%でも抑えめ）。頭と枕を抱える腕の
+       平行移動は呼吸に完全追従し、傾きだけ別周期（頭6.3秒0.35°支点は首の
+       付け根、腕5.7秒0.25°支点は肘）。後ろ髪左右5.9/6.7秒、翼7.4秒0.8°の
+       ゆっくりした羽ばたき（支点は翼の付け根）、ハート4つは各3.6〜4.7秒・
+       位相違いで浮遊＋発光パルス別周期、満月発光8.0秒。粒子は落ちていく
+       花びらだけ（下端まで落ち切って見切れる、途中でフェードアウトしない）。
+       立ちのぼる光粒は本人の指定で入れていない。動きは試作
+       lilian-rig-full.html の frame() が正。強さは200%基準。 */
+    function drawLilianRig(ctx, draw, t){
+      var D = Math.PI/180, S = 2, TAU = 2*Math.PI;
+      draw("bg", 0, 0, 0);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      draw("moon_glow", 0, 0, 0, 0.07+0.05*Math.sin(TAU/8.0*t));
+      ctx.restore();
+      var br = Math.sin(TAU/4.6*t); /* 呼吸 */
+      var bdy = -2.2*br*S;
+      draw("wing", 0, 0, 0.8*D*Math.sin(TAU/7.4*t-0.6)*S);
+      draw("back_hair_left", -3*Math.sin(TAU/5.9*t-1.1)*S, 1.6*Math.sin(TAU/5.9*t-1.1)*S, 0.45*D*Math.sin(TAU/5.9*t-1.1)*S);
+      draw("back_hair_right", 3*Math.sin(TAU/6.7*t-2.0)*S, 1.6*Math.sin(TAU/6.7*t-2.0)*S, -0.45*D*Math.sin(TAU/6.7*t-2.0)*S);
+      draw("body", 0, bdy, 0, 1, 1+0.0035*br*S);
+      draw("arm", 0, bdy, 0.25*D*Math.sin(TAU/5.7*t-0.4)*S); /* 平行移動は呼吸に完全追従 */
+      draw("head", 0, bdy, 0.35*D*Math.sin(TAU/6.3*t-0.3)*S); /* 平行移動は呼吸に完全追従、傾きだけ別周期 */
+      var hearts = [
+        ["heart_left",3.6,0.4,6], ["heart_big",4.3,1.6,7],
+        ["heart_small",3.9,2.7,6], ["heart_right",4.7,0.9,7]
+      ];
+      hearts.forEach(function(h){
+        var T = h[1], ph = h[2];
+        var dy = h[3]*Math.sin(TAU/T*t-ph)*S;
+        var dx = 3*Math.sin(TAU/(T*1.37)*t-ph*1.7)*S;
+        var glow = 0.18+0.15*Math.sin(TAU/(T*0.83)*t-ph-1.1);
+        if(glow > 0.02){
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          draw(h[0], dx, dy, 0, glow, 1.3, 1.3);
+          ctx.restore();
+        }
+        var sc = 1+0.02*Math.sin(TAU/(T*0.83)*t-ph)*S;
+        draw(h[0], dx, dy, 0, 1, sc, sc);
+      });
+      /* 花びら10枚（試作のCSSアニメーションをcanvasで再現。下端まで落ち切る。
+         光粒は本人の指定でなし） */
+      var pcols = ["#ffb8d8","#ff8fc0","#e8d8ff","#fff0f8"];
+      for(var i=0;i<10;i++){
+        var dur = 9 + ((i*37)%70)/10, ph2 = ((t/dur) + i*0.618) % 1;
+        var sz = (6 + ((i*29)%80)/10) * 2.4;
+        var x = (3 + ((i*53.7)%94))/100*1016 + Math.sin(ph2*Math.PI*2 + i)*26;
+        var y = -70 + ph2*1700;
+        ctx.save();
+        ctx.globalAlpha = ph2 < 0.06 ? (ph2/0.06)*0.8 : 0.78;
+        ctx.translate(x, y); ctx.rotate(ph2*7 + i);
+        ctx.fillStyle = pcols[i%4];
+        ctx.beginPath(); ctx.ellipse(0, 0, sz/2, sz*0.31, 0, 0, 2*Math.PI); ctx.fill();
         ctx.restore();
       }
     }
