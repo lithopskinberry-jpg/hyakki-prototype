@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31c";
+      window.GAME_VERSION = "Ver. 2026.12.31d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2330,6 +2330,7 @@
     <script src="./art.js"></script>
     <script src="./art2.js"></script>
     <script src="./art3.js"></script>
+    <script src="./art4.js"></script>
     <script>
     "use strict";
     /* 背景画像（旧CSS --bg-img の data URI）は art.js の先頭要素 */
@@ -2589,26 +2590,26 @@
         text:"入場時と自分のターン開始時、相手は悪夢が付与されたカードを1枚引く。気絶しているユニットのカードを引いた場合、気絶時限を+1する。",
         fx:{ form:true, formStats:{ atk:4, hp:8 }, formSuezen:true } },
       /* エレイン（湖の妖精：夢郷サポート。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。
-         絵は立ち絵と「湖面の加護」のみ（28c）。他カードは立ち絵フォールバック） */
-      { id:"ele1", owner:"elaine", name:"霧の湖畔", lv:1, type:"夢郷", count:1, portraitArt:true,
+         絵は立ち絵＋8枚すべて縦長（31dで残り7枚組み込み） */
+      { id:"ele1", owner:"elaine", name:"霧の湖畔", lv:1, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"自分のターン開始時、味方全体を1回復する。",
         fx:{ yumegou:{ durability:5, persistent:{ timing:"ownerTurnStart", effect:{ healAllies:1, healPlayer:1 } } } } },
       { id:"ele2", owner:"elaine", name:"湖面の加護", lv:1, type:"法術", count:1, target:"ownYumegou", portraitArt:true, cropPos:"50% 30%",
         text:"プレイヤーの夢郷を1つ選ぶ。その耐久を+5する。", fx:{ elaineBlessing:5 } },
-      { id:"ele3", owner:"elaine", name:"英雄を探して", lv:1, type:"法術", count:1, portraitArt:true,
+      { id:"ele3", owner:"elaine", name:"英雄を探して", lv:1, type:"法術", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"デッキからランダムな夢郷カードを手札に加える。", fx:{ elaineSearchYumegou:true } },
-      { id:"ele4", owner:"elaine", name:"眠る聖剣", lv:2, type:"夢郷", count:1, portraitArt:true,
+      { id:"ele4", owner:"elaine", name:"眠る聖剣", lv:2, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 35%",
         text:"味方ユニットが攻撃するとき、攻撃+1。相手プレイヤーに戦闘ダメージを与えたとき、プレイヤーは1回復する。",
         fx:{ yumegou:{ durability:5, swordAtk:1, swordHeal:1 } } },
-      { id:"ele5", owner:"elaine", name:"守護妖精", lv:2, type:"形態", count:1, portraitArt:true,
+      { id:"ele5", owner:"elaine", name:"守護妖精", lv:2, type:"形態", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"プレイヤーの夢郷の耐久は減らない。時限3：この形態を失う。",
         fx:{ form:true, formStats:{ atk:2, hp:5 }, formTimer:3, formYumegouImmune:true } },
-      { id:"ele6", owner:"elaine", name:"湖の貴婦人", lv:2, type:"覚醒", count:1, portraitArt:true,
+      { id:"ele6", owner:"elaine", name:"湖の貴婦人", lv:2, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"夢郷を置くたび、味方全体に盾2を与え、1回復する。", fx:{ awaken:{ atk:0, hp:2 } } },
-      { id:"ele7", owner:"elaine", name:"水底の封印", lv:3, type:"夢郷", count:1, portraitArt:true, target:"enemy1",
+      { id:"ele7", owner:"elaine", name:"水底の封印", lv:3, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 35%", target:"enemy1",
         text:"相手ユニット1体を選ぶ。そのユニットは出撃できず、カードを使えない。エレインが気絶したとき、この夢郷は消滅する。",
         fx:{ yumegou:{ durability:5, seal:true } } },
-      { id:"ele8", owner:"elaine", name:"アヴァロン", lv:3, type:"夢郷", count:1, portraitArt:true,
+      { id:"ele8", owner:"elaine", name:"アヴァロン", lv:3, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 20%",
         text:"プレイヤーの体力は1未満にならない。",
         fx:{ yumegou:{ durability:10, avalon:true } } },
       /* エイラ（毒と薬：プレイヤー回復を攻撃に変える。Lv1×3 / Lv2×2 / Lv3×3。
@@ -2737,12 +2738,13 @@
     SHIKI_MAP.lilian.img = LILIAN_ART.base;
     SHIKI_MAP.lilian.imgAwk = LILIAN_ART.lil6;
     ["lil1","lil2","lil3","lil4","lil5","lil6","lil7","lil8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = LILIAN_ART[id]; });
-    /* エレイン立ち絵＋「湖面の加護」（28c、縦長2:3）。他カード・覚醒表示は立ち絵フォールバック */
-    var ELAINE_ART = { base: GAME_ART[112], ele2: GAME_ART[113] };
+    /* エレイン立ち絵＋カード絵8枚すべて（縦長2:3。基本絵・湖面の加護は28c、残り7枚は31d） */
+    var ELAINE_ART = { base: GAME_ART[112], ele2: GAME_ART[113],
+      ele1: GAME_ART[137], ele3: GAME_ART[138], ele4: GAME_ART[139], ele5: GAME_ART[140],
+      ele6: GAME_ART[141], ele7: GAME_ART[142], ele8: GAME_ART[143] };
     SHIKI_MAP.elaine.img = ELAINE_ART.base;
-    SHIKI_MAP.elaine.imgAwk = ELAINE_ART.base;
-    ["ele1","ele3","ele4","ele5","ele6","ele7","ele8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = ELAINE_ART.base; });
-    if(CARD_MAP.ele2) CARD_MAP.ele2.img = ELAINE_ART.ele2;
+    SHIKI_MAP.elaine.imgAwk = ELAINE_ART.ele6;
+    ["ele1","ele2","ele3","ele4","ele5","ele6","ele7","ele8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = ELAINE_ART[id]; });
     /* ルーナ基本絵を縦長へ差し替え（28c、弓と白狼）。覚醒絵・カード絵は既存のまま */
     SHIKI_MAP.luna.img = GAME_ART[114];
     /* 基本絵を縦長へ差し替え（28d）。覚醒絵・カード絵は既存のまま。
