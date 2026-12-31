@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31d";
+      window.GAME_VERSION = "Ver. 2026.12.31e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -3290,7 +3290,7 @@
     }
     function auraStyle(shiki){ return "--aura:" + auraColorOf(shiki) + ";"; }
 
-    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h／アザレア31a／リリアン31c） ============
+    /* ============ 覚醒リグアニメーション（キララ27g／ハーゼル・ピュラ27h／アザレア31a／リリアン31c／エレイン31e） ============
        パーツ分けしたレイヤーを支点で動かす待機アニメーション。詳細欄と
        カットインの大表示のみで使い、盤面・手札の小さいタイルは静止画。
        パーツは編成にいる対戦開始時か最初の大表示で遅延読み込みし、
@@ -3303,7 +3303,8 @@
       haz8: { owner:"hazel", file:"./rig-hazel.js", global:"HAZEL_RIG_PARTS", w:1280, h:1920, label:"ハーゼル「世界樹の名代」" },
       pyr8: { owner:"pyra", file:"./rig-pyura.js", global:"PYURA_RIG_PARTS", w:1280, h:1920, label:"ピュラ「太陽の巫女」" },
       aza8: { owner:"azalea", file:"./rig-azalea.js", global:"AZALEA_RIG_PARTS", w:1024, h:1536, label:"アザレア「天魔の魔女」" },
-      lil6: { owner:"lilian", file:"./rig-lilian.js", global:"LILIAN_RIG_PARTS", w:1016, h:1548, label:"リリアン「甘美な添い寝」" }
+      lil6: { owner:"lilian", file:"./rig-lilian.js", global:"LILIAN_RIG_PARTS", w:1016, h:1548, label:"リリアン「甘美な添い寝」" },
+      ele6: { owner:"elaine", file:"./rig-elaine.js", global:"ELAINE_RIG_PARTS", w:1024, h:1536, label:"エレイン「湖の貴婦人」" }
     };
     var rigState = {};
     Object.keys(RIG_DEFS).forEach(function(k){ rigState[k] = { loading:false, ready:false, failed:false, imgs:{} }; });
@@ -3396,6 +3397,7 @@
       else if(key === "pyr8") drawPyuraRig(ctx, draw, t);
       else if(key === "aza8") drawAzaleaRig(ctx, draw, t);
       else if(key === "lil6") drawLilianRig(ctx, draw, t);
+      else if(key === "ele6") drawElaineRig(ctx, draw, t);
     }
     function drawKiraraRig(ctx, draw, t){
       var D = Math.PI/180, w = 2*Math.PI/3.6; /* 呼吸3.6秒周期（試作どおり） */
@@ -3624,6 +3626,40 @@
         ctx.translate(x, y); ctx.rotate(ph2*7 + i);
         ctx.fillStyle = pcols[i%4];
         ctx.beginPath(); ctx.ellipse(0, 0, sz/2, sz*0.31, 0, 0, 2*Math.PI); ctx.fill();
+        ctx.restore();
+      }
+    }
+    function drawElaineRig(ctx, draw, t){
+      /* エレイン覚醒「湖の貴婦人」（31e）。試作 elaine-rig-full.html の frame() が正。
+         初版は「酔いそうな動き」と指摘され、上下一体＋内部振幅を約半分・周期を
+         体の5.2秒に寄せた穏やかな修正版が本人承認版。S=2（200%基準）のまま
+         振幅を強めないこと。水流は未分離で両脇上部のアーチは背景側で静止。 */
+      var D = Math.PI/180, S = 2, TAU = 2*Math.PI;
+      draw("bg", 0, 0, 0);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      draw("sun_glow", 0, 0, 0, 0.06+0.03*Math.sin(TAU/7.5*t));
+      ctx.restore();
+      var fl = 2.0*Math.sin(TAU/5.2*t)*S; /* 体の上下＋呼吸（上下一体、両腕・両手含む） */
+      draw("back_hair_left", -1.5*Math.sin(TAU/5.6*t-0.55)*S, 1.5*Math.sin(TAU/5.6*t-0.55)*S, 0.22*D*Math.sin(TAU/5.6*t-0.55)*S);
+      draw("back_hair_right", 1.5*Math.sin(TAU/4.9*t-1.0)*S, 1.5*Math.sin(TAU/4.9*t-1.0)*S, -0.22*D*Math.sin(TAU/4.9*t-1.0)*S);
+      draw("body", 0, fl, 0, 1, 1+0.001*Math.sin(TAU/5.2*t)*S);
+      draw("head", 0, fl, 0.25*D*Math.sin(TAU/5.6*t-0.2)*S); /* 平行移動は体に完全追従、傾きだけ別周期 */
+      /* 水滴7個＋きらめき5個（試作のCSSアニメーションをcanvasで再現。
+         上端まで昇り切って切れる、途中フェードなし） */
+      var dcols = ["#cfeeff","#a8dcff","#e8f7ff","#b8e6ff"];
+      for(var i=0;i<12;i++){
+        var drop = i < 7;
+        var dur = drop ? 11 + ((i*37)%80)/10 : 10 + (((i-7)*41)%70)/10;
+        var ph = ((t/dur) + i*0.618) % 1;
+        var sz = (drop ? 4 + ((i*29)%70)/10 : 2.5 + (((i-7)*31)%35)/10) * 2.4;
+        var x0 = (3 + ((i*53.7)%94))/100*1024;
+        var drift = ph < 0.55 ? (ph/0.55)*33 : 33 - ((ph-0.55)/0.45)*57;
+        var y = 1536*1.03 - ph*1536*1.15;
+        ctx.save();
+        ctx.globalAlpha = ph < 0.05 ? (ph/0.05)*0.9 : 0.85;
+        ctx.shadowColor = "rgba(170,220,255,.75)"; ctx.shadowBlur = 14;
+        ctx.fillStyle = dcols[i%4];
+        ctx.beginPath(); ctx.ellipse(x0+drift, y, drop ? sz*0.375 : sz/2, sz/2, 0, 0, TAU); ctx.fill();
         ctx.restore();
       }
     }
