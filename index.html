@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31f";
+      window.GAME_VERSION = "Ver. 2026.12.31g";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -3146,6 +3146,7 @@
     var fxBusy = false;
     var fxSkip = false;        // タップ早送り（着弾演出は出す）
     var fxGen = 0;             // 対戦の世代（前ゲームの演出を無効化）
+    var fxCombatSeq = 0;       // 戦闘の同時演出グループ番号（攻撃と反撃を同時に飛ばす。Ver.31g）
     var fxTapBound = false;
     var cutinEndsAt = 0;       // 表示中カットインの終了予定（光弾をカットインの後に飛ばすため）
     var cutinQueue = [];       // カードカットインのキュー（連続使用でも順に見せる）
@@ -3794,7 +3795,7 @@
         : (srcId && AURA_COLORS[srcId]) ? AURA_COLORS[srcId] : "#ffb04e");
       fxEvents.push({ side:sideKey, id:id, amount:amount||0, downed:!!downed,
                       kind:kind, srcSide:srcSide, srcId:srcId, color:color,
-                      noMerge:!!opts.noMerge });
+                      noMerge:!!opts.noMerge, combatFx:opts.combatFx||null });
       if(fxEvents.length>60) fxEvents.splice(0, fxEvents.length-60);
     }
     /* 同じ発生源・同じ対象・同じ種類の連続分は1発にまとめる（数字は合計）。
@@ -3806,22 +3807,34 @@
         /* 連撃など戦闘ダメージ（noMerge）は1発ずつ。気絶マーカー（amount0）は直前へ吸収 */
         if(last && last.side===ev.side && last.id===ev.id && last.kind===ev.kind
            && last.srcSide===ev.srcSide && last.srcId===ev.srcId
+           && (last.combatFx||null)===(ev.combatFx||null)
            && (!ev.noMerge || !(ev.amount>0)) && (!last.noMerge || !(ev.amount>0))){
           last.amount += ev.amount || 0;
           last.downed = last.downed || ev.downed;
         } else {
           out.push({ side:ev.side, id:ev.id, amount:ev.amount||0, downed:!!ev.downed,
                      kind:ev.kind, srcSide:ev.srcSide, srcId:ev.srcId, color:ev.color,
-                     noMerge:!!ev.noMerge });
+                     noMerge:!!ev.noMerge, combatFx:ev.combatFx||null });
         }
       });
       return out;
     }
     /* 順番の単位（グループ）：同じ発生源で対象が重ならない分は同時飛行。
-       発生源が変わる／同じ対象へもう一度当たる分は次のグループで順に流す。 */
+       発生源が変わる／同じ対象へもう一度当たる分は次のグループで順に流す。
+       戦闘（combatFx付き）は例外：攻撃・貫通・余波・反撃は発生源が
+       変わっても同じグループで同時に飛び、着弾・揺れ・数字も同時。
+       間に挟まる回復・誘発などの付随効果は戦闘グループの後ろで順に流す
+       （連撃は1回ごとに別グループなので順番のまま。Ver.31g）。 */
     function groupFxEvents(events){
-      var groups = [], cur = null;
+      var groups = [], cur = null, combatGroups = {};
       events.forEach(function(ev){
+        if(ev.combatFx){
+          var cg = combatGroups[ev.combatFx];
+          if(!cg){ cg = []; combatGroups[ev.combatFx] = cg; groups.push(cg); }
+          cg.push(ev);
+          cur = null; /* 直後の付随効果を戦闘グループへ混ぜない */
+          return;
+        }
         var dup = cur && cur.some(function(e){ return e.side===ev.side && e.id===ev.id && e.kind===ev.kind; });
         var srcChange = cur && (cur[0].srcSide!==ev.srcSide || cur[0].srcId!==ev.srcId);
         if(!cur || dup || srcChange){ cur = []; groups.push(cur); }
@@ -5567,7 +5580,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(target.cur<=0 && !target.downed){
         finalizeStun(attKey, targetSide, target, stunSourceOwner);
       }
-      if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed, opts.combat ? { noMerge:true } : {});
+      if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed,
+        { noMerge:!!opts.combat, combatFx:opts.combatFx||null });
       checkMotherSea(targetSide, target, beforeShield, formBefore);
       /* 覚醒エイラ「慈悲なる救済」：味方が実際に受けたダメージ（盾・根性・必殺込みの実HP減少）の半分を回復 */
       eiraAwakenedHealOnDamage(targetSide, curBefore - Math.max(0, target.cur));
@@ -5776,9 +5790,11 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         var hasPierce = (att.id==="minori") || !!(bb && bb.pierce);
         var pierceExcess = hasPierce ? pow - (def.shield + def.cur) : 0;
         var defUndamaged = def.cur >= effMaxHp(def);
+        /* 戦闘の同時演出グループ（攻撃・貫通・余波・反撃を同時に飛ばす。Ver.31g） */
+        var combatFxId = ++fxCombatSeq;
         var prevSrcA = stunSourceOwner; stunSourceOwner = att.id;
         var dealt = withFxSource(key, att.id, function(){
-          return damageShiki(key, foe, def, pow, { combat:true, instantKill: !!(bb && (bb.instantKill || (bb.instantKillUndamaged && defUndamaged))) });
+          return damageShiki(key, foe, def, pow, { combat:true, combatFx:combatFxId, instantKill: !!(bb && (bb.instantKill || (bb.instantKillUndamaged && defUndamaged))) });
         });
         stunSourceOwner = prevSrcA;
         if(att.id==="momono" && dealt>0) momonoFormHeal(side, dealt);
@@ -5788,7 +5804,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           var pierceMult = (att.form==="min8") ? 2 : 1;
           var pierceToPlayer = pierceExcess * pierceMult;
           var pierceLabel = (bb && bb.pierceLabel) ? bb.pierceLabel : (attName+"の貫通");
-          var pierceHpDmg = withFxSource(key, att.id, function(){ return damagePlayer(foe, pierceToPlayer, pierceLabel); });
+          var pierceHpDmg = withFxSource(key, att.id, function(){ return damagePlayer(foe, pierceToPlayer, pierceLabel, { combatFx:combatFxId }); });
           noteLunaPlayerCombatDamage(side, att, pierceHpDmg);
           lilianPlayerDamage(side, att, pierceHpDmg);
           elaineSwordHeal(side, pierceHpDmg);
@@ -5801,7 +5817,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
               var spillDmg = pierceExcess * pierceMult;
               log("倒木の余波："+defOf(spillPick).name+"にも"+spillDmg+"ダメージ！", "dmg");
               var prevSrcS = stunSourceOwner; stunSourceOwner = att.id;
-              withFxSource(key, att.id, function(){ damageShiki(key, foe, spillPick, spillDmg, {}); });
+              withFxSource(key, att.id, function(){ damageShiki(key, foe, spillPick, spillDmg, { combatFx:combatFxId }); });
               stunSourceOwner = prevSrcS;
             }
           }
@@ -5815,7 +5831,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           log(defOf(def).name+"の反撃！ "+attName+"は"+counterPow+"ダメージを受ける側になる。", "dmg");
           var prevSrcC = stunSourceOwner; stunSourceOwner = def.id;
           var counterDealt = withFxSource(fk, def.id, function(){
-            return damageShiki(fk, side, att, counterPow, { combat:true });
+            return damageShiki(fk, side, att, counterPow, { combat:true, combatFx:combatFxId });
           });
           stunSourceOwner = prevSrcC;
           if(bb && bb.counterHealPlayer && counterDealt>0){
@@ -6980,13 +6996,18 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(!s || !(s.shield>0)) return "";
       return '<span class="shield-badge" title="盾'+s.shield+'" aria-label="盾'+s.shield+'">'+BMOD_SHIELD+'<b>'+s.shield+'</b></span>';
     }
-    /* 化身発動率バッジ：絵エリア（狭い列）の中ではなくタイル／スロット全体の左下に置き、見切れを防ぐ */
+    /* 化身発動率バッジ：絵エリア（狭い列）の中ではなくタイル／スロット全体の左下に置き、見切れを防ぐ。
+       確率は陣営ごとに独立（makeSide/keshinRoll とも side 単位）。表示もタイルの
+       所有陣営の確率を出す（Ver.31g：相手側アザレアにも自分の確率が出ていた表示バグの修正） */
     function keshinActive(s){
-      return !!(s && s.id==="azalea" && typeof S!=="undefined" && S && S.player && hasKeshin(S.player));
+      if(!s || s.id!=="azalea") return false;
+      var side = sideOfUnit(s);
+      return !!(side && hasKeshin(side));
     }
     function keshinBadgeHtml(s){
       if(!keshinActive(s)) return "";
-      return '<span class="keshin-badge" title="化身の発動確率">化身 '+(S.player.keshinChance||0)+'％</span>';
+      var side = sideOfUnit(s);
+      return '<span class="keshin-badge" title="化身の発動確率">化身 '+(side.keshinChance||0)+'％</span>';
     }
     /* 気絶オーバーレイ：砂時計の上に気絶時限をそのまま表示。
        stunは所有者のターン開始ごとに1減り、0になったらその場で復活するので0表示はない。 */
