@@ -7,6 +7,7 @@ const NETWORK_FIRST = [
   './art.js',
   './art2.js',
   './art3.js',
+  './art4.js',
   './rig-kirara.js',
   './rig-hazel.js',
   './rig-pyura.js',
