@@ -13,6 +13,7 @@ const NETWORK_FIRST = [
   './rig-pyura.js',
   './rig-azalea.js',
   './rig-lilian.js',
+  './rig-elaine.js',
   './manifest.json',
 ];
 
