@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.01c";
+      window.GAME_VERSION = "Ver. 2027.01.01d";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -502,8 +502,7 @@
           position:absolute; top:2px; left:4px; z-index:2; background:var(--bad); color:#fff;
           font-size:.64rem; font-weight:900; border-radius:99px; padding:0 6px; line-height:1.6;
         }
-        .just-hit{ animation:hitflash .55s ease; }
-        @keyframes hitflash{ 0%{ box-shadow:0 0 0 5px rgba(200,50,40,.7); } 100%{ box-shadow:var(--shadow); } }
+        .just-hit{ box-shadow:0 0 0 5px rgba(200,50,40,.7); }
         /* 使用可能カードの明示 */
         .card.usable{ border-color:var(--good); box-shadow:0 0 0 2px rgba(46,160,100,.35), var(--shadow); }
         .card .use-badge{
@@ -857,7 +856,7 @@
       .has-form.has-awk .p-art::after{ opacity:.55; }
       .has-form .p-img, .has-form .p-kanji{ animation:formFloat 3.4s ease-in-out infinite; will-change:transform; }
       .has-awk .p-img, .has-awk .p-kanji{
-        animation:awkBreath 4.2s ease-in-out infinite; will-change:transform, filter;
+        animation:awkBreath 4.2s ease-in-out infinite; will-change:transform;
         filter:drop-shadow(0 0 7px var(--aura,#e0b34e));
       }
       .has-form.has-awk .p-img, .has-form.has-awk .p-kanji{
@@ -914,13 +913,15 @@
         0%,100%{ transform:translateY(1.5px); }
         50%{ transform:translateY(-2.5px); }
       }
+      /* 滑らか化（Ver.01d）：呼吸は transform のみ。drop-shadow は静的に残し、
+         filter の大きさをアニメーションさせない */
       @keyframes awkBreath{
-        0%,100%{ transform:scale(1); filter:drop-shadow(0 0 5px var(--aura,#e0b34e)) brightness(1); }
-        50%{ transform:scale(1.025); filter:drop-shadow(0 0 12px var(--aura,#e0b34e)) brightness(1.07); }
+        0%,100%{ transform:scale(1); }
+        50%{ transform:scale(1.025); }
       }
       @keyframes formAwk{
-        0%,100%{ transform:translateY(1.5px) scale(1); filter:drop-shadow(0 0 8px var(--aura,#e0b34e)) brightness(1); }
-        50%{ transform:translateY(-2.5px) scale(1.025); filter:drop-shadow(0 0 16px var(--aura,#e0b34e)) brightness(1.09); }
+        0%,100%{ transform:translateY(1.5px) scale(1); }
+        50%{ transform:translateY(-2.5px) scale(1.025); }
       }
       @keyframes auraSpark{
         0%,100%{ opacity:.15; transform:translateY(3px); }
@@ -1562,10 +1563,9 @@
       /* 攻撃アニメーション（Ver. 2026.12.31f）：発生源から対象へ光弾が飛び、着弾で揺れ＋数字。
          オーバーレイはステージ内・入力を一切受けない（pointer-events:none） */
       #fxOverlay{ position:absolute; inset:0; z-index:58; pointer-events:none; overflow:hidden; }
-      .fx-dot{ position:absolute; z-index:5; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
-      .fx-ring{ position:absolute; border:3px solid; border-radius:50%; transform:translate(-50%,-50%);
-        pointer-events:none; animation:fxRing .5s ease-out forwards; }
-      @keyframes fxRing{ from{ width:14px; height:14px; opacity:.95; } to{ width:88px; height:88px; opacity:0; } }
+      /* 滑らか化（Ver.2027.01.01d）：光弾・尾・衝撃リングは多数のDOM部品ではなく
+         1枚のキャンバスで描く。数字・気絶表示だけDOM（transform/opacityのみ） */
+      #fxCanvas{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
       .fx-num{ position:absolute; z-index:2; transform:translate(-50%,-50%); pointer-events:none;
         font-weight:900; font-size:27px; line-height:1; color:#ff6a5e;
         text-shadow:0 2px 0 rgba(60,0,0,.85), 0 0 10px rgba(255,60,40,.65), 0 3px 8px rgba(0,0,0,.7);
@@ -1581,16 +1581,29 @@
         background:rgba(150,30,20,.94); color:#fff; font-weight:900; font-size:1.05rem;
         border:2px solid #ffd98a; border-radius:99px; padding:2px 14px; white-space:nowrap;
         box-shadow:0 3px 14px rgba(0,0,0,.6); animation:downpop .95s ease-out forwards; }
-      .fx-src-flash{ animation:fxSrcFlash .4s ease !important; }
+      /* 発生源フラッシュは transform のみ（filter/box-shadow のアニメーションは重い）。
+         光の輪は静的な box-shadow で出す */
+      .fx-src-flash{ animation:fxSrcFlash .4s ease !important;
+        box-shadow:0 0 0 4px rgba(255,240,180,.95), 0 0 28px 9px rgba(255,220,120,.8) !important; }
       @keyframes fxSrcFlash{
-        0%{ filter:brightness(1.95); box-shadow:0 0 0 4px rgba(255,240,180,.95), 0 0 28px 9px rgba(255,220,120,.8); }
-        100%{ filter:brightness(1); }
+        0%{ transform:scale(1.07); }
+        100%{ transform:scale(1); }
       }
       .fx-hit-shake{ animation:hitshake .45s ease !important; }
       /* 移動アニメーション（Ver. 2026.12.31h）：出撃／退場／入れ替えでタイルの
          クローンをオーバーレイ上で滑らせる。移動中は到着先の実タイルを隠す */
       .move-clone{ position:absolute; margin:0 !important; pointer-events:none; z-index:1;
-        box-shadow:0 10px 26px rgba(0,0,0,.55); }
+        box-shadow:0 10px 26px rgba(0,0,0,.55); transform-origin:0 0; will-change:transform; }
+      /* 移動クローン内では常時アニメーションを止める（描画を軽くする） */
+      .move-clone *, .move-clone *::before, .move-clone *::after{ animation:none !important; }
+      /* 演出中は形態・覚醒の常時発光／脈動を止める（Ver.01d 滑らか化）。
+         見た目はそのまま、演出が終われば再開する */
+      body.fx-playing .has-form .p-img, body.fx-playing .has-form .p-kanji,
+      body.fx-playing .has-awk .p-img, body.fx-playing .has-awk .p-kanji,
+      body.fx-playing .has-form .p-art::before, body.fx-playing .has-awk .p-art::before,
+      body.fx-playing .has-form .p-art::after, body.fx-playing .has-awk .p-art::after,
+      body.fx-playing .shiki.lvup-ready, body.fx-playing .pulse-end{
+        animation-play-state:paused !important; }
       .shiki.move-hidden{ visibility:hidden; }
       .slot.move-hidden > *{ visibility:hidden; }
       .slot.downed .p-art img.p-img, .slot.downed .p-art .p-kanji{ filter:grayscale(.75) brightness(.5); }
@@ -1627,7 +1640,8 @@
       .unit-awk-badge{ font-size:.68rem; background:var(--gold,#c8a028); color:#241a00; border-radius:99px; padding:1px 7px; vertical-align:2px; }
       .card-detail-panel{ overflow-y:auto; }
       /* ダメージを受けたエフェクト：赤く点滅＋揺れ＋数字が跳ねる */
-      .just-hit{ animation:hitflash .6s ease, hitshake .45s ease !important; }
+      .just-hit{ animation:hitshake .45s ease !important;
+        box-shadow:0 0 0 5px rgba(200,50,40,.7) !important; }
       @keyframes hitshake{
         0%,100%{ transform:translateX(0); }
         20%{ transform:translateX(-4px); }
@@ -1649,11 +1663,12 @@
       .statusbar{ position:relative; }
       .status-dmg{ top:-8px; left:auto; right:6px; }
       /* 気絶エフェクト */
-      .just-downed{ animation:downflash .9s ease !important; }
+      .just-downed{ animation:downflash .9s ease !important;
+        box-shadow:0 0 0 5px rgba(255,210,80,.85) !important; }
       @keyframes downflash{
-        0%{ box-shadow:0 0 0 6px rgba(255,210,80,.9); filter:brightness(1.7); }
-        45%{ box-shadow:0 0 0 4px rgba(200,50,40,.8); filter:brightness(.75) saturate(.4); }
-        100%{ box-shadow:var(--shadow); filter:none; }
+        0%{ transform:scale(1.06); }
+        45%{ transform:scale(.97); }
+        100%{ transform:scale(1); }
       }
       .down-burst{
         position:absolute; top:38%; left:50%; z-index:10; transform:translate(-50%,-50%);
@@ -2277,7 +2292,7 @@
     <!-- 相手が使ったカードの通知（操作を妨げない・自動で消える） -->
     <div id="foeCardToast" class="foe-toast hidden" aria-live="polite"></div>
     <div id="auraCutin" class="aura-cutin hidden" aria-hidden="true"></div>
-    <div id="fxOverlay" aria-hidden="true"></div>
+    <div id="fxOverlay" aria-hidden="true"><canvas id="fxCanvas" width="1080" height="540"></canvas></div>
     <div id="turnBanner" class="turn-banner hidden" aria-hidden="true"></div>
 
     <!-- 遊び方 -->
@@ -3528,6 +3543,30 @@
     }
     function rigHtmlForCard(c, imgSrc, alt){ return rigHtml(c.id, imgSrc, alt); }
     function rigHtmlForUnit(s, imgSrc, alt){ return rigHtml(rigKeyForUnit(s.id), imgSrc, alt); }
+    /* 滑らか化（Ver.01d）：両編成のカード絵・立ち絵を対戦開始時に先にデコードし、
+       カットインや手札表示の瞬間にデコード待ちで止まらないようにする */
+    var _preloadedArt = {};
+    function preloadTeamArt(){
+      try{
+        var srcs = {};
+        ["player","enemy"].forEach(function(k){
+          S[k].shiki.forEach(function(u){
+            var d = defOf(u);
+            if(d.img) srcs[d.img] = true;
+            if(d.imgAwk) srcs[d.imgAwk] = true;
+          });
+          S[k].deck.forEach(function(inst){ if(inst.def && inst.def.img) srcs[inst.def.img] = true; });
+          S[k].hand.forEach(function(inst){ if(inst.def && inst.def.img) srcs[inst.def.img] = true; });
+        });
+        Object.keys(srcs).forEach(function(src){
+          if(_preloadedArt[src]) return;
+          _preloadedArt[src] = true;
+          var im = new Image();
+          im.src = src;
+          if(im.decode) im.decode().catch(function(){});
+        });
+      }catch(e){ /* 先読み失敗でゲームを止めない */ }
+    }
     function ensureRigsForBattle(){
       Object.keys(RIG_DEFS).forEach(function(k){
         var owner = RIG_DEFS[k].owner;
@@ -3850,6 +3889,9 @@
     }
     /* 詳細パネル再描画でリグcanvasを作り直さない（ちらつき・再起動防止） */
     function setPanelHtmlPreservingRig(panel, html){
+      if(panel._lastPanelHtml===html && panel.firstChild
+         && !(panel.querySelector && panel.querySelector(".cdp-placeholder"))) return;
+      panel._lastPanelHtml = html;
       var old = panel.querySelector ? panel.querySelector("canvas.rig-canvas") : null;
       var oldVideo = panel.querySelector ? panel.querySelector("video.awakening-video") : null;
       panel.innerHTML = html;
@@ -4165,7 +4207,7 @@
         if(el>=240*scale) showDownMark();
         if(el>=480*scale) applyDownDisp();
         if(el>=760*scale){ finishStage(); return; }
-        setTimeout(tick, 30);
+        requestAnimationFrame(tick);
       })();
       return true;
     }
@@ -4279,9 +4321,9 @@
         var stepDy = (m.kind==="sortie" ? fwd*26 : -fwd*26);
         jobs.push({ key:m.key, side:m.side, id:m.id, destEl:destEl, from:from, to:to,
                     frames:[
-                      { left:from.x+"px", top:from.y+"px", width:from.w+"px", height:from.h+"px", offset:0 },
-                      { left:from.x+"px", top:(from.y+stepDy)+"px", width:from.w+"px", height:from.h+"px", offset:0.28 },
-                      { left:to.x+"px", top:to.y+"px", width:to.w+"px", height:to.h+"px", offset:1 }
+                      { transform:"translate(0px,0px) scale(1,1)", offset:0 },
+                      { transform:"translate(0px,"+stepDy+"px) scale(1,1)", offset:0.28 },
+                      { transform:"translate("+(to.x-from.x)+"px,"+(to.y-from.y)+"px) scale("+(to.w/from.w)+","+(to.h/from.h)+")", offset:1 }
                     ], dur:420 });
       });
       (lunges || []).forEach(function(l){
@@ -4294,9 +4336,9 @@
         var fwd = (l.side==="player" ? -1 : 1);
         jobs.push({ key:key, side:l.side, id:l.id, destEl:destEl, from:r, to:r,
                     frames:[
-                      { left:r.x+"px", top:r.y+"px", width:r.w+"px", height:r.h+"px", offset:0 },
-                      { left:r.x+"px", top:(r.y+fwd*24)+"px", width:r.w+"px", height:r.h+"px", offset:0.42 },
-                      { left:r.x+"px", top:r.y+"px", width:r.w+"px", height:r.h+"px", offset:1 }
+                      { transform:"translate(0px,0px)", offset:0 },
+                      { transform:"translate(0px,"+(fwd*24)+"px)", offset:0.42 },
+                      { transform:"translate(0px,0px)", offset:1 }
                     ], dur:360 });
       });
       jobs.forEach(function(j){
@@ -4312,6 +4354,7 @@
         overlay.appendChild(clone);
         moveHidden[j.key] = Date.now() + j.dur + 60;
         moveUntil = Math.max(moveUntil, Date.now() + j.dur + 80);
+        refreshFxPlaying();
         j.destEl.classList.add("move-hidden");
         var done = false;
         function finish(){
@@ -4329,6 +4372,114 @@
         }
         setTimeout(finish, j.dur + 80);
       });
+    }
+    /* ===== 滑らか化（Ver.2027.01.01d）：光弾・尾・衝撃リングを1枚のキャンバスで =====
+       以前は光弾1発ごとに7個のDOM部品を left/top で動かし、各部品に
+       box-shadow の光を付けていた（レイアウト＋再描画が毎フレーム走る）。
+       キャンバス1枚＋requestAnimationFrame の1つの時間軸で描き、段階の
+       切り替えも同じループでつなぐ。座標は演出開始時に取得済みのものだけ使う。 */
+    var fxCanvasState = { el:null, ctx:null, raf:0, flights:[], rings:[] };
+    function fxCanvasCtx(){
+      var st = fxCanvasState;
+      if(st.ctx && st.el && st.el.parentNode) return st.ctx;
+      var overlay = document.getElementById("fxOverlay");
+      if(!overlay) return null;
+      var cv = document.getElementById("fxCanvas");
+      if(!cv || cv.parentNode!==overlay){
+        cv = document.createElement("canvas");
+        cv.id = "fxCanvas"; cv.width = 1080; cv.height = 540;
+        overlay.insertBefore(cv, overlay.firstChild || null);
+      }
+      st.el = cv;
+      try{ st.ctx = cv.getContext ? cv.getContext("2d") : null; }catch(e){ st.ctx = null; }
+      return st.ctx;
+    }
+    function fxHexRgb(hex){
+      var m = /^#([0-9a-f]{6})$/i.exec(hex || "");
+      if(!m) return [255,176,78];
+      var v = parseInt(m[1], 16);
+      return [(v>>16)&255, (v>>8)&255, v&255];
+    }
+    function fxCanvasKick(){
+      var st = fxCanvasState;
+      if(st.raf) return;
+      st.raf = requestAnimationFrame(fxCanvasTick);
+    }
+    function fxCanvasTick(ts){
+      var st = fxCanvasState;
+      st.raf = 0;
+      var ctx = fxCanvasCtx();
+      if(!ctx){ st.flights = []; st.rings = []; return; }
+      ctx.clearRect(0, 0, 1080, 540);
+      /* 衝撃リング（着弾後 約500ms、広がって消える） */
+      st.rings = st.rings.filter(function(r){ return ts - r.t0 < 500; });
+      st.rings.forEach(function(r){
+        var t = Math.min(1, (ts - r.t0)/500);
+        var e = 1 - Math.pow(1-t, 2);
+        var rgb = fxHexRgb(r.color);
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 7 + 37*e, 0, Math.PI*2);
+        ctx.strokeStyle = "rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+(0.95*(1-t)).toFixed(3)+")";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+      /* 光弾の飛行（尾7点。光は半透明の円の重ねで出し、shadowBlurは使わない） */
+      var landed = [];
+      st.flights.forEach(function(fl){
+        if(fl.t0===null) fl.t0 = ts;
+        var t = fxSkip ? 1 : Math.min(1, (ts - fl.t0)/fl.dur);
+        fl.jobs.forEach(function(j){
+          if(!j.from) return;
+          var dx = j.to.x-j.from.x;
+          var lift = Math.min(95, 26 + Math.abs(dx)*0.22);
+          var mx = (j.from.x+j.to.x)/2, my = (j.from.y+j.to.y)/2 - lift;
+          var rgb = fxHexRgb(j.ev.color);
+          for(var i=6;i>=0;i--){
+            var tt = Math.max(0, t - i*0.038);
+            if(t===0 && i>0) continue;
+            var e = tt<0.5 ? 2*tt*tt : 1-Math.pow(-2*tt+2,2)/2;
+            var x = (1-e)*(1-e)*j.from.x + 2*(1-e)*e*mx + e*e*j.to.x;
+            var y = (1-e)*(1-e)*j.from.y + 2*(1-e)*e*my + e*e*j.to.y;
+            var rad = (15 - i*1.7)/2;
+            var alpha = 1 - i*0.12;
+            ctx.beginPath();
+            ctx.arc(x, y, rad*2.1, 0, Math.PI*2);
+            ctx.fillStyle = "rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+(0.16*alpha).toFixed(3)+")";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI*2);
+            ctx.fillStyle = "rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+","+alpha.toFixed(3)+")";
+            ctx.fill();
+            if(i===0){
+              ctx.beginPath();
+              ctx.arc(x, y, rad*0.45, 0, Math.PI*2);
+              ctx.fillStyle = "rgba(255,255,255,0.9)";
+              ctx.fill();
+            }
+          }
+        });
+        if(t>=1) landed.push(fl);
+      });
+      if(landed.length>0){
+        st.flights = st.flights.filter(function(fl){ return landed.indexOf(fl)<0; });
+        landed.forEach(function(fl){ if(fl.onLand) fl.onLand(); });
+      }
+      if(st.flights.length>0 || st.rings.length>0) fxCanvasKick();
+      else ctx.clearRect(0, 0, 1080, 540);
+    }
+    function fxCanvasRing(pt, color){
+      if(!pt) return;
+      fxCanvasState.rings.push({ x:pt.x, y:pt.y, color:color, t0:performance.now() });
+      fxCanvasKick();
+    }
+    /* 演出中は常時発光アニメーションを止める（body.fx-playing） */
+    function refreshFxPlaying(){
+      if(!document.body || !document.body.classList) return;
+      var on = fxBusy || fxStagePending>0 || Date.now()<moveUntil;
+      document.body.classList.toggle("fx-playing", !!on);
+      if(on && Date.now()<moveUntil && !fxBusy){
+        setTimeout(refreshFxPlaying, Math.max(30, moveUntil - Date.now() + 20));
+      }
     }
     function fxElFor(sideKey, id){
       if(!id) return null;
@@ -4353,20 +4504,15 @@
     }
     function fxSleep(ms){
       return new Promise(function(resolve){
-        var t0 = Date.now();
-        (function tick(){
-          if(fxSkip || Date.now()-t0 >= ms){ resolve(); return; }
-          setTimeout(tick, 30);
-        })();
+        var t0 = performance.now();
+        (function tick(ts){
+          if(fxSkip || ts-t0 >= ms){ resolve(); return; }
+          requestAnimationFrame(tick);
+        })(t0);
       });
     }
     function fxLanding(overlay, ev, pt){
-      var ring = document.createElement("div");
-      ring.className = "fx-ring";
-      ring.style.left = pt.x+"px"; ring.style.top = pt.y+"px";
-      ring.style.borderColor = ev.color;
-      overlay.appendChild(ring);
-      setTimeout(function(){ if(ring.parentNode) ring.parentNode.removeChild(ring); }, 560);
+      fxCanvasRing(pt, ev.color);
       if(ev.amount>0){
         var num = document.createElement("div");
         num.className = "fx-num" + (ev.kind==="heal" ? " heal" : "");
@@ -4450,58 +4596,20 @@
         if(needR0 && requestPresentationRender()) reapplyLandingShake(jobs);
         return Promise.resolve();
       }
-      var dots = jobs.map(function(j){
-        if(!j.from || Math.hypot(j.to.x-j.from.x, j.to.y-j.from.y)<10) return null;
-        var arr = [];
-        for(var i=0;i<7;i++){
-          var d = document.createElement("div");
-          var sz = 15 - i*1.7;
-          d.className = "fx-dot";
-          d.style.width = sz+"px"; d.style.height = sz+"px";
-          d.style.background = j.ev.color;
-          d.style.boxShadow = "0 0 "+(14-i)+"px 3px "+j.ev.color;
-          d.style.opacity = String(1 - i*0.12);
-          overlay.appendChild(d);
-          arr.push(d);
-        }
-        return arr;
-      });
+      /* 光弾はキャンバス1枚で描く（Ver.01d）。着弾で fxLanding へ進む */
       return new Promise(function(resolve){
-        var t0 = null;
-        function frame(ts){
-          if(gen!==fxGen){ cleanup(); jobs.forEach(function(j){ releaseFxHold(j.ev); }); resolve(); return; }
-          if(t0===null) t0 = ts;
-          var t = fxSkip ? 1 : Math.min(1, (ts-t0)/dur);
-          jobs.forEach(function(j, ji){
-            var arr = dots[ji];
-            if(!arr) return;
-            var dx = j.to.x-j.from.x, dy = j.to.y-j.from.y;
-            var dist = Math.hypot(dx, dy) || 1;
-            /* 弧：中点を上へ持ち上げる（横移動が大きいほど高く） */
-            var lift = Math.min(95, 26 + Math.abs(dx)*0.22);
-            var mx = (j.from.x+j.to.x)/2, my = (j.from.y+j.to.y)/2 - lift;
-            for(var i=0;i<arr.length;i++){
-              var tt = Math.max(0, t - i*0.038);
-              var e = tt<0.5 ? 2*tt*tt : 1-Math.pow(-2*tt+2,2)/2; /* easeInOut */
-              var x = (1-e)*(1-e)*j.from.x + 2*(1-e)*e*mx + e*e*j.to.x;
-              var y = (1-e)*(1-e)*j.from.y + 2*(1-e)*e*my + e*e*j.to.y;
-              arr[i].style.left = x+"px"; arr[i].style.top = y+"px";
-              arr[i].style.display = (t===0 && i>0) ? "none" : "";
-            }
-          });
-          if(t<1){ requestAnimationFrame(frame); return; }
-          cleanup();
+        var done = false;
+        function land(){
+          if(done) return; done = true;
+          if(gen!==fxGen){ jobs.forEach(function(j){ releaseFxHold(j.ev); }); resolve(); return; }
           var needR = false;
           jobs.forEach(function(j){ if(fxLanding(overlay, j.ev, j.to)) needR = true; });
           if(needR && requestPresentationRender()) reapplyLandingShake(jobs);
           resolve();
         }
-        function cleanup(){
-          dots.forEach(function(arr){
-            if(arr) arr.forEach(function(d){ if(d.parentNode) d.parentNode.removeChild(d); });
-          });
-        }
-        requestAnimationFrame(frame);
+        if(!fxCanvasCtx()){ land(); return; }
+        fxCanvasState.flights.push({ jobs:jobs, dur:dur, t0:null, onLand:land });
+        fxCanvasKick();
       });
     }
     function queueFxBatch(events){
@@ -4531,6 +4639,7 @@
       var batch = fxQueue.shift();
       if(!batch) return;
       fxBusy = true; fxSkip = false;
+      refreshFxPlaying();
       var gen = fxGen;
       var overlay = document.getElementById("fxOverlay");
       try{
@@ -4568,6 +4677,7 @@
         }
       }catch(e){ /* 演出の失敗でゲームを止めない */ }
       fxBusy = false; fxSkip = false;
+      refreshFxPlaying();
       if(fxQueue.length>0) processFxQueue();
     }
     /* 演出がすべて終わるまで待つ（ターン交代用。Ver.01b）。
@@ -4599,8 +4709,11 @@
       Object.keys(fxHold).forEach(function(k){ if(fxHold[k].timer) clearTimeout(fxHold[k].timer); });
       fxHold = {}; fxZoneHold = {}; dispSnap = {}; dispZoneSnap = {};
       moveHidden = {}; moveLungeQueue = [];
+      fxCanvasState.flights = []; fxCanvasState.rings = [];
+      fxCanvasState.el = null; fxCanvasState.ctx = null;
       var overlay = document.getElementById("fxOverlay");
       if(overlay) overlay.innerHTML = "";
+      refreshFxPlaying();
       var tb = document.getElementById("turnBanner");
       if(tb) tb.classList.add("hidden");
       turnBannerSeq++;
@@ -5142,6 +5255,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
             firstKey: playerFirst ? "player" : "enemy", secondKey: playerFirst ? "enemy" : "player",
             firstTurnActive:true, player:makeSide("player"), enemy:makeSide("enemy") };
       ensureRigsForBattle();
+      preloadTeamArt();
       drawCards(S.player, 5, true); drawCards(S.enemy, 5, true);
       grantStartLevel("player"); grantStartLevel("enemy");
       aiMulligan();
@@ -7823,6 +7937,35 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var r = canPlay("player", inst);
       return r.ok ? "" : r.reason;
     }
+    /* 滑らか化（Ver.2027.01.01d）：描画のたびに盤面全体（手札の絵・ログ全履歴含む）を
+       innerHTML で作り直すと、着弾や気絶段階のたびに画像デコードとレイアウトが
+       走ってコマ落ちする。HTML文字列が前回と同じ部分は書き換えず、ログは
+       追記分だけ足す。見た目と順序は従来どおり。 */
+    var _htmlCache = {};
+    function setHtmlIfChanged(el, html){
+      if(!el) return false;
+      var key = el.id || "";
+      if(key && _htmlCache[key]===html) return false;
+      el.innerHTML = html;
+      if(key) _htmlCache[key] = html;
+      return true;
+    }
+    var _logRendered = { ref:null, count:0 };
+    function renderLogInto(el, scrollBottom){
+      if(!el) return;
+      var key = el.id || "";
+      var cacheKey = "_logCount:"+key;
+      var prev = (_logRendered.ref===logs) ? (_htmlCache[cacheKey]||0) : 0;
+      if(prev>logs.length) prev = 0;
+      if(prev===0){
+        el.innerHTML = logs.map(logEntryHtml).join("");
+      } else if(prev<logs.length){
+        el.insertAdjacentHTML("beforeend", logs.slice(prev).map(logEntryHtml).join(""));
+      }
+      _logRendered.ref = logs;
+      _htmlCache[cacheKey] = logs.length;
+      if(scrollBottom) el.scrollTop = el.scrollHeight;
+    }
     function render(){
       if(!S) return;
       if(S.winner) S.phase = "over";
@@ -7859,28 +8002,32 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(S.phase==="levelup") document.getElementById("phaseLabel").textContent = "レベルアップ"+((S.player.levelUpsLeft||1)>1 ? "（あと"+S.player.levelUpsLeft+"回）" : "");
       if(S.phase==="main") document.getElementById("phaseLabel").textContent = "あなたのターン";
       if(S.phase==="ai") document.getElementById("phaseLabel").textContent = "相手のターン";
-      document.getElementById("enemyStatus").innerHTML = statusHtml("enemy");
-      document.getElementById("playerStatus").innerHTML = statusHtml("player");
-      document.getElementById("playerActions").innerHTML =
-        '<button class="btn primary" id="endBtn" type="button">ターン終了</button>';
+      setHtmlIfChanged(document.getElementById("enemyStatus"), statusHtml("enemy"));
+      setHtmlIfChanged(document.getElementById("playerStatus"), statusHtml("player"));
+      setHtmlIfChanged(document.getElementById("playerActions"),
+        '<button class="btn primary" id="endBtn" type="button">ターン終了</button>');
       document.getElementById("enemyDeckInfo").textContent = "山札 "+S.enemy.deck.length+"枚 ／ 手札 "+S.enemy.hand.length+"枚";
       document.getElementById("playerDeckInfo").textContent = "山札 "+S.player.deck.length+"枚 ／ 手札 "+S.player.hand.length+"枚";
       /* 戦闘区域に出たユニットは待機区域から消す（空き枠でレイアウトは保つ） */
       var dispBattleEnemy = displayBattleId("enemy");
       var dispBattlePlayer = displayBattleId("player");
-      document.getElementById("enemyShiki").innerHTML = S.enemy.shiki.map(function(s){
+      var enemyTilesChanged = setHtmlIfChanged(document.getElementById("enemyShiki"), S.enemy.shiki.map(function(s){
         return dispBattleEnemy===s.id ? '<div class="shiki-placeholder" aria-hidden="true"></div>' : shikiTileHtml("enemy", s);
-      }).join("");
-      document.getElementById("playerShiki").innerHTML = S.player.shiki.map(function(s){
+      }).join(""));
+      var playerTilesChanged = setHtmlIfChanged(document.getElementById("playerShiki"), S.player.shiki.map(function(s){
         return dispBattlePlayer===s.id ? '<div class="shiki-placeholder" aria-hidden="true"></div>' : shikiTileHtml("player", s);
-      }).join("");
-      document.querySelectorAll(".shiki[data-sk]").forEach(function(el){
-        el.addEventListener("keydown", function(e){
-          if(e.key==="Enter" || e.key===" "){ e.preventDefault(); var p = el.getAttribute("data-sk").split(":"); onShikiTap(p[0], p[1]); }
+      }).join(""));
+      if(enemyTilesChanged || playerTilesChanged){
+        document.querySelectorAll(".shiki[data-sk]").forEach(function(el){
+          if(el.dataset.fxBound) return;
+          el.dataset.fxBound = "1";
+          el.addEventListener("keydown", function(e){
+            if(e.key==="Enter" || e.key===" "){ e.preventDefault(); var p = el.getAttribute("data-sk").split(":"); onShikiTap(p[0], p[1]); }
+          });
+          attachShikiDrag(el);
         });
-        attachShikiDrag(el);
-      });
-      var eb = document.getElementById("enemyBattle"); eb.innerHTML = slotHtml("enemy");
+      }
+      var eb = document.getElementById("enemyBattle"); setHtmlIfChanged(eb, slotHtml("enemy"));
       var ebs = dispBattleEnemy ? getShiki(S.enemy, dispBattleEnemy) : null;
       var ebd = ebs ? dispOfUnit("enemy", ebs) : null;
       eb.className = "slot enemy" + (ebs ? " filled " + hpCls(ebd.cur, ebd.maxHp) + auraCls({ form:ebd.form, downed:ebd.downed, awakened:ebs.awakened }) + (ebd.downed ? " downed" : "") : "");
@@ -7892,7 +8039,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(pendingTarget) eb.classList.add(isTargetableShiki("enemy", ebs) ? "targetable" : "not-target");
         if(selected && selected.kind==="shiki" && selected.side==="enemy" && selected.id===ebs.id) eb.classList.add("sel");
       } else { eb.removeAttribute("data-sk"); eb.onclick = null; }
-      var pb = document.getElementById("playerBattle"); pb.innerHTML = slotHtml("player");
+      var pb = document.getElementById("playerBattle"); setHtmlIfChanged(pb, slotHtml("player"));
       var pbs = dispBattlePlayer ? getShiki(S.player, dispBattlePlayer) : null;
       var pbd = pbs ? dispOfUnit("player", pbs) : null;
       pb.className = "slot" + (pbs ? " filled " + hpCls(pbd.cur, pbd.maxHp) + auraCls({ form:pbd.form, downed:pbd.downed, awakened:pbs.awakened }) + (pbd.downed ? " downed" : "") : "");
@@ -7933,13 +8080,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var hand = document.getElementById("hand");
       hand.classList.toggle("lvup-phase", S.phase==="levelup");
       sortHand(S.player);
-      if(S.player.hand.length===0){ hand.innerHTML = '<div class="hand-empty">手札がありません。</div>'; }
+      if(S.player.hand.length===0){ setHtmlIfChanged(hand, '<div class="hand-empty">手札がありません。</div>'); }
       else{
         var hn = S.player.hand.length;
         /* 8枚までは収め、9枚以上はカードを大きく保ったまま横スクロール（矢印）で見る */
         var fanStep = hn>1 ? (hn<=8 ? Math.min(96, (656-96)/(hn-1)) : 80) : 96;
         hand.style.setProperty("--fan-overlap", (fanStep-96)+"px");
-        hand.innerHTML = '<div class="hand-track">' + S.player.hand.map(function(inst, hi){
+        var handHtml = '<div class="hand-track">' + S.player.hand.map(function(inst, hi){
           var c = inst.def; var od = SHIKI_MAP[c.owner];
           /* 明暗は使用可否判定（canPlay：レベル・気絶・対象・ソウル・瞬発の無料条件を含む）と一致させる。
              マリガン中は全て明るく（引き直し対象として選べるため）。 */
@@ -7963,7 +8110,9 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
             (drawnNow ? '<span class="drawn-badge">引いた</span>' : '') +
             ((S.phase==="mulligan" && c.token) ? '<span class="mulligan-token-badge">生成・対象外</span>' : '') + '</div>';
         }).join("") + '</div>';
-        hand.querySelectorAll(".card").forEach(function(el){ attachCardPointer(el); });
+        if(setHtmlIfChanged(hand, handHtml)){
+          hand.querySelectorAll(".card").forEach(function(el){ attachCardPointer(el); });
+        }
       }
       /* 手札スクロール位置を保持し、矢印の有効/無効と位置表示を更新 */
       hand.scrollLeft = handScrollLeft;
@@ -7974,15 +8123,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var logOpen = !document.getElementById("logOverlay").classList.contains("hidden");
       var nearBottom = lg.scrollHeight - lg.scrollTop - lg.clientHeight < 60;
       var keepTop = lg.scrollTop;
-      lg.innerHTML = logs.map(logEntryHtml).join("");
+      renderLogInto(lg, false);
       lg.scrollTop = (!logOpen || nearBottom) ? lg.scrollHeight : keepTop;
       if(logOpen){ logSeenCount = logs.length; }
       updateLogBadge();
       var slg = document.getElementById("sideLog");
       if(slg){
-        slg.innerHTML = logs.map(logEntryHtml).join("");
         /* 右ログは常に最新（今の戦況）が見える位置へ追従する */
-        slg.scrollTop = slg.scrollHeight;
+        renderLogInto(slg, true);
       }
       // 手札ラベルに使用可能枚数を出す
       var hl = document.querySelector(".hand-label span");
