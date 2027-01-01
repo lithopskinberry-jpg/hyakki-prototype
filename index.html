@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.01a";
+      window.GAME_VERSION = "Ver. 2027.01.01b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -3207,6 +3207,13 @@
     var moveLungeQueue = [];   // 戦闘区域にいたまま出撃したときの前進モーション待ち
     var turnBannerSeq = 0;
     var fxPointerDown = false; // ドラッグ中の着弾再描画で手札ドラッグを壊さないため
+    /* 演出順序の整理（Ver. 2027.01.01b）：気絶の段階表示とターン交代の待ち。
+       fxSkipAt は早送りタップの時刻（段階の途中のタップで確定状態へ飛ぶ判定用。
+       行動開始のタップ自体は段階開始前なので誤って飛ばさない）。
+       fxStagePending は進行中の気絶段階の数、moveUntil は移動クローンの終了予定。 */
+    var fxSkipAt = 0;
+    var fxStagePending = 0;
+    var moveUntil = 0;
 
     function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
     function buildDeck(sideKey){
@@ -3953,6 +3960,26 @@
     function mergeFxEvents(events){
       var out = [];
       (events || []).forEach(function(ev){
+        /* 気絶マーカー（finalizeStun の amount0）は、原因のダメージより先に
+           記録される。戦闘では combatFx が付かないため、そのままでは攻撃側だけの
+           光弾＋「気絶！」が前段に出て「2回判定」に見えた（Ver.01b 本人指摘）。
+           原因ダメージ（downed=true）へ吸収し、戦闘は1回の同時交換として見せる。
+           間にキララ能力等の付随イベントが挟まっても遡って吸収する。
+           確定除去など原因ダメージのない気絶はマーカー単独のまま残る。 */
+        var deferredFx = null;
+        if(ev.amount>0 && ev.kind==="dmg" && ev.downed){
+          for(var mi=out.length-1; mi>=0; mi--){
+            var mk = out[mi];
+            if(mk.amount===0 && mk.downed && mk.side===ev.side && mk.id===ev.id){
+              /* マーカーと原因ダメージの間にある付随効果（キララ能力等）は
+                 気絶の結果なので、原因ダメージの後ろへ回す。そのままだと
+                 戦闘グループより先に流れて前段に見える */
+              deferredFx = out.splice(mi);
+              deferredFx.shift();
+              break;
+            }
+          }
+        }
         var last = out[out.length-1];
         /* 連撃など戦闘ダメージ（noMerge）は1発ずつ。気絶マーカー（amount0）は直前へ吸収 */
         if(last && last.side===ev.side && last.id===ev.id && last.kind===ev.kind
@@ -3967,6 +3994,7 @@
                      kind:ev.kind, srcSide:ev.srcSide, srcId:ev.srcId, color:ev.color,
                      noMerge:!!ev.noMerge, combatFx:ev.combatFx||null, after:ev.after||null });
         }
+        if(deferredFx) deferredFx.forEach(function(dfx){ out.push(dfx); });
       });
       return out;
     }
@@ -4009,6 +4037,7 @@
        ステップはグループの着弾順（groupFxEvents の並び）で積む */
     function registerFxHolds(batch){
       var flat = [];
+      var touched = {};
       groupFxEvents(batch).forEach(function(g){ g.forEach(function(ev){ flat.push(ev); }); });
       flat.forEach(function(ev){
         if(!ev.after) return;
@@ -4020,6 +4049,7 @@
           hold = fxHold[key] = { disp:prev, steps:[], timer:null };
         }
         hold.steps.push(ev.after);
+        touched[key] = ev;
         /* 気絶で戦闘区域から消えたユニットは、着弾＋気絶表示のあとで下がるよう
            区域だけ留める（ターン交代の退場と見分けるため） */
         if(ev.downed && ev.id!=="__player__" && dispZoneSnap[key]==="battle"
@@ -4034,29 +4064,100 @@
           requestPresentationRender();
         }, 4000);
       });
+      /* 最後のステップは解決完了後の確定状態にそろえる。戦闘グループの後に流れる
+         付随効果（回復等）の after は反撃前の値のことがあり、そのままだと
+         着弾順に表示が巻き戻るため（Ver.01b）。中間ステップは連撃用に残す。 */
+      Object.keys(touched).forEach(function(key){
+        var hold2 = fxHold[key], ev2 = touched[key];
+        if(!hold2 || hold2.steps.length===0 || !S[ev2.side]) return;
+        if(ev2.id==="__player__") hold2.steps[hold2.steps.length-1] = snapshotDispPlayer(S[ev2.side]);
+        else {
+          var tu2 = getShiki(S[ev2.side], ev2.id);
+          if(tu2) hold2.steps[hold2.steps.length-1] = snapshotDispUnit(tu2);
+        }
+      });
     }
-    /* 着弾1発分のホールド解除。表示が変わるなら true（呼び出し側で再描画） */
-    function releaseFxHold(ev){
+    /* 着弾1発分のホールド解除。表示が変わるなら true（呼び出し側で再描画）。
+       気絶する着弾は段階を分ける（Ver.01b 本人要望）：
+       (a) 着弾で数字・HP変化（グレー化・砂時計はまだ）→
+       (b) 約240ms後に「気絶！」の判定表示 →
+       (c) 約480ms後にグレー化・砂時計・形態解除の表示 →
+       (d) 約760ms後に戦闘区域から下がって退場し、盤面が確定状態になる。
+       待ち行列が溜まっているとき（scale<1）は間を詰め、早送りタップが
+       段階の途中で来たら確定状態へ飛ぶ。ev._stagePromise は (d) で解決する。 */
+    function releaseFxHold(ev, landing){
       if(!ev || !ev.after) return false;
       var key = ev.side+":"+ev.id;
       var hold = fxHold[key];
       if(!hold) return false;
-      if(hold.steps.length>0) hold.disp = hold.steps.shift();
-      if(hold.steps.length===0){
-        if(hold.timer) clearTimeout(hold.timer);
-        delete fxHold[key];
+      var prevDisp = hold.disp;
+      var step = hold.steps.length>0 ? hold.steps.shift() : null;
+      if(!ev.downed || ev.id==="__player__" || !step){
+        if(step) hold.disp = step;
+        if(hold.steps.length===0){
+          if(hold.timer) clearTimeout(hold.timer);
+          delete fxHold[key];
+        }
+        return true;
       }
-      /* 気絶表示を見せてから退場：区域ホールドは少し遅れて解き、
-         再描画の区域差分で「少し下がってから待機区域へ」の移動になる */
-      if(ev.downed && fxZoneHold[ev.side]===ev.id){
-        var gen = fxGen, sideKey = ev.side, uid2 = ev.id;
-        setTimeout(function(){
-          if(gen!==fxGen) return;
-          if(fxZoneHold[sideKey]!==uid2) return;
-          delete fxZoneHold[sideKey];
-          requestPresentationRender();
-        }, fxSkip ? 240 : 520);
+      /* (a) HP・盾・攻だけ先に進め、気絶表示はまだ出さない */
+      var mid = {};
+      Object.keys(prevDisp || step).forEach(function(k){ mid[k] = (prevDisp || step)[k]; });
+      mid.cur = step.cur; mid.shield = step.shield;
+      mid.atk = step.atk; mid.maxHp = step.maxHp;
+      mid.downed = false; mid.stun = 0;
+      hold.disp = mid;
+      var scale = (landing && landing.scale) ? landing.scale : 1;
+      if(fxSkip) scale = Math.min(scale, 0.3);
+      var gen = fxGen, sideKey = ev.side, uid2 = ev.id;
+      var t0 = Date.now();
+      var stage = { b:false, c:false, d:false };
+      fxStagePending++;
+      ev._stagePromise = new Promise(function(resolve){ stage.resolve = resolve; });
+      function showDownMark(){
+        if(stage.b) return; stage.b = true;
+        var overlay = landing && landing.overlay;
+        var pt = landing && landing.pt;
+        if(!overlay || !pt) return;
+        var dn = document.createElement("div");
+        dn.className = "fx-down"; dn.textContent = "気絶！";
+        dn.style.left = pt.x+"px"; dn.style.top = pt.y+"px";
+        overlay.appendChild(dn);
+        setTimeout(function(){ if(dn.parentNode) dn.parentNode.removeChild(dn); }, 900);
       }
+      function applyDownDisp(){
+        if(stage.c) return; stage.c = true;
+        var h = fxHold[key];
+        if(h && h.disp===mid){
+          h.disp = step;
+          if(h.steps.length===0){
+            if(h.timer) clearTimeout(h.timer);
+            delete fxHold[key];
+          }
+        }
+        requestPresentationRender();
+      }
+      function finishStage(){
+        if(stage.d) return; stage.d = true;
+        if(fxZoneHold[sideKey]===uid2) delete fxZoneHold[sideKey];
+        fxStagePending = Math.max(0, fxStagePending-1);
+        requestPresentationRender();
+        stage.resolve();
+      }
+      (function tick(){
+        if(gen!==fxGen){ /* 対戦リセット：段階を畳んで終わる */
+          if(!stage.d){ stage.d = true; fxStagePending = Math.max(0, fxStagePending-1); stage.resolve(); }
+          return;
+        }
+        var el = Date.now()-t0;
+        if(fxSkipAt>t0){ /* 早送り：段階を飛ばして確定状態へ */
+          showDownMark(); applyDownDisp(); finishStage(); return;
+        }
+        if(el>=240*scale) showDownMark();
+        if(el>=480*scale) applyDownDisp();
+        if(el>=760*scale){ finishStage(); return; }
+        setTimeout(tick, 30);
+      })();
       return true;
     }
     /* 着弾・退場の再描画。指が触れている間（ドラッグ中）は少し待つ。
@@ -4201,6 +4302,7 @@
         clone.style.width = j.from.w+"px"; clone.style.height = j.from.h+"px";
         overlay.appendChild(clone);
         moveHidden[j.key] = Date.now() + j.dur + 60;
+        moveUntil = Math.max(moveUntil, Date.now() + j.dur + 80);
         j.destEl.classList.add("move-hidden");
         var done = false;
         function finish(){
@@ -4264,15 +4366,19 @@
         overlay.appendChild(num);
         setTimeout(function(){ if(num.parentNode) num.parentNode.removeChild(num); }, 950);
       }
-      if(ev.downed){
-        var dn = document.createElement("div");
-        dn.className = "fx-down"; dn.textContent = "気絶！";
-        dn.style.left = pt.x+"px"; dn.style.top = pt.y+"px";
-        overlay.appendChild(dn);
-        setTimeout(function(){ if(dn.parentNode) dn.parentNode.removeChild(dn); }, 1000);
+      /* 「気絶！」は着弾と同時には出さない：数字・HPの後に判定表示として
+         段階表示する（releaseFxHold 側。Ver.01b） */
+      var needRender = releaseFxHold(ev, { overlay:overlay, pt:pt, scale:ev._fxScale || 1 });
+      if(ev.downed && !needRender){
+        /* ホールドがない場合（初回描画等）も判定表示だけは出す */
+        setTimeout(function(){
+          var dn2 = document.createElement("div");
+          dn2.className = "fx-down"; dn2.textContent = "気絶！";
+          dn2.style.left = pt.x+"px"; dn2.style.top = pt.y+"px";
+          overlay.appendChild(dn2);
+          setTimeout(function(){ if(dn2.parentNode) dn2.parentNode.removeChild(dn2); }, 900);
+        }, 240);
       }
-      /* 着弾したので表示ホールドを1段進める（HP・気絶表示はここで初めて変わる） */
-      var needRender = releaseFxHold(ev);
       var tel = fxElFor(ev.side, ev.id);
       if(tel && ev.kind!=="heal"){
         tel.classList.add("fx-hit-shake");
@@ -4304,7 +4410,10 @@
       var jobs = allJobs.filter(function(j){ return j.to; });
       /* 対象要素がない分はホールドだけ解いて表示を進める */
       var lostRender = false;
-      allJobs.forEach(function(j){ if(!j.to && releaseFxHold(j.ev)) lostRender = true; });
+      allJobs.forEach(function(j){
+        j.ev._fxScale = speed;
+        if(!j.to && releaseFxHold(j.ev, { overlay:overlay, pt:null, scale:speed })) lostRender = true;
+      });
       if(lostRender) requestPresentationRender();
       if(jobs.length===0) return Promise.resolve();
       var flashed = {};
@@ -4328,7 +4437,7 @@
         : Math.round((480 + Math.min(110, maxDist*0.22)) * speed);
       if(dur<=0){
         var needR0 = false;
-        jobs.forEach(function(j){ if(fxLanding(overlay, j.ev, j.to)) needR0 = true; });
+        jobs.forEach(function(j){ j.ev._fxScale = Math.min(speed, 0.5); if(fxLanding(overlay, j.ev, j.to)) needR0 = true; });
         if(needR0 && requestPresentationRender()) reapplyLandingShake(jobs);
         return Promise.resolve();
       }
@@ -4394,7 +4503,7 @@
       if(!fxTapBound && document.addEventListener){
         fxTapBound = true;
         /* タップ早送り：飛行中の光弾を着弾まで進める。入力自体は止めない */
-        document.addEventListener("pointerdown", function(){ fxPointerDown = true; if(fxBusy) fxSkip = true; }, true);
+        document.addEventListener("pointerdown", function(){ fxPointerDown = true; fxSkip = true; fxSkipAt = Date.now(); }, true);
         document.addEventListener("pointerup", function(){ fxPointerDown = false; }, true);
         document.addEventListener("pointercancel", function(){ fxPointerDown = false; }, true);
       }
@@ -4437,15 +4546,47 @@
           if(gen!==fxGen) break;
           var speed = (fxQueue.length>0 || groups.length>2) ? 0.58 : 1;
           await playFxGroup(overlay, groups[gi], speed, gen);
-          if(gi<groups.length-1 && !fxSkip) await fxSleep(110);
+          /* 気絶の段階表示（判定→グレー化→退場）が終わってから次の効果へ。
+             早送りタップで段階ごと飛ぶので、入力は長く止まらない（Ver.01b） */
+          var stagePs = groups[gi].filter(function(e){ return e._stagePromise; })
+            .map(function(e){ return e._stagePromise; });
+          if(stagePs.length>0 && gen===fxGen){
+            await Promise.race([Promise.all(stagePs),
+              new Promise(function(r){ setTimeout(r, 2600); })]);
+          }
+          if(gi<groups.length-1 && !fxSkip) await fxSleep(140);
           fxSkip = false;
         }
       }catch(e){ /* 演出の失敗でゲームを止めない */ }
       fxBusy = false; fxSkip = false;
       if(fxQueue.length>0) processFxQueue();
     }
+    /* 演出がすべて終わるまで待つ（ターン交代用。Ver.01b）。
+       光弾・気絶段階・移動クローン・カットインのどれも残っていない状態を待つ。
+       上限を過ぎたら進める（演出の失敗でゲームを止めない）。 */
+    function fxPresentationIdle(){
+      return !fxBusy && fxQueue.length===0 && fxStagePending===0
+        && Date.now()>=moveUntil && !cutinBusy && cutinQueue.length===0;
+    }
+    async function waitForFxIdle(maxMs){
+      var t0 = Date.now();
+      while(!fxPresentationIdle()){
+        if(Date.now()-t0 >= (maxMs || 5000)) return false;
+        await new Promise(function(r){ setTimeout(r, 40); });
+      }
+      return true;
+    }
+    /* 気絶段階だけの完了待ち（AIの次の行動を段階の途中で重ねないため） */
+    async function waitForFxStages(maxMs){
+      var t0 = Date.now();
+      while(fxStagePending>0){
+        if(Date.now()-t0 >= (maxMs || 1200)) return false;
+        await new Promise(function(r){ setTimeout(r, 40); });
+      }
+      return true;
+    }
     function clearFxFx(){
-      fxGen++; fxQueue = []; fxBusy = false; fxSkip = false; fxEvents = [];
+      fxGen++; fxQueue = []; fxBusy = false; fxSkip = false; fxEvents = []; moveUntil = 0;
       Object.keys(fxHold).forEach(function(k){ if(fxHold[k].timer) clearTimeout(fxHold[k].timer); });
       fxHold = {}; fxZoneHold = {}; dispSnap = {}; dispZoneSnap = {};
       moveHidden = {}; moveLungeQueue = [];
@@ -4920,19 +5061,48 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         ? "ターン開始：レベルアップする式神をタップしてください（このターンは2回できます・光っている式神が対象です）"
         : "ターン開始：レベルアップする式神をタップしてください（光っている式神が対象です）";
     }
-    /* ターンの受け渡し：先手の初手が終わるタイミングで後手の補正シールドを消し、
-       終了処理をしてから相手側のターンを始める。先手・後手どちらでも同じ経路を通る */
-    function finishTurn(key){
+    /* ターンの受け渡し（Ver.01b 本人要望）：そのターンの処理をアニメーション
+       含め終わらせてからターンが切り替わる。終了時効果の演出→退場移動→
+       ターンバナー→開始時処理（ドロー・開始時効果）の演出→行動、の順。
+       エンジンの解決順・結果は変えず、描画と待ち方だけを分ける。
+       退場（returnBattleToStandby）は従来どおり終了時効果の後・開始時効果の
+       前に置き、バナーの前に見せる。 */
+    async function finishTurn(key){
       if(S.winner){ busy = false; render(); showGameOver(); return; }
+      var gid = S.gameId;
+      busy = true; fxSkip = false;
       if(key===S.firstKey) expireFirstTurnShield();
       processTurnEndEffects(key);
+      render(); /* 終了時効果の演出をここで流し切る */
+      await waitForFxIdle(5000);
+      if(!S || S.gameId!==gid) return;
       if(S.winner){ busy = false; render(); showGameOver(); return; }
-      beginTurn(foeKey(key), false);
+      returnBattleToStandby(S[foeKey(key)]);
+      render(); /* 退場移動 */
+      await waitForFxIdle(3000);
+      if(!S || S.gameId!==gid) return;
+      if(S.winner){ busy = false; render(); showGameOver(); return; }
+      beginTurn(foeKey(key), false, true);
     }
-    function beginTurn(key, isFirst){
+    async function beginTurn(key, isFirst, alreadyReturned){
+      var gid = S.gameId;
+      busy = true; fxSkip = false;
+      S.phase = (key==="player" ? "levelup" : "ai");
       showTurnBanner(key);
-      startTurn(key, isFirst);
-      if(S.winner){ busy = false; render(); showGameOver(); return; }
+      startTurn(key, isFirst, alreadyReturned);
+      if(S.winner){
+        render();
+        await waitForFxIdle(4000);
+        if(!S || S.gameId!==gid) return;
+        busy = false; render(); showGameOver(); return;
+      }
+      /* バナーが読める間を置いてから開始時処理の演出（ドロー・開始時効果）を
+         見せる。タップ早送りで間は飛ばせる。相手AIの行動はその後。 */
+      await fxSleep(420);
+      if(!S || S.gameId!==gid || S.winner) return;
+      render();
+      await waitForFxIdle(5000);
+      if(!S || S.gameId!==gid || S.winner) return;
       if(key==="player"){
         S.phase = "levelup"; busy = false;
         render();
@@ -5606,13 +5776,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     function libraEndOfFoeTurn(turnKey){
       runTimingEffects(turnKey, "ターン終了時", libraEndEntries(turnKey));
     }
-    function startTurn(key, isFirst){
+    function startTurn(key, isFirst, alreadyReturned){
       S.currentKey = key;
       var side = S[key];
       side.turns++;
       if(key===S.firstKey) S.turn = side.turns; // 表示上の「第Nターン」は先手のターン数に合わせる
       // 出撃した式神は相手ターンの間は戦場で守り、自軍の次ターン開始時に待機へ戻る（レベルアップ／行動より前）
-      returnBattleToStandby(side);
+      // Ver.01b：通常のターン交代では退場移動をバナーの前に見せるため finishTurn 側で済ませる
+      if(!alreadyReturned) returnBattleToStandby(side);
       // 盾の消滅：式神の盾も本体の盾も、その持ち主の次のターン開始時に消える。
       // 自分のターンに付けた盾は相手ターンの間だけ有効で、自分のターンが再び始まる時に消える。
       // ※先攻初手の後攻本体シールド5は expireFirstTurnShield で従来どおり先攻の初手終了時に消える（ここでは既に0）
@@ -7321,7 +7492,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       busy = true; S.phase = "ai";
       banner("相手のターン…");
       render();
-      await sleep(650);
+      /* Ver.01b：ターンバナーと開始時処理の演出は beginTurn で済んでいる */
+      await sleep(220);
       if(S.gameId !== gid) return;
       if(S.winner){ finishIfOver(); return; }
       var lvCount = S.enemy.levelUpsLeft || 1;
@@ -7333,7 +7505,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(aiDifficulty==="weak"){
         var wantSortie = aiDecideSortie();
         if(wantSortie && canSortie("enemy", wantSortie.id).ok){
-          doSortie("enemy", wantSortie.id); render(); await sleep(650);
+          doSortie("enemy", wantSortie.id); render(); await sleep(650); await waitForFxStages(1200);
           if(S.gameId !== gid) return;
         }
         var guard0 = 0;
@@ -7346,7 +7518,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           if(playable.length===0) break;
           var pick0 = playable[0].inst;
           playCardInstance("enemy", pick0, aiPickTarget(pick0.def));
-          render(); await sleep(700);
+          render(); await sleep(700); await waitForFxStages(1200);
         }
       } else {
         var guard = 0;
@@ -7362,7 +7534,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
             if(!inst) break;
             playCardInstance("enemy", inst, aiPickTarget(inst.def));
           }
-          render(); await sleep(700);
+          render(); await sleep(700); await waitForFxStages(1200);
           if(S.gameId !== gid) return;
         }
       }
