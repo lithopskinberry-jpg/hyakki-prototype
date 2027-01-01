@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2026.12.31h";
+      window.GAME_VERSION = "Ver. 2027.01.01a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1937,6 +1937,16 @@
       .aura-cutin .cutin-art .rig-canvas{
         filter:drop-shadow(0 0 22px var(--aura,#e0b34e)) brightness(1.1);
       }
+      /* 覚醒動画ループ（アザレア Ver. 2027.01.01a）：詳細欄・カットインの大表示のみ。
+         動画は3:4で枠は2:3のため、顔とオーブが切れないよう contain で収める。
+         読み込み前・失敗時は下の静止画／リグが見える。 */
+      .awakening-video{
+        position:absolute; inset:0; width:100%; height:100%;
+        object-fit:contain; display:block; pointer-events:none;
+      }
+      .aura-cutin .cutin-art .awakening-video{
+        filter:drop-shadow(0 0 22px var(--aura,#e0b34e)) brightness(1.1);
+      }
       .deck-hand-count{
         display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
         background:rgba(190,200,240,.2); border:1px solid rgba(190,200,240,.5);
@@ -3390,6 +3400,69 @@
     };
     var rigState = {};
     Object.keys(RIG_DEFS).forEach(function(k){ rigState[k] = { loading:false, ready:false, failed:false, imgs:{} }; });
+    /* 覚醒動画ループ（Ver. 2027.01.01a）：アザレア「天魔の魔女」は本人の希望で
+       リグ（150%）より動画を優先する。リグは消さず、動画が読めない環境の
+       フォールバックとして残す。動画は540x720・8.0秒・音声なし・瞬き入りで、
+       花びらは動画内にあるため粒子オーバーレイは重ねない。Pagesでは
+       azalea-video.js（data URI）を遅延読み込みし、初期表示を重くしない。
+       本体artifactでは AZALEA_AWAKENING_VIDEO が埋め込み済みか、src に
+       アセットのパスが入る形でも同じ経路で動く。 */
+    var VIDEO_DEFS = {
+      aza8: { owner:"azalea", file:"./azalea-video.js", global:"AZALEA_AWAKENING_VIDEO", label:"アザレア「天魔の魔女」" }
+    };
+    var videoState = {};
+    Object.keys(VIDEO_DEFS).forEach(function(k){ videoState[k] = { loading:false, ready:false, failed:false }; });
+    function videoSrc(key){
+      var def = VIDEO_DEFS[key]; if(!def) return null;
+      return window[def.global] || def.src || null;
+    }
+    function ensureVideo(key){
+      var def = VIDEO_DEFS[key], st = videoState[key];
+      if(!def || st.ready || st.loading || st.failed) return;
+      if(videoSrc(key)){ st.ready = true; hydrateAwakeningVideos(); return; }
+      if(!def.file){ st.failed = true; fallbackAwakeningVideos(key); return; }
+      st.loading = true;
+      var sc = document.createElement("script");
+      sc.src = def.file;
+      sc.onload = function(){
+        st.loading = false;
+        if(videoSrc(key)){ st.ready = true; hydrateAwakeningVideos(); }
+        else { st.failed = true; fallbackAwakeningVideos(key); }
+      };
+      sc.onerror = function(){ st.loading = false; st.failed = true; fallbackAwakeningVideos(key); };
+      document.head.appendChild(sc);
+    }
+    function hydrateAwakeningVideos(){
+      var list = document.querySelectorAll("video.awakening-video[data-video-key]");
+      for(var i=0;i<list.length;i++){
+        var v = list[i], src = videoSrc(v.getAttribute("data-video-key"));
+        if(src && !v.getAttribute("src")){
+          v.setAttribute("src", src);
+          var pr = v.play && v.play();
+          if(pr && pr.catch) pr.catch(function(){});
+        }
+      }
+    }
+    /* 動画が読めない場合は、同じ場所にリグcanvasを差し込んでフォールバックする */
+    function fallbackAwakeningVideos(key){
+      var list = document.querySelectorAll('video.awakening-video[data-video-key="'+key+'"]');
+      for(var i=0;i<list.length;i++){
+        var v = list[i], parent = v.parentNode;
+        if(parent && RIG_DEFS[key]){
+          ensureRig(key);
+          var cv = document.createElement("canvas");
+          cv.className = "rig-canvas"; cv.width = 512; cv.height = 768;
+          cv.setAttribute("data-rig-key", key);
+          cv.setAttribute("aria-label", RIG_DEFS[key].label);
+          parent.replaceChild(cv, v);
+        } else if(parent){ parent.removeChild(v); }
+      }
+      startRigLoop();
+    }
+    window.__awakeningVideoError = function(v){
+      var key = v && v.getAttribute && v.getAttribute("data-video-key");
+      if(key && videoState[key]){ videoState[key].failed = true; fallbackAwakeningVideos(key); }
+    };
     var rigLoop = { raf:0, last:0 };
     function rigKeyForUnit(ownerId){
       var found = null;
@@ -3423,8 +3496,18 @@
     }
     function rigHtml(key, imgSrc, alt){
       var def = RIG_DEFS[key]; if(!def) return "";
+      var img = imgSrc ? '<img src="'+imgSrc+'" alt="'+esc(alt||"")+'">' : '';
+      /* 動画がある覚醒は動画を優先（prefers-reduced-motion ではリグの静止寄り表示） */
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(VIDEO_DEFS[key] && !videoState[key].failed && !reduced){
+        ensureVideo(key);
+        var src = videoSrc(key);
+        return img + '<video class="awakening-video" data-video-key="'+key+'" autoplay muted loop playsinline preload="auto"' +
+          (src ? ' src="'+src+'"' : '') +
+          ' onerror="window.__awakeningVideoError&&window.__awakeningVideoError(this)" aria-label="'+esc(VIDEO_DEFS[key].label)+'"></video>';
+      }
       ensureRig(key);
-      return (imgSrc ? '<img src="'+imgSrc+'" alt="'+esc(alt||"")+'">' : '') +
+      return img +
         '<canvas class="rig-canvas" width="512" height="768" data-rig-key="'+key+'" aria-label="'+esc(def.label)+'"></canvas>';
     }
     function rigHtmlForCard(c, imgSrc, alt){ return rigHtml(c.id, imgSrc, alt); }
@@ -3432,7 +3515,11 @@
     function ensureRigsForBattle(){
       Object.keys(RIG_DEFS).forEach(function(k){
         var owner = RIG_DEFS[k].owner;
-        if(getShiki(S.player, owner) || getShiki(S.enemy, owner)) ensureRig(k);
+        if(getShiki(S.player, owner) || getShiki(S.enemy, owner)){
+          /* 動画優先の覚醒は動画だけ先読みし、リグはフォールバック時に読む */
+          if(VIDEO_DEFS[k] && !videoState[k].failed) ensureVideo(k);
+          else ensureRig(k);
+        }
       });
     }
     function startRigLoop(){
@@ -3748,11 +3835,19 @@
     /* 詳細パネル再描画でリグcanvasを作り直さない（ちらつき・再起動防止） */
     function setPanelHtmlPreservingRig(panel, html){
       var old = panel.querySelector ? panel.querySelector("canvas.rig-canvas") : null;
+      var oldVideo = panel.querySelector ? panel.querySelector("video.awakening-video") : null;
       panel.innerHTML = html;
       if(old){
         var ph = panel.querySelector("canvas.rig-canvas");
         if(ph && ph.getAttribute("data-rig-key") === old.getAttribute("data-rig-key")){
           ph.parentNode.replaceChild(old, ph);
+        }
+      }
+      /* 動画も要素ごと引き継ぎ、詳細の再描画で再生が頭に戻らないようにする */
+      if(oldVideo){
+        var pv = panel.querySelector("video.awakening-video");
+        if(pv && pv.getAttribute("data-video-key") === oldVideo.getAttribute("data-video-key")){
+          pv.parentNode.replaceChild(oldVideo, pv);
         }
       }
     }
@@ -8014,7 +8109,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || s.id==="elaine" || ((s.id==="luna" || s.id==="morrigan" || s.id==="momono" || s.id==="melusine" || s.id==="minori" || s.id==="azalea") && !s.awakened && !formCard) || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || s.id==="elaine" || ((s.id==="luna" || s.id==="morrigan" || s.id==="momono" || s.id==="melusine" || s.id==="minori") && !s.awakened && !formCard) || (s.id==="azalea" && !formCard) || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
         ((s.awakened && !formCard && rigKeyForUnit(s.id)) ? rigHtmlForUnit(s, art, d.name+'の絵') :
           (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>')) + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
