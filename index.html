@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.01b";
+      window.GAME_VERSION = "Ver. 2027.01.01c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2683,25 +2683,25 @@
         text:"プレイヤーの体力は1未満にならない。",
         fx:{ yumegou:{ durability:10, avalon:true } } },
       /* エイラ（毒と薬：プレイヤー回復を攻撃に変える。Lv1×3 / Lv2×2 / Lv3×3。
-         絵はまだ無いので漢字タイル表示。カード文は本人のExcel原文） */
-      { id:"eir1", owner:"eira", name:"援助を", lv:1, type:"法術", count:1, haste:true,
+         絵は立ち絵＋8枚すべて縦長（2027.01.01cで確定セット組み込み）。カード文は本人のExcel原文） */
+      { id:"eir1", owner:"eira", name:"援助を", lv:1, type:"法術", count:1, portraitArt:true, cropPos:"55% 18%", haste:true,
         text:"瞬発。双方のプレイヤーを3回復する。", fx:{ eiraAid:3 } },
-      { id:"eir2", owner:"eira", name:"薬草籠", lv:1, type:"夢郷", count:1,
+      { id:"eir2", owner:"eira", name:"薬草籠", lv:1, type:"夢郷", count:1, portraitArt:true, cropPos:"50% 35%",
         text:"自分のターン開始時、プレイヤーを2回復する。",
         fx:{ yumegou:{ durability:6, persistent:{ timing:"ownerTurnStart", effect:{ healPlayer:2 } } } } },
-      { id:"eir3", owner:"eira", name:"生命の保護を", lv:1, type:"法術", count:1, target:"ally",
+      { id:"eir3", owner:"eira", name:"生命の保護を", lv:1, type:"法術", count:1, portraitArt:true, cropPos:"50% 20%", target:"ally",
         text:"味方ユニット１体に根性を与え、戦闘区域に移動させる。", fx:{ eiraProtect:true } },
-      { id:"eir4", owner:"eira", name:"平穏を", lv:2, type:"法術", count:1, target:"unitOrPlayer",
+      { id:"eir4", owner:"eira", name:"平穏を", lv:2, type:"法術", count:1, portraitArt:true, cropPos:"50% 18%", target:"unitOrPlayer",
         text:"ユニット１体かプレイヤーを３回復する。その後、対象のユニットとプレイヤーすべてを３回復する。", fx:{ eiraPeace:3 } },
-      { id:"eir5", owner:"eira", name:"秘術の授与", lv:2, type:"法術", count:1,
+      { id:"eir5", owner:"eira", name:"秘術の授与", lv:2, type:"法術", count:1, portraitArt:true, cropPos:"45% 20%",
         text:"あなたは7回復する。プレイヤーの体力が10以下のとき、効果は倍になる。", fx:{ eiraSecret:7 } },
-      { id:"eir6", owner:"eira", name:"慈悲なる救済", lv:3, type:"覚醒", count:1,
+      { id:"eir6", owner:"eira", name:"慈悲なる救済", lv:3, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 15%",
         text:"覚醒：あなたのターン中、あなたが体力を回復したとき、相手ユニット全体に１ダメージ。味方ユニットがダメージを受けたとき、その半分の値、あなたは回復する。",
         fx:{ awaken:{ atk:1, hp:1 } } },
-      { id:"eir7", owner:"eira", name:"過剰摂取", lv:3, type:"形態", count:1,
+      { id:"eir7", owner:"eira", name:"過剰摂取", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"入場時、プレイヤーを3回復する。あなたが相手に与える回復効果は、「同量のダメージを与える」になる。",
         fx:{ form:true, formStats:{ atk:3, hp:7 }, eiraOverdose:true } },
-      { id:"eir8", owner:"eira", name:"復活の薬草", lv:3, type:"法術", count:1,
+      { id:"eir8", owner:"eira", name:"復活の薬草", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 20%",
         text:"エイラを気絶させる。エイラを除く味方ユニットをすべて復活させる。このカード使用時、味方ユニットがエイラだけの場合、瞬発を得る。",
         fx:{ eiraRevive:true } },
       /* モリガンの能力で得られる生成カード */
@@ -2815,6 +2815,15 @@
     SHIKI_MAP.elaine.img = ELAINE_ART.base;
     SHIKI_MAP.elaine.imgAwk = ELAINE_ART.ele6;
     ["ele1","ele2","ele3","ele4","ele5","ele6","ele7","ele8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = ELAINE_ART[id]; });
+    /* エイラ立ち絵＋カード絵8枚すべて（縦長2:3、2027.01.01c確定セット）。
+       覚醒立ち絵は「慈悲なる救済」（eir6）、形態タイルは「過剰摂取」（eir7）の絵 */
+    var EIRA_ART = { base: GAME_ART[144],
+      eir1: GAME_ART[145], eir2: GAME_ART[146], eir3: GAME_ART[147], eir4: GAME_ART[148],
+      eir5: GAME_ART[149], eir6: GAME_ART[150], eir7: GAME_ART[151], eir8: GAME_ART[152] };
+    SHIKI_MAP.eira.img = EIRA_ART.base;
+    SHIKI_MAP.eira.cropPos = "50% 15%";
+    SHIKI_MAP.eira.imgAwk = EIRA_ART.eir6;
+    ["eir1","eir2","eir3","eir4","eir5","eir6","eir7","eir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = EIRA_ART[id]; });
     /* ルーナ基本絵を縦長へ差し替え（28c、弓と白狼）。覚醒絵・カード絵は既存のまま */
     SHIKI_MAP.luna.img = GAME_ART[114];
     /* 基本絵を縦長へ差し替え（28d）。覚醒絵・カード絵は既存のまま。
