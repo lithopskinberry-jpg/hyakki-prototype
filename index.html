@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.01d";
+      window.GAME_VERSION = "Ver. 2027.01.01e";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2521,21 +2521,21 @@
       { id:"lun8", owner:"luna", name:"極寒の狩人", lv:3, type:"覚醒", count:1,
         text:"覚醒：疾走。ルーナが相手プレイヤーに戦闘ダメージを与えたとき、このターンの間、彼女の戦闘カードはソウルを消費しない。", fx:{ awaken:{ atk:1, hp:1 }, dash:true } },
       /* モリガン */
-      { id:"mor1", owner:"morrigan", name:"秋風", lv:2, type:"法術", count:1, img:GAME_ART[30],
+      { id:"mor1", owner:"morrigan", name:"秋風", lv:2, type:"法術", count:1, portraitArt:true, cropPos:"55% 20%", img:GAME_ART[30],
         text:"モリガンが気絶していても使用できる。モリガンを復活させる。", fx:{ reviveSelf:true, usableWhileDowned:true } },
-      { id:"mor2", owner:"morrigan", name:"黒羽", lv:1, type:"法術", count:1, target:"ally", img:GAME_ART[31],
+      { id:"mor2", owner:"morrigan", name:"黒羽", lv:1, type:"法術", count:1, portraitArt:true, cropPos:"50% 20%", target:"ally", img:GAME_ART[31],
         text:"味方ユニット1体を選び、攻撃+1/体力+1を与え、攻撃させる。", fx:{ kurohaAttack:true } },
-      { id:"mor3", owner:"morrigan", name:"鴉の爪", lv:1, type:"戦闘", count:1, img:GAME_ART[32],
+      { id:"mor3", owner:"morrigan", name:"鴉の爪", lv:1, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 30%", img:GAME_ART[32],
         text:"", fx:{ battleBuff:{ atk:0 }, buffSelf:{ shield:2 } } },
-      { id:"mor4", owner:"morrigan", name:"鴉群", lv:2, type:"戦闘", count:1, target:"enemy1", img:GAME_ART[33],
+      { id:"mor4", owner:"morrigan", name:"鴉群", lv:2, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 20%", target:"enemy1", img:GAME_ART[33],
         text:"狩猟。", fx:{ battleBuff:{ atk:0 }, hunt:true } },
-      { id:"mor5", owner:"morrigan", name:"戦乙女の槍", lv:2, type:"戦闘", count:1, img:GAME_ART[34],
+      { id:"mor5", owner:"morrigan", name:"戦乙女の槍", lv:2, type:"戦闘", count:1, portraitArt:true, cropPos:"50% 35%", img:GAME_ART[34],
         text:"", fx:{ battleBuff:{ atk:4 } } },
-      { id:"mor6", owner:"morrigan", name:"鴉形態", lv:2, type:"形態", count:1, img:GAME_ART[35],
+      { id:"mor6", owner:"morrigan", name:"鴉形態", lv:2, type:"形態", count:1, portraitArt:true, cropPos:"50% 35%", img:GAME_ART[35],
         text:"使用した「鴉羽」1枚につき、モリガンの戦闘カードは戦闘修正+1/+1を得る。", fx:{ form:true, formBattlePerKarasuha:true } },
-      { id:"mor7", owner:"morrigan", name:"運命の鴉", lv:3, type:"形態", count:1, img:GAME_ART[36],
+      { id:"mor7", owner:"morrigan", name:"運命の鴉", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 40%", img:GAME_ART[36],
         text:"モリガンのカードは瞬発を得る。", fx:{ form:true, formStats:{ atk:3, hp:8 }, formHaste:true } },
-      { id:"mor8", owner:"morrigan", name:"夕闇の黒鴉", lv:3, type:"覚醒", count:1,
+      { id:"mor8", owner:"morrigan", name:"夕闇の黒鴉", lv:3, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"覚醒：モリガンが気絶から復活したとき、永続的に攻撃+1/体力+1を得る。", fx:{ awaken:{ atk:1, hp:1 } } },
       /* メルジーネ（マーメイド：泡の盾で継戦する前衛。Lv1×3 / Lv2×3（覚醒含む） / Lv3×2。絵は専用絵） */
       { id:"mel1", owner:"melusine", name:"潮騒の突き", lv:1, type:"戦闘", count:1,
@@ -2720,7 +2720,7 @@
         text:"エイラを気絶させる。エイラを除く味方ユニットをすべて復活させる。このカード使用時、味方ユニットがエイラだけの場合、瞬発を得る。",
         fx:{ eiraRevive:true } },
       /* モリガンの能力で得られる生成カード */
-      { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, token:true, img:GAME_ART[37],
+      { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, portraitArt:true, cropPos:"50% 60%", token:true, img:GAME_ART[37],
         text:"モリガンに永続的に攻撃+1/体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
       /* ピュラの能力・カードで得られる生成カード */
       { id:"pyr0", owner:"pyra", name:"炎の羽", lv:1, type:"法術", count:0, target:"enemyOrPlayer", token:true, haste:true, img:GAME_ART[38],
@@ -2839,6 +2839,12 @@
     SHIKI_MAP.eira.cropPos = "50% 15%";
     SHIKI_MAP.eira.imgAwk = EIRA_ART.eir6;
     ["eir1","eir2","eir3","eir4","eir5","eir6","eir7","eir8"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = EIRA_ART[id]; });
+    /* モリガンカード絵8枚＋生成トークン鴉羽（縦長2:3、2027.01.01e確定セット。基本絵は既存の新立ち絵のまま）。
+       覚醒立ち絵は「夕闇の黒鴉」（mor8）、鴉形態中のタイルは mor6、運命の鴉形態中は mor7 の絵 */
+    var MORRIGAN_ART = { mor1: GAME_ART[153], mor2: GAME_ART[154], mor3: GAME_ART[155], mor4: GAME_ART[156],
+      mor5: GAME_ART[157], mor6: GAME_ART[158], mor7: GAME_ART[159], mor8: GAME_ART[160], kar1: GAME_ART[161] };
+    SHIKI_MAP.morrigan.imgAwk = MORRIGAN_ART.mor8;
+    ["mor1","mor2","mor3","mor4","mor5","mor6","mor7","mor8","kar1"].forEach(function(id){ if(CARD_MAP[id]) CARD_MAP[id].img = MORRIGAN_ART[id]; });
     /* ルーナ基本絵を縦長へ差し替え（28c、弓と白狼）。覚醒絵・カード絵は既存のまま */
     SHIKI_MAP.luna.img = GAME_ART[114];
     /* 基本絵を縦長へ差し替え（28d）。覚醒絵・カード絵は既存のまま。
@@ -8438,7 +8444,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       CARD_DEFS.forEach(function(c){ if(c.owner===s.id && c.type==="覚醒") awkCard = c; });
       var maxHp = effMaxHp(s);
       var html = '<button class="cdp-close" type="button" aria-label="詳細を閉じる" onclick="closeCardDetail()">×</button>' +
-        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || s.id==="elaine" || ((s.id==="luna" || s.id==="morrigan" || s.id==="momono" || s.id==="melusine" || s.id==="minori") && !s.awakened && !formCard) || (s.id==="azalea" && !formCard) || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
+        '<div class="cdp-art unit-art'+(s.awakened?" awakening-art":"")+((s.id==="kirara" || s.id==="lilian" || s.id==="hazel" || s.id==="pyra" || s.id==="elaine" || s.id==="morrigan" || ((s.id==="luna" || s.id==="momono" || s.id==="melusine" || s.id==="minori") && !s.awakened && !formCard) || (s.id==="azalea" && !formCard) || (formCard && formCard.portraitArt))?" portrait-art":"")+'" style="background:'+d.color+'">' +
         ((s.awakened && !formCard && rigKeyForUnit(s.id)) ? rigHtmlForUnit(s, art, d.name+'の絵') :
           (art ? '<img src="'+art+'" alt="'+esc(d.name)+'の絵">' : '<span class="p-kanji">'+d.kanji+'</span>')) + '</div>' +
         '<p class="cdp-name">'+esc(d.name)+(s.awakened ? ' <span class="unit-awk-badge">覚醒'+((s.awakenCount||1)>1 ? "×"+s.awakenCount : "")+'</span>' : '')+'</p>' +
