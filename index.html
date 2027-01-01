@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.01e";
+      window.GAME_VERSION = "Ver. 2027.01.02a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1806,7 +1806,7 @@
          矢印で隠れたカードへ届く。スクロール不要・端では矢印を薄くする。 */
       .hand-grid{
         overflow-x:auto; overflow-y:visible; justify-content:flex-start;
-        scrollbar-width:none; -ms-overflow-style:none; scroll-behavior:smooth;
+        scrollbar-width:none; -ms-overflow-style:none; /* Ver.02a: smoothだとスワイプ中のscrollLeft指定と競合して戻るため外す（矢印はscrollByでsmooth指定） */
         padding:12px 30px 4px;
       }
       .hand-grid::-webkit-scrollbar{ display:none; }
@@ -2533,7 +2533,7 @@
         text:"", fx:{ battleBuff:{ atk:4 } } },
       { id:"mor6", owner:"morrigan", name:"鴉形態", lv:2, type:"形態", count:1, portraitArt:true, cropPos:"50% 35%", img:GAME_ART[35],
         text:"使用した「鴉羽」1枚につき、モリガンの戦闘カードは戦闘修正+1/+1を得る。", fx:{ form:true, formBattlePerKarasuha:true } },
-      { id:"mor7", owner:"morrigan", name:"運命の鴉", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 40%", img:GAME_ART[36],
+      { id:"mor7", owner:"morrigan", name:"運命の鴉", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%", img:GAME_ART[36],
         text:"モリガンのカードは瞬発を得る。", fx:{ form:true, formStats:{ atk:3, hp:8 }, formHaste:true } },
       { id:"mor8", owner:"morrigan", name:"夕闇の黒鴉", lv:3, type:"覚醒", count:1, portraitArt:true, cropPos:"50% 25%",
         text:"覚醒：モリガンが気絶から復活したとき、永続的に攻撃+1/体力+1を得る。", fx:{ awaken:{ atk:1, hp:1 } } },
@@ -3205,6 +3205,15 @@
     var logs = [];
     var logSeenCount = 0; // ログ画面で確認済みの件数（未読バッジ用）
     var busy = false;     // AIターン中など操作ロック
+    var lastRenderAt = Date.now(); // Ver.02a: busyが残った場合の自己回復用
+    /* 対象選択が古くなっていたら解く（手札から消えた・フェーズが変わった等）。
+       残ると出撃もカード使用も止まって見えるため、描画のたびに点検する（Ver.02a） */
+    function validatePendingTarget(){
+      if(!pendingTarget) return;
+      var ok = S && S.phase==="main" && !busy && pendingTarget.inst &&
+        S.player.hand.some(function(c){ return c.uid===pendingTarget.uid; });
+      if(!ok){ pendingTarget = null; selected = null; }
+    }
     var gameSeq = 0;      // 対戦ごとの通し番号（AIターンの非同期処理が、再戦後の新しい対戦に割り込まないための照合用）
     var lastFoeCard = null; // 相手が直近に使ったカード {def, turn}（操作パネルの常設表示用）
     var foeToastTimer = null;
@@ -5321,6 +5330,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
        引いたカードは数瞬だけ浮き上がって光る（justDrawnUntil: uid->期限ms）。 */
     var justDrawnUntil = {};
     var handScrollLeft = 0;
+    var handSwiping = false; // Ver.02a: スワイプ中はrenderでscrollLeftを巻き戻さない
     function updateHandArrows(){
       var hand = document.getElementById("hand");
       var prev = document.getElementById("handPrevBtn");
@@ -7617,6 +7627,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     /* AIのターン。startTurn は beginTurn 側で済んでいる前提 */
     async function runAiTurn(){
+      try{ await runAiTurnInner(); }
+      catch(e){ /* 例外でbusyが残ると全操作が止まるため、ここで解いて戻す（Ver.02a） */
+        if(S && !S.winner){ busy = false; if(S.phase==="ai") S.phase = "main";
+          banner("処理を中断して操作に戻しました"); render(); }
+      }
+    }
+    async function runAiTurnInner(){
       var gid = S.gameId;
       busy = true; S.phase = "ai";
       banner("相手のターン…");
@@ -7973,6 +7990,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(scrollBottom) el.scrollTop = el.scrollHeight;
     }
     function render(){
+      lastRenderAt = Date.now(); validatePendingTarget();
       if(!S) return;
       if(S.winner) S.phase = "over";
       // レベルアップ対象が1体もいない（全員最大レベル等）場合は、盤面タップを待たず自動で行動フェーズへ進む（ソフトロック防止）
@@ -8120,8 +8138,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           hand.querySelectorAll(".card").forEach(function(el){ attachCardPointer(el); });
         }
       }
-      /* 手札スクロール位置を保持し、矢印の有効/無効と位置表示を更新 */
-      hand.scrollLeft = handScrollLeft;
+      /* 手札スクロール位置を保持し、矢印の有効/無効と位置表示を更新。
+         スワイプ中は現在の位置を正として巻き戻さない（Ver.02a） */
+      if(handSwiping) handScrollLeft = hand.scrollLeft;
+      else if(Math.abs(hand.scrollLeft - handScrollLeft) > 1) hand.scrollLeft = handScrollLeft;
       hand.onscroll = function(){ handScrollLeft = hand.scrollLeft; updateHandArrows(); };
       updateHandArrows();
       // ログ（全履歴をスクロールで遡れる。カード使用の記録には詳細ボタンが付く）
@@ -8499,6 +8519,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     function openCardDetail(uid){
       var inst = findHandInst(uid); if(!inst) return;
+      /* 対象選択中のカード自身をタップしたら対象選択をキャンセル（Ver.02a） */
+      if(pendingTarget && pendingTarget.uid===uid){ cancelTarget(); return; }
       var panel = document.getElementById("cardDetailPanel");
       if(detailUid===uid && panel){
         closeCardDetail();
@@ -8594,6 +8616,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         el.classList.remove("dragging","drop-ready"); el.style.transform="";
       }
       el.addEventListener("pointerdown", function(e){
+        if(e.isPrimary===false) return; // 2本目の指でドラッグ状態を壊さない（Ver.02a）
         pid=e.pointerId; startX=e.clientX; startY=e.clientY; dx=0; dy=0; dragging=false;
         try{ el.setPointerCapture(e.pointerId); }catch(err){}
       });
@@ -8615,10 +8638,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(!wasDragging) return; // タップは onclick（onShikiTap）に任せる
         e.preventDefault();
         // ドラッグ直後の互換clickでタップ処理（選択・レベルアップ等）が走らないよう1回だけ抑止
-        el.addEventListener("click", function suppress(ev){
+        var suppress = function(ev){
           ev.stopPropagation(); ev.preventDefault();
           el.removeEventListener("click", suppress, true);
-        }, true);
+        };
+        el.addEventListener("click", suppress, true);
+        /* clickが来なかった場合に次のタップを食わないよう、短時間で外す（Ver.02a） */
+        setTimeout(function(){ el.removeEventListener("click", suppress, true); }, 350);
         if(upDy >= -36) return; // 途中で戻したら何もしない
         if(S.phase==="levelup"){ banner("まずレベルアップする式神をタップしてください"); return; }
         if(pendingTarget){ banner("まず対象を選んでください（出撃は対象選択の後で）"); return; }
@@ -8633,6 +8659,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         onSortie(dragId);
       });
       el.addEventListener("pointercancel", reset);
+      el.addEventListener("lostpointercapture", reset); // Ver.02a: 再描画で要素が差し替わっても状態を残さない
     }
     /* drag-arrow (Ver. 2026.12.24b): ドラッグ中の矢印。DRAG_ARROW=false で無効化できる。
        画面座標（clientX/Y）で描くので回転ステージでも位置がずれない。 */
@@ -8730,6 +8757,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       function clearLp(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } }
       el.addEventListener("pointerdown", function(e){
+        if(e.isPrimary===false) return; // 2本目の指でドラッグ状態を壊さない（Ver.02a）
         pid = e.pointerId; startX = e.clientX; startY = e.clientY;
         var _r = el.getBoundingClientRect(); arrowOrigin = { x:_r.left+_r.width/2, y:_r.top+_r.height/2 };
         dx = 0; dy = 0; lastDx = 0; mode = null; consumed = false;
@@ -8749,11 +8777,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         dx = g.x; dy = g.y;
         if(Math.abs(dx)>10 || Math.abs(dy)>10) clearLp();
         if(!mode){
-          if(dy < -24 || (dy < -12 && -dy >= Math.abs(dx)*0.6)){
+          /* Ver.02a: 横が主体なら手札スワイプ、上方向が主体ならカード使用ドラッグ。
+             斜めの横スワイプをドラッグ判定に取られないよう横を先に見る */
+          if(Math.abs(dx) > 10 && Math.abs(dx) >= Math.abs(dy)){ mode = "scroll"; handSwiping = true; }
+          else if(dy < -18 && -dy > Math.abs(dx)*0.8){
             mode = "drag";
             markValidTargets(dragTargetInst());
           }
-          else if(Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) mode = "scroll";
         }
         if(mode==="drag"){
           el.classList.add("dragging");
@@ -8765,7 +8795,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           updateDragArrow(e);
         } else if(mode==="scroll"){
           var handEl = document.getElementById("hand");
-          if(handEl) handEl.scrollLeft -= (dx - lastDx);
+          if(handEl){ handEl.scrollLeft -= (dx - lastDx); handScrollLeft = handEl.scrollLeft; updateHandArrows(); }
         }
         lastDx = dx;
       });
@@ -8788,7 +8818,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         hideDragArrow();
       }
       function resetDrag(){
-        pid = null; mode = null; clearLp();
+        pid = null; mode = null; handSwiping = false; clearLp();
         dropCand = null; overInvalid = false; clearDropMarks(); hideDragArrow(); arrowOrigin=null;
         setDropHint(false);
         el.classList.remove("dragging","drop-ready"); el.style.transform = "";
@@ -8833,6 +8863,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         // 横スクロールや、途中で戻したドラッグでは何も起きない（ソウルも消費しない）
       });
       el.addEventListener("pointercancel", resetDrag);
+      el.addEventListener("lostpointercapture", resetDrag); // Ver.02a
     }
     function onTargetPlayerBody(){
       if(!pendingTarget || (pendingTarget.card.target!=="allyOrPlayer" && pendingTarget.card.target!=="unitOrPlayer")) return;
@@ -8850,7 +8881,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       banner("「"+inst.def.name+"」を使った");
       afterPlayerAction();
     }
-    function cancelTarget(){ pendingTarget = null; banner("対象選択をキャンセルしました"); render(); }
+    function cancelTarget(){ pendingTarget = null; selected = null; banner("対象選択をキャンセルしました"); render(); }
     function chooseYumegouTarget(uid){
       if(!pendingTarget || pendingTarget.card.target!=="ownYumegou") return;
       var inst = pendingTarget.inst;
@@ -8910,14 +8941,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     function doSurrender(){
       if(!S || S.winner) return;
-      pendingTarget = null; selected = null; pendingSigilChoice = false;
+      pendingTarget = null; selected = null; pendingSigilChoice = false; pendingRedraw = null;
       hideChoicePopup();
       S.winner = "enemy"; S.winReason = "surrender"; S.phase = "over"; busy = false;
       render(); showGameOver();
     }
     function goTitle(){
       if(S) S.gameId = ++gameSeq; // 進行中のAIターンを無効化する
-      busy = false; pendingTarget = null; selected = null; pendingSigilChoice = false;
+      busy = false; pendingTarget = null; selected = null; pendingSigilChoice = false; pendingRedraw = null;
       clearFxFx();
       cutinQueue = []; cutinBusy = false; cutinGen++;
       ["overOverlay","confirmOverlay","choicePopup","logOverlay"].forEach(function(id){
@@ -8940,6 +8971,61 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     document.addEventListener("touchmove", function(e){
       if(e.touches && e.touches.length>1) e.preventDefault();
     }, { passive:false });
+    /* Ver.02a: ドラッグ状態の最終掃除。要素が再描画で差し替わった・画面外で離した・
+       pointercancel/lostpointercaptureでも、見た目とロックを残さない */
+    function clearDragVisuals(){
+      handSwiping = false; fxPointerDown = false;
+      document.querySelectorAll(".dragging,.drop-ready,.drop-hover,.drag-valid,.drag-invalid").forEach(function(n){
+        n.classList.remove("dragging","drop-ready","drop-hover","drag-valid","drag-invalid");
+        n.style.transform = "";
+      });
+      hideDragArrow();
+      var dh = document.getElementById("dropHint"); if(dh) dh.classList.remove("show");
+    }
+    window.addEventListener("pointerup", clearDragVisuals);
+    window.addEventListener("pointercancel", clearDragVisuals);
+    window.addEventListener("blur", clearDragVisuals);
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) clearDragVisuals(); });
+    /* Ver.02a: 手札欄の空き部分（カード以外）からの左右スワイプでも手札を動かす。
+       カード上は attachCardPointer 側の横判定が担当する */
+    (function attachHandSwipe(){
+      var area = document.querySelector(".hand-area");
+      var handEl = document.getElementById("hand");
+      if(!area || !handEl) return;
+      var pid=null, startX=0, startY=0, startScroll=0;
+      function toGameDx(sdx, sdy){
+        var sc = window.__stageScale || 1; sdx/=sc; sdy/=sc;
+        return window.matchMedia("(orientation: portrait)").matches ? sdy : sdx;
+      }
+      function reset(){ pid=null; handSwiping=false; }
+      area.addEventListener("pointerdown", function(e){
+        if(e.isPrimary===false) return;
+        if(e.target && e.target.closest && e.target.closest(".card,button")) return;
+        pid=e.pointerId; startX=e.clientX; startY=e.clientY; startScroll=handEl.scrollLeft;
+        try{ area.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      area.addEventListener("pointermove", function(e){
+        if(pid===null || e.pointerId!==pid) return;
+        var dx = toGameDx(e.clientX-startX, e.clientY-startY);
+        if(Math.abs(dx)>4) handSwiping = true;
+        if(handSwiping){ handEl.scrollLeft = startScroll - dx; handScrollLeft = handEl.scrollLeft; updateHandArrows(); }
+      });
+      area.addEventListener("pointerup", reset);
+      area.addEventListener("pointercancel", reset);
+      area.addEventListener("lostpointercapture", reset);
+    })();
+    /* Ver.02a: busy（操作ロック）が描画なしに長く残ったら自己回復する。
+       通常のターン受け渡し・AI行動は数秒ごとに描画が入るため誤作動しない */
+    var busyWatchdog = setInterval(function(){
+      if(busy && S && !S.winner && Date.now()-lastRenderAt > 15000 && fxPresentationIdle()){
+        busy = false;
+        if(S.phase==="ai") S.phase = "main";
+        validatePendingTarget();
+        banner("操作ロックを解除しました");
+        render();
+      }
+    }, 1000);
+    if(busyWatchdog && busyWatchdog.unref) busyWatchdog.unref();
     document.getElementById("handPrevBtn").addEventListener("click", function(){ scrollHandBy(-1); });
     document.getElementById("handNextBtn").addEventListener("click", function(){ scrollHandBy(1); });
     document.getElementById("surrenderBtn").addEventListener("click", function(){ openConfirm("surrender"); });
