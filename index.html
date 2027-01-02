@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.02b";
+      window.GAME_VERSION = "Ver. 2027.01.02c";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -74,7 +74,10 @@
         border-radius:10px; padding:8px 14px; font:inherit; font-weight:700; font-size:.9rem;
         cursor:pointer; box-shadow:var(--shadow);
       }
-      .btn:active{ transform:translateY(1px); }
+      .btn:active{ transform:translateY(1px); filter:brightness(1.18); }
+      /* Ver.02c: 押した瞬間の反応。ドラッグ判定・タップ確定を待たずに光らせる */
+      .card.pressing,.shiki.pressing,.slot.pressing{ filter:brightness(1.22); }
+      html{ -webkit-tap-highlight-color:transparent; }
       .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
       .btn.blue{ background:var(--accent2); border-color:var(--accent2); color:#fff; }
       .btn:disabled{ opacity:.42; cursor:not-allowed; box-shadow:none; }
@@ -3992,6 +3995,9 @@
       var artEl = el.querySelector(".cutin-art");
       if(artEl){ artEl.style.animation = "none"; void artEl.offsetWidth; artEl.style.animation = ""; }
       var dur = item.dur || 780;
+      /* Ver.02c: 後ろに控えているカットインがあるときだけ短く流す（光弾の0.58圧縮と同じ考え方）。
+         1枚目は従来どおり読める長さで、連続使用時の尻尾の待ちだけを削る */
+      if(cutinQueue.length>0) dur = Math.round(dur*0.62);
       cutinEndsAt = Date.now() + dur;
       el.style.animationDuration = dur + "ms";
       if(artEl) artEl.style.animationDuration = dur + "ms";
@@ -5284,7 +5290,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       /* バナーが読める間を置いてから開始時処理の演出（ドロー・開始時効果）を
          見せる。タップ早送りで間は飛ばせる。相手AIの行動はその後。 */
-      await fxSleep(420);
+      await fxSleep(300); /* Ver.02c: バナー表示(1080ms)はそのまま、開始時演出までの重ね待ちだけ短縮 */
       if(!S || S.gameId!==gid || S.winner) return;
       render();
       await waitForFxIdle(5000);
@@ -7701,19 +7707,19 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       banner("相手のターン…");
       render();
       /* Ver.01b：ターンバナーと開始時処理の演出は beginTurn で済んでいる */
-      await sleep(220);
+      await sleep(60); /* Ver.02c: バナー待ちはbeginTurnで済んでいるため二重待ちを削る */
       if(S.gameId !== gid) return;
       if(S.winner){ finishIfOver(); return; }
       var lvCount = S.enemy.levelUpsLeft || 1;
       for(var li=0; li<lvCount; li++) aiChooseLevelUp();
       S.enemy.levelUpsLeft = 0;
-      render(); await sleep(650);
+      render(); await sleep(380); /* Ver.02c: レベルアップ表示の間合い（650→380） */
       if(S.gameId !== gid) return;
       var side = S.enemy;
       if(aiDifficulty==="weak"){
         var wantSortie = aiDecideSortie();
         if(wantSortie && canSortie("enemy", wantSortie.id).ok){
-          doSortie("enemy", wantSortie.id); render(); await sleep(650); await waitForFxStages(1200);
+          doSortie("enemy", wantSortie.id); render(); await sleep(540); await waitForFxStages(1200);
           if(S.gameId !== gid) return;
         }
         var guard0 = 0;
@@ -7726,7 +7732,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           if(playable.length===0) break;
           var pick0 = playable[0].inst;
           playCardInstance("enemy", pick0, aiPickTarget(pick0.def));
-          render(); await sleep(700); await waitForFxStages(1200);
+          render(); await sleep(540); await waitForFxStages(1200); /* Ver.02c: 固定待ち700→540。気絶段階の待ちは従来どおり */
         }
       } else {
         var guard = 0;
@@ -7742,7 +7748,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
             if(!inst) break;
             playCardInstance("enemy", inst, aiPickTarget(inst.def));
           }
-          render(); await sleep(700); await waitForFxStages(1200);
+          render(); await sleep(540); await waitForFxStages(1200); /* Ver.02c: 固定待ち700→540。気絶段階の待ちは従来どおり */
           if(S.gameId !== gid) return;
         }
       }
@@ -8714,11 +8720,12 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       function reset(){
         pid=null; dragging=false;
-        el.classList.remove("dragging","drop-ready"); el.style.transform="";
+        el.classList.remove("dragging","drop-ready","pressing"); el.style.transform="";
       }
       el.addEventListener("pointerdown", function(e){
         if(e.isPrimary===false) return; // 2本目の指でドラッグ状態を壊さない（Ver.02a）
         pid=e.pointerId; startX=e.clientX; startY=e.clientY; dx=0; dy=0; dragging=false;
+        el.classList.add("pressing"); /* Ver.02c: 押した瞬間に反応を返す */
         try{ el.setPointerCapture(e.pointerId); }catch(err){}
       });
       el.addEventListener("pointermove", function(e){
@@ -8862,6 +8869,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         pid = e.pointerId; startX = e.clientX; startY = e.clientY;
         var _r = el.getBoundingClientRect(); arrowOrigin = { x:_r.left+_r.width/2, y:_r.top+_r.height/2 };
         dx = 0; dy = 0; lastDx = 0; mode = null; consumed = false;
+        el.classList.add("pressing"); /* Ver.02c: 押した瞬間に反応を返す */
         try{ el.setPointerCapture(e.pointerId); }catch(err){}
         clearLp();
         lpTimer = setTimeout(function(){
@@ -8922,7 +8930,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         pid = null; mode = null; handSwiping = false; clearLp();
         dropCand = null; overInvalid = false; clearDropMarks(); hideDragArrow(); arrowOrigin=null;
         setDropHint(false);
-        el.classList.remove("dragging","drop-ready"); el.style.transform = "";
+        el.classList.remove("dragging","drop-ready","pressing"); el.style.transform = "";
       }
       el.addEventListener("pointerup", function(e){
         if(pid===null || e.pointerId!==pid) return;
@@ -9077,8 +9085,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
        pointercancel/lostpointercaptureでも、見た目とロックを残さない */
     function clearDragVisuals(){
       handSwiping = false; fxPointerDown = false;
-      document.querySelectorAll(".dragging,.drop-ready,.drop-hover,.drag-valid,.drag-invalid").forEach(function(n){
-        n.classList.remove("dragging","drop-ready","drop-hover","drag-valid","drag-invalid");
+      document.querySelectorAll(".dragging,.drop-ready,.drop-hover,.drag-valid,.drag-invalid,.pressing").forEach(function(n){
+        n.classList.remove("dragging","drop-ready","drop-hover","drag-valid","drag-invalid","pressing");
         n.style.transform = "";
       });
       hideDragArrow();
@@ -9173,10 +9181,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     document.getElementById("logOverlay").addEventListener("click", function(e){
       if(e.target===this) this.classList.add("hidden");
     });
-    document.getElementById("cardDetailCloseBtn").addEventListener("click", function(){ if(Date.now()-detailOpenedAt>500) closeCardDetail(); });
-    document.getElementById("cardDetailUseBtn").addEventListener("click", function(){ if(detailUid!=null && Date.now()-detailOpenedAt>500) attemptUseCard(detailUid); });
+    document.getElementById("cardDetailCloseBtn").addEventListener("click", function(){ if(Date.now()-detailOpenedAt>200) closeCardDetail(); });
+    document.getElementById("cardDetailUseBtn").addEventListener("click", function(){ if(detailUid!=null && Date.now()-detailOpenedAt>200) attemptUseCard(detailUid); });
     document.getElementById("cardDetailOverlay").addEventListener("click", function(e){
-      if(e.target===this && Date.now()-detailOpenedAt>400) closeCardDetail();
+      if(e.target===this && Date.now()-detailOpenedAt>200) closeCardDetail();
     });
     /* hand strip: wheel -> horizontal scroll */
     (function(){
