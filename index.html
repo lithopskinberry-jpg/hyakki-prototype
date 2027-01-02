@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.02a";
+      window.GAME_VERSION = "Ver. 2027.01.02b";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -1375,10 +1375,14 @@
           var(--bg-img) center center / cover no-repeat;
       }
       .title-overlay{
+        /* 起動時に戦闘画面の枠が透けないよう不透明にする（Ver.02b） */
         background:
-          linear-gradient(180deg, rgba(10,12,30,.30), rgba(10,12,30,.55)),
-          var(--bg-img) center center / cover no-repeat;
+          linear-gradient(180deg, rgba(10,12,30,.62), rgba(10,12,30,.78)),
+          var(--bg-img) center center / cover no-repeat,
+          linear-gradient(180deg,#1a1f42,#0e1126);
       }
+      /* 対戦開始までは戦闘画面自体を見せない（タイトルが最初から出る） */
+      body:not(.in-game) .wrap{ visibility:hidden; }
       .title-box{ text-shadow:0 2px 14px rgba(0,0,0,.9), 0 0 34px rgba(120,140,255,.35); }
       .title-box h1{ color:#f6f3ff; }
       .title-sub{ color:#d8dcf2; }
@@ -1629,6 +1633,29 @@
       }
       @media (prefers-reduced-motion: reduce){
         .turn-banner{ animation:none !important; }
+      }
+      /* 決着演出（Ver.02b）：HP0の着弾後、結果画面の前に中央へ大きく出す。タップで飛ばせる */
+      .result-banner{
+        position:absolute; left:50%; top:44%; z-index:58; cursor:pointer;
+        transform:translate(-50%,-50%); white-space:nowrap; text-align:center;
+        font-family:"Shippori Mincho B1",serif; font-weight:800; font-size:4.2rem; letter-spacing:.18em;
+        color:#fff; padding:18px 84px; border-radius:99px;
+        background:linear-gradient(90deg, rgba(16,19,40,0), rgba(16,19,40,.92) 20%, rgba(16,19,40,.92) 80%, rgba(16,19,40,0));
+        border-top:3px solid rgba(255,217,138,.9); border-bottom:3px solid rgba(255,217,138,.9);
+        text-shadow:0 3px 16px rgba(0,0,0,.85);
+        animation:resultBannerIn 1.5s ease-out forwards;
+      }
+      .result-banner.lose{ border-top-color:rgba(255,138,120,.9); border-bottom-color:rgba(255,138,120,.9); }
+      .result-banner.hidden{ display:none; }
+      @keyframes resultBannerIn{
+        0%{ opacity:0; transform:translate(-50%,-50%) scale(.82); }
+        14%{ opacity:1; transform:translate(-50%,-50%) scale(1.04); }
+        24%{ transform:translate(-50%,-50%) scale(1); }
+        82%{ opacity:1; }
+        100%{ opacity:0; transform:translate(-50%,-54%) scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .result-banner{ animation:none !important; }
       }
       .shiki-placeholder{ visibility:hidden; }
       .slot.filled{ cursor:pointer; position:relative; }
@@ -2294,6 +2321,7 @@
     <div id="auraCutin" class="aura-cutin hidden" aria-hidden="true"></div>
     <div id="fxOverlay" aria-hidden="true"><canvas id="fxCanvas" width="1080" height="540"></canvas></div>
     <div id="turnBanner" class="turn-banner hidden" aria-hidden="true"></div>
+    <div id="resultBanner" class="result-banner hidden" role="status"></div>
 
     <!-- 遊び方 -->
     <div class="overlay hidden" id="howtoOverlay">
@@ -2404,6 +2432,7 @@
         <div class="title-foe"><span>AIの強さ：</span><button class="btn" id="aiDiffWeak" type="button">弱</button><button class="btn" id="aiDiffMid" type="button">中</button><button class="btn" id="aiDiffStrong" type="button">強</button></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
+          <button class="btn" id="randomStartBtn" type="button">ランダム対戦</button>
           <button class="btn" id="deckBtn" type="button">デッキ構築</button>
           <button class="btn" id="titleFsBtn" type="button">全画面</button>
         </div>
@@ -2714,7 +2743,7 @@
         text:"覚醒：あなたのターン中、あなたが体力を回復したとき、相手ユニット全体に１ダメージ。味方ユニットがダメージを受けたとき、その半分の値、あなたは回復する。",
         fx:{ awaken:{ atk:1, hp:1 } } },
       { id:"eir7", owner:"eira", name:"過剰摂取", lv:3, type:"形態", count:1, portraitArt:true, cropPos:"50% 25%",
-        text:"入場時、プレイヤーを3回復する。あなたが相手に与える回復効果は、「同量のダメージを与える」になる。",
+        text:"入場時、プレイヤー1人を3回復する。あなたが相手に与える回復効果は、「同量のダメージを与える」になる。",
         fx:{ form:true, formStats:{ atk:3, hp:7 }, eiraOverdose:true } },
       { id:"eir8", owner:"eira", name:"復活の薬草", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 20%",
         text:"エイラを気絶させる。エイラを除く味方ユニットをすべて復活させる。このカード使用時、味方ユニットがエイラだけの場合、瞬発を得る。",
@@ -2975,6 +3004,9 @@
        デッキスロット等には影響しない。再戦のたびに編成・デッキを引き直す。 */
     var foeTeamIds = null;    // 今回の対戦の相手編成
     var foeDeckCounts = null; // 今回の対戦の相手デッキ枚数
+    /* ランダム対戦（Ver.02b）：その場限りの自分の編成・デッキ。保存デッキには触れない */
+    var playerOverride = null; // {team, counts} ランダム対戦中のみ
+    var randomMatch = false;   // 再戦もランダムで引き直すための印
     function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
     /* 10体からランダムに4体＋各8枚（各カード0〜2枚）のcountsを生成する */
     function randomTeamAndCounts(){
@@ -3259,8 +3291,9 @@
       var deck = [];
       if(sideKey==="player"){
         // 使用中デッキスロットの編成4体のカードだけ（各カード0〜2枚・キャラごと8枚・計32枚）
-        var owners = {}; activeDeckTeam().forEach(function(id){ owners[id]=true; });
-        var counts = activeDeckCounts();
+        // ランダム対戦中はその場限りの編成・枚数を使う（保存デッキは不変）
+        var owners = {}; (playerOverride ? playerOverride.team : activeDeckTeam()).forEach(function(id){ owners[id]=true; });
+        var counts = playerOverride ? playerOverride.counts : activeDeckCounts();
         CARD_DEFS.forEach(function(c){
           if(owners[c.owner] && !c.token){
             var n = counts[c.id] || 0;
@@ -3287,7 +3320,7 @@
         key:key, hp:25, maxHp:25, onibi:0, maxOnibi:2, playerShield:0, sortied:false, stunCount:0,
         battle:null, hand:[], deck:buildDeck(key), yumegou:[], turns:0, levelUpsLeft:1, hasteUsed:false, haneUsedTotal:0, haneUsedThisTurn:false, karasuhaUsedTotal:0, lunaBattleHaste:false, lunaBattleFree:false, eiraHealUsedTurn:false,
         sigilUp:{ aza1:0, aza2:0, aza3:0 }, kobi:0, keshinChance:0, keshinUsedThisTurn:false, sigilUsedThisTurn:{}, sigilAutoCountThisTurn:0,
-        shiki: (key==="player" ? activeDeckTeam() : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
+        shiki: (key==="player" ? (playerOverride ? playerOverride.team.slice() : activeDeckTeam()) : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
                    form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, formTimer:0, formNightmareCount:0 };
@@ -4732,6 +4765,7 @@
       var tb = document.getElementById("turnBanner");
       if(tb) tb.classList.add("hidden");
       turnBannerSeq++;
+      hideResultBanner();
     }
     /* 攻撃低下の付与（次の相手ターン終了まで。endTurnCleanupで所有側のターン終了時に解ける） */
     function applyAtkDown(target, amount){
@@ -4963,11 +4997,23 @@
     }
     /* 天上の署名：強化するシジルの選択 */
     var pendingSigilChoice = false;
+    var pendingOverdoseChoice = false; // 過剰摂取の入場時回復対象の選択待ち（プレイヤーのみ）
     var pendingRedraw = null; // リブラの引き直し選択待ち {left, max, done, source, selUid, detailUid}（プレイヤーのみ）
     function chooseSigilEnhance(id){
       if(!pendingSigilChoice) return;
       pendingSigilChoice = false;
       enhanceSigil(S.player, id, "天上の署名");
+      checkWin();
+      if(!S.winner) keshinRoll(S.player, 8, "手札使用");
+      afterPlayerAction();
+    }
+    /* 過剰摂取：入場時に回復するプレイヤーを選ぶ。相手を選ぶと変換で3ダメージになる */
+    function chooseOverdoseTarget(which){
+      if(!pendingOverdoseChoice || !S) return;
+      pendingOverdoseChoice = false;
+      hideChoicePopup();
+      var targetSide = which==="foe" ? S.enemy : S.player;
+      healPlayerAmount(targetSide, 3, S.player, "過剰摂取");
       checkWin();
       if(!S.winner) keshinRoll(S.player, 8, "手札使用");
       afterPlayerAction();
@@ -5070,11 +5116,13 @@
         var yd = (yumegouSpecOf(c) || {}).durability || 1;
         return '<span class="bmod bmod-hp bmod-moon" title="夢郷の耐久度 '+yd+'">'+BMOD_MOON+'<b>'+yd+'</b></span>';
       }
-      /* 形態カード：形態数値があるものだけ左下=扇（攻）／右下=ハート（体力）。
-         数値を持たない形態（鴉形態など）は表示なし。 */
-      if(c && c.type==="形態" && c.fx && c.fx.formStats){
-        var fAtk = c.fx.formStats.atk, fHp = c.fx.formStats.hp;
-        if(c.id==="mor7" && S && S.player){ var mm = getShiki(S.player, "morrigan"); if(mm){ fAtk += (mm.permAtk||0); fHp += (mm.permHp||0); } }
+      /* 形態カード：左下=扇（攻）／右下=ハート（体力）。
+         鴉形態のように形態数値を持たない形態は、基礎数値のままになるので
+         所有ユニットの基礎数値を表示する（Ver.02b。エンジンの数値は不変）。 */
+      if(c && c.type==="形態" && c.fx && c.fx.form){
+        var fStats = c.fx.formStats || SHIKI_MAP[c.owner];
+        var fAtk = fStats.atk, fHp = fStats.hp;
+        if((c.id==="mor6" || c.id==="mor7") && S && S.player){ var mm = getShiki(S.player, "morrigan"); if(mm){ fAtk += (mm.permAtk||0); fHp += (mm.permHp||0); } }
         if(c.id==="lun6" && S && S.player){ var lm = getShiki(S.player, "luna"); if(lm){ fAtk += (lm.permAtk||0); fHp += (lm.permHp||0); } }
         /* ミノリの形態は永続バフを形態数値に上乗せして表示する（エンシエロの相手ターン0はタイル側の実効値で示す） */
         if((c.id==="min3" || c.id==="min8") && S && S.player){ var mnm = getShiki(S.player, "minori"); if(mnm){ fAtk += (mnm.permAtk||0); fHp += (mnm.permHp||0); } }
@@ -5248,8 +5296,11 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         runAiTurn();
       }
     }
-    function newGame(){
-      uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false; pendingSigilChoice = false; pendingRedraw = null;
+    function newGame(opts){
+      randomMatch = !!(opts && opts.random);
+      playerOverride = randomMatch ? randomTeamAndCounts() : null;
+      if(document.body && document.body.classList) document.body.classList.add("in-game");
+      uidSeq = 1; logs = []; logSeenCount = 0; updateLogBadge(); selected = null; pendingTarget = null; detailUid = null; busy = false; pendingSigilChoice = false; pendingOverdoseChoice = false; pendingRedraw = null;
       lastFoeCard = null; hideFoeToast(); unitDetail = null; yumegouDetail = null;
       /* Ver.22h：前ゲームの演出状態をすべて捨てる。prevHpが残ると新ゲームの
          ユニットが「HPが減った」と誤判定されて被弾演出から始まる。
@@ -5276,6 +5327,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       aiMulligan();
       S[S.secondKey].playerShield = 5;
       log("対戦開始。先手は"+sideName(S.firstKey)+"。", "t");
+      if(randomMatch && playerOverride)
+        log("ランダム対戦：あなたの編成（ランダム）："+playerOverride.team.map(function(id){ return SHIKI_MAP[id].name; }).join("・")+"（保存デッキはそのまま）", "t");
       if(foeTeamIds)
         log("相手の編成（ランダム）："+foeTeamIds.map(function(id){ return SHIKI_MAP[id].name; }).join("・"), "t");
       // 先手のソウル表示をマリガン中から正しくする（startTurnでも同じ値に設定される）
@@ -6913,8 +6966,16 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(fx.formHeal) hazelFormHeal(side);
         /* 秋波を送る：入場時にも相手に悪夢カードを引かせる */
         if(fx.formSuezen && !S.winner) suezenForceDraw(side);
-        /* 過剰摂取：入場時、プレイヤーを3回復する */
-        if(fx.eiraOverdose && !S.winner) healPlayerAmount(side, 3, side, card.name);
+        /* 過剰摂取：入場時、プレイヤー1人を3回復する（相手なら変換で3ダメージ）。
+           プレイヤーは選択ポップアップ、AIは傷ついていれば自分・満タンなら相手を選ぶ */
+        if(fx.eiraOverdose && !S.winner){
+          if(key==="player"){
+            pendingOverdoseChoice = true;
+            banner("過剰摂取：回復するプレイヤーを選んでください");
+          } else {
+            healPlayerAmount(side.hp < side.maxHp ? side : foe, 3, side, card.name);
+          }
+        }
       }
       // 覚醒：永続強化（気絶しても残る）。立ち絵も覚醒絵に置き換わる。
       // 重ねがけ可：2枚目以降はスタッツのみ重なり、能力は重複発動しない
@@ -7573,7 +7634,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     /* 行動を複製盤面で試して評価差を返す。失敗したら null */
     function aiSimulateAction(act){
       var savedS = S, savedUid = uidSeq;
-      var savedSigil = pendingSigilChoice, savedRedraw = pendingRedraw;
+      var savedSigil = pendingSigilChoice, savedRedraw = pendingRedraw, savedOverdose = pendingOverdoseChoice;
       try{
         S = aiCloneState();
         aiSimulating = true;
@@ -7593,7 +7654,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }finally{
         aiSimulating = false;
         S = savedS; uidSeq = savedUid;
-        pendingSigilChoice = savedSigil; pendingRedraw = savedRedraw;
+        pendingSigilChoice = savedSigil; pendingRedraw = savedRedraw; pendingOverdoseChoice = savedOverdose;
       }
     }
     /* 中・強の行動選択：出撃とカードを同じ候補として比べる */
@@ -7691,8 +7752,39 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     function finishIfOver(){
       busy = false; render(); showGameOver();
     }
-    function showGameOver(){
+    /* 決着演出（Ver.02b）：着弾演出が終わって少し間を置き、勝利／敗北を
+       中央に大きく出してから結果画面へ。タップで飛ばせる。降参は従来どおり即時。 */
+    var resultSeq = 0;
+    var resultSkipResolve = null;
+    function hideResultBanner(){
+      resultSeq++;
+      var rb = document.getElementById("resultBanner");
+      if(rb) rb.classList.add("hidden");
+      if(resultSkipResolve){ var r = resultSkipResolve; resultSkipResolve = null; r(); }
+    }
+    async function showGameOver(){
       if(!S.winner) return;
+      var gid = S.gameId;
+      if(S.winReason!=="surrender"){
+        var seq = ++resultSeq;
+        await waitForFxIdle(5000); /* HP0の着弾演出を見せ切る */
+        if(!S || S.gameId!==gid || seq!==resultSeq) return;
+        await new Promise(function(r){ setTimeout(r, reducedMotionFx() ? 60 : 450); });
+        if(!S || S.gameId!==gid || seq!==resultSeq) return;
+        var rb = document.getElementById("resultBanner");
+        if(rb){
+          rb.textContent = S.winner==="player" ? "勝利" : "敗北";
+          rb.className = "result-banner" + (S.winner==="player" ? "" : " lose");
+          rb.style.animation = "none"; void rb.offsetWidth; rb.style.animation = "";
+          await new Promise(function(r){
+            resultSkipResolve = r;
+            setTimeout(r, reducedMotionFx() ? 500 : 1500);
+          });
+          resultSkipResolve = null;
+          rb.classList.add("hidden");
+        }
+        if(!S || S.gameId!==gid || seq!==resultSeq) return;
+      }
       var win = S.winner==="player";
       document.getElementById("overTitle").textContent = win ? "勝利！" : "敗北…";
       document.getElementById("overTitle").className = "result-big " + (win ? "win" : "lose");
@@ -8302,6 +8394,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
           }).join(""));
         return;
       }
+      /* 過剰摂取：入場時に回復するプレイヤーの選択は中央ポップアップで */
+      if(pendingOverdoseChoice){
+        hide();
+        showChoicePopup("回復するプレイヤーを選んでください", "過剰摂取：相手プレイヤーを選ぶと、回復は同量のダメージになります",
+          '<button class="btn primary" type="button" onclick="chooseOverdoseTarget(\'self\')">自分を3回復（HP '+S.player.hp+'）</button>' +
+          '<button class="btn primary" type="button" onclick="chooseOverdoseTarget(\'foe\')">相手を3回復＝3ダメージ（相手HP '+S.enemy.hp+'）</button>');
+        return;
+      }
       /* 湖面の加護：耐久を上げる夢郷の選択は中央ポップアップで */
       if(pendingTarget && pendingTarget.card.target==="ownYumegou"){
         hide();
@@ -8562,7 +8662,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       setPanelHtmlPreservingRig(panel, cardDetailPanelHtml(inst));
     }
     function attemptUseCard(uid){
-      if(busy || S.phase!=="main" || pendingSigilChoice || pendingRedraw) return false;
+      if(busy || S.phase!=="main" || pendingSigilChoice || pendingOverdoseChoice || pendingRedraw) return false;
       var inst = findHandInst(uid); if(!inst) return false;
       var r = canPlay("player", inst); if(!r.ok) return false;
       closeCardDetail();
@@ -8903,7 +9003,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       afterPlayerAction();
     }
     function onSortie(id){
-      if(busy || S.phase!=="main" || pendingSigilChoice || pendingRedraw) return;
+      if(busy || S.phase!=="main" || pendingSigilChoice || pendingOverdoseChoice || pendingRedraw) return;
       var r = canSortie("player", id);
       if(!r.ok) return;
       doSortie("player", id);
@@ -8916,7 +9016,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       render();
     }
     function onEndTurn(){
-      if(busy || S.phase!=="main" || pendingSigilChoice || pendingRedraw) return;
+      if(busy || S.phase!=="main" || pendingSigilChoice || pendingOverdoseChoice || pendingRedraw) return;
       selected = null; pendingTarget = null;
       if(S.winner){ render(); showGameOver(); return; }
       log("あなたのターン終了。", "t");
@@ -8941,14 +9041,14 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     function doSurrender(){
       if(!S || S.winner) return;
-      pendingTarget = null; selected = null; pendingSigilChoice = false; pendingRedraw = null;
+      pendingTarget = null; selected = null; pendingSigilChoice = false; pendingOverdoseChoice = false; pendingRedraw = null;
       hideChoicePopup();
       S.winner = "enemy"; S.winReason = "surrender"; S.phase = "over"; busy = false;
       render(); showGameOver();
     }
     function goTitle(){
       if(S) S.gameId = ++gameSeq; // 進行中のAIターンを無効化する
-      busy = false; pendingTarget = null; selected = null; pendingSigilChoice = false; pendingRedraw = null;
+      busy = false; pendingTarget = null; selected = null; pendingSigilChoice = false; pendingOverdoseChoice = false; pendingRedraw = null;
       clearFxFx();
       cutinQueue = []; cutinBusy = false; cutinGen++;
       ["overOverlay","confirmOverlay","choicePopup","logOverlay"].forEach(function(id){
@@ -8957,6 +9057,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var ac = document.getElementById("auraCutin");
       if(ac){ ac.classList.add("hidden"); ac.innerHTML = ""; }
       hideFoeToast(); banner("");
+      if(document.body && document.body.classList) document.body.classList.remove("in-game");
       updateTitleDeckName();
       document.getElementById("titleOverlay").classList.remove("hidden");
       if(window.__fitStage) window.__fitStage();
@@ -9056,7 +9157,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     });
     document.getElementById("overRestartBtn").addEventListener("click", function(){
       document.getElementById("overOverlay").classList.add("hidden");
-      newGame();
+      newGame(randomMatch ? { random:true } : null);
     });
     document.getElementById("howtoBtn").addEventListener("click", function(){
       document.getElementById("howtoOverlay").classList.remove("hidden");
@@ -9094,6 +9195,9 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     /* タイトル画面：バージョンを表示し、「対戦開始」で初めて対戦を始める
        （相手先手でもタイトル表示中にAIターンが進まない） */
     document.getElementById("titleVersion").textContent = window.GAME_VERSION;
+    document.getElementById("resultBanner").addEventListener("click", function(){
+      if(resultSkipResolve){ var r = resultSkipResolve; resultSkipResolve = null; r(); }
+    });
     setAiDifficulty(aiDifficulty);
     document.getElementById("aiDiffWeak").addEventListener("click", function(){ setAiDifficulty("weak"); });
     document.getElementById("aiDiffMid").addEventListener("click", function(){ setAiDifficulty("mid"); });
@@ -9129,6 +9233,11 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       document.getElementById("titleOverlay").classList.add("hidden");
       if(window.__fitStage) window.__fitStage();
       newGame();
+    });
+    document.getElementById("randomStartBtn").addEventListener("click", function(){
+      document.getElementById("titleOverlay").classList.add("hidden");
+      if(window.__fitStage) window.__fitStage();
+      newGame({ random:true });
     });
     document.getElementById("titleFsBtn").addEventListener("click", function(){
       document.getElementById("fsBtn").click();
