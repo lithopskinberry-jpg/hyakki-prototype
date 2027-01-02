@@ -8,7 +8,7 @@
     <title>青燐四重奏</title>
     <script>
       /* バージョンはここ1か所で管理する（更新のたびに日付＋英字を進める） */
-      window.GAME_VERSION = "Ver. 2027.01.02c";
+      window.GAME_VERSION = "Ver. 2027.01.03a";
       /* 固定アスペクトのステージ（1080x540）を画面に合わせて等倍スケールする。
          横持ちは幅・高さの小さい方、縦持ちは90度回転したうえで同じ計算。
          これで全画面・横持ちでも手札・ソウルが切れない。 */
@@ -2342,7 +2342,7 @@
           <li><b>レベル：</b>式神はランダムな1体がLv1、残りが「レベルなし」で始まります。レベルなしの式神は出撃できず、その式神のカードも使えません（能力も発動しません）。レベルなしの式神は「いないもの」として扱い、カードの対象にも全体効果の対象にもなりません（気絶中の式神はレベルを持っているので、復活の対象になります）。ターン開始時に式神1体をレベルアップできます（最大Lv3）。ただし段階制で、まず全員をLv1にし、全員がLv1になって初めてLv2、全員がLv2になって初めてLv3が選べます。例外として、後手は自分の3ターン目、先手は自分の7ターン目にレベルアップを2回できます（後手はLv2へ、先手はLv3へ、相手より先に届くための補正です）。カードは式神のレベルが足りないと使えません。「戦闘」カードは戦場にいなくても使え、使うとその式神が戦場へ出てそのまま攻撃します。</li>
           <li><b>気絶：</b>HPが0になった式神は気絶し、自分のターンを2回やり過ごすと全快で復帰します（強化は消えます）。気絶中の式神のカードは使えません（例外：ハーゼルの「世界樹の加護」とモリガンの「秋風」は、本人が気絶していても使えます。「世界樹の加護」は気絶中の味方全員、「秋風」はモリガン自身を復活させます）。</li>
           <li><b>カードの種類（あなた側）：</b>「法術」は即時効果。「戦闘」を使うと、その式神が戦場へ出てそのまま攻撃します（出撃権は消費しません。通常の出撃もそのターン別に1回できます）。相手の戦場に式神がいれば互いにダメージを受け合い、いなければ相手本体へ直接攻撃します（反撃なし）。ルーナの白狼形態の連撃など、出撃攻撃時の能力は戦闘カードの攻撃でも発動します。「形態」を使うと、その式神の表示絵が形態カードの絵に変わります（待機エリア・戦場の両方）。数値の書かれた形態（ハーゼルの「紡ぐ生命」1/6・「樹霊形態」3/7、ルーナの「白狼形態」3/8、モリガンの「運命の鴉」3/8）は、その数値が基礎の攻／HPになります（永続的な強化はその数値に上乗せされます）。形態は別の形態カードで張り替えることもでき、旧形態は解除されてダメージはリセットされます。気絶すると形態は解除され、絵は元の姿（覚醒済みなら覚醒の姿）に戻ります。「覚醒」は永続で気絶しても残り、立ち絵が覚醒の姿に変わります。形態中に覚醒した場合は形態の絵のままになり、形態が解除された後に覚醒の絵になります。「瞬発」は、そのターン最初に使った瞬発カードだけソウルを消費しません。</li>
-          <li><b>あなたの式神：</b>デッキ構築で13体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン・エレイン・エイラ）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。エレインは湖の妖精で、夢郷を置くたび味方を守るサポート役です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは13体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
+          <li><b>あなたの式神：</b>デッキ構築で14体（ハーゼル・ピュラ・ルーナ・モリガン・メルジーネ・モモノ・アザレア・ミノリ・リブラ・キララ・リリアン・エレイン・エイラ・スーザン）から4体を編成します。専用カードは各8枚ずつです。ミノリは貫通を持ち、永続的に攻撃を上げていくミノタウロスの木こり娘です。キララはギャルの死霊術師で、相手ユニットを気絶させる除去が得意です。リリアンは夢魔で、相手デッキのカードに「悪夢」を付けて、相手がそれを引いたときに弱らせる夢郷の使い手です。エレインは湖の妖精で、夢郷を置くたび味方を守るサポート役です。ソウルは自分のターン開始時に2個へ補充され、相手ターンの間は補充されません。余らせたソウルは、相手ターンに条件を満たすと自動で使われる「誘発」カードの支払いに使えます。相手AIは14体からランダムに4体＋ランダムデッキで、再戦のたびに引き直されます。デッキ構築画面の「ランダム生成」で自分の編成・デッキもランダムに組み直せます。</li>
           <li><b>目眩：</b>目眩の式神は出撃（攻撃）できません。自分のターン終了時に治ります。</li>
           <li><b>シールド：</b>ダメージを先に肩代わりします（最大8）。式神の盾も本体の盾も、次の自分のターン開始時に消えます（自分のターンに付けた盾は、相手のターンの間だけ有効です）。ただし先攻初手の後攻本体シールド5だけは従来どおり先攻の初手終了時に消えます。</li>
           <li><b>画面の色分け：</b>緑枠＋「出撃可」は今出撃できる式神、緑枠で明るく表示されるのが今使えるカードです（暗いカードは今は使えません）。瞬発権が残っている瞬発カードは薄い青で表示され、瞬発を使った後は通常の表示に戻ります。各カードの右上には所有式神の名前を表示します。式神は名前が上欄、左下の扇が攻、右下のハートがHP（盾があればその左に盾）で、HPが減るとハートが橙→赤に光ります。対象指定カードは対象のユニットや本体（HP欄）へドラッグして離しても使えます。出撃できる式神を選ぶと、攻撃が届く先（敵戦場の式神、または相手本体）が赤枠で予告されます。式神を選んでいる間、その式神の手札は金枠で光り、それ以外は少し暗くなります。ダメージを受けた式神・本体は一瞬光り、減った数値が赤いバッジで出ます。ソウルが0になると「ターン終了」ボタンが光ります。</li>
@@ -2431,7 +2431,7 @@
         <p class="title-sub">式神4体とソウル2個で奏でる、青燐の対戦</p>
         <p class="title-version" id="titleVersion"></p>
         <p class="title-deck" id="titleDeckName"></p>
-        <div class="title-foe"><span>相手AI：13体からランダムに4体（再戦ごとに引き直し）</span></div>
+        <div class="title-foe"><span>相手AI：14体からランダムに4体（再戦ごとに引き直し）</span></div>
         <div class="title-foe"><span>AIの強さ：</span><button class="btn" id="aiDiffWeak" type="button">弱</button><button class="btn" id="aiDiffMid" type="button">中</button><button class="btn" id="aiDiffStrong" type="button">強</button></div>
         <div class="title-btns">
           <button class="btn primary" id="startBtn" type="button">対戦開始</button>
@@ -2484,7 +2484,9 @@
         { id:"elaine", name:"エレイン", kanji:"湖", color:"#3f7f8c", atk:1, hp:5,
           passive:"夢郷を置くたび、味方ユニット全体に盾1。" },
         { id:"eira", name:"エイラ", kanji:"薬", color:"#3d8b6d", atk:1, hp:6,
-          passive:"1ターンに1回、あなたが体力を回復したとき、ランダムな相手キャラ2体に1ダメージ。" }
+          passive:"1ターンに1回、あなたが体力を回復したとき、ランダムな相手キャラ2体に1ダメージ。" },
+        { id:"susan", name:"スーザン", kanji:"痛", color:"#b01e3c", atk:2, hp:5,
+          passive:"ダメージを受けたとき、攻撃+1。" }
       ]
     };
 
@@ -2751,6 +2753,25 @@
       { id:"eir8", owner:"eira", name:"復活の薬草", lv:3, type:"法術", count:1, portraitArt:true, cropPos:"50% 20%",
         text:"エイラを気絶させる。エイラを除く味方ユニットをすべて復活させる。このカード使用時、味方ユニットがエイラだけの場合、瞬発を得る。",
         fx:{ eiraRevive:true } },
+      /* スーザン（明るいドM：ダメージを受けるほど攻撃が上がる酒呑童子骨格。Lv1×2 / Lv2×3 / Lv3×3。
+         絵はまだ無く漢字タイル表示。カード文は本人のExcel原文＋採用済み名称） */
+      { id:"sus1", owner:"susan", name:"まだ足りない！", lv:1, type:"法術", count:1, haste:true,
+        text:"瞬発。スーザンに1ダメージを与え、１ドローする。", fx:{ selfDamage:1, draw:1 } },
+      { id:"sus2", owner:"susan", name:"もっと強く！", lv:1, type:"戦闘", count:1,
+        text:"使用時、スーザンに１ダメージ。", fx:{ selfDamage:1, battleBuff:{ atk:1 } } },
+      { id:"sus3", owner:"susan", name:"お仕置きをください！", lv:2, type:"形態", count:1,
+        text:"入場時と自ターン開始時、スーザンに１ダメージ。", fx:{ form:true, formStats:{ atk:3, hp:8 }, formSelfDamage:1 } },
+      { id:"sus4", owner:"susan", name:"効くぅ…！", lv:2, type:"戦闘", count:1,
+        text:"貫通。", fx:{ battleBuff:{ atk:1, pierce:true }, buffSelf:{ shield:1 } } },
+      { id:"sus5", owner:"susan", name:"ありがとうございますぅ！", lv:2, type:"法術", count:1,
+        text:"このターン、スーザンの体力は１未満にならない。誘発：スーザンが致死ダメージを受けるとき、自動的にこのカードを使用する。",
+        fx:{ susanFloor:true } },
+      { id:"sus6", owner:"susan", name:"いっしょに痛みを！", lv:3, type:"法術", count:1,
+        text:"スーザンと相手ユニット全体に、そのユニットの体力-１のダメージを与える。", fx:{ susanPainShare:true } },
+      { id:"sus7", owner:"susan", name:"もう止まらない！", lv:3, type:"形態", count:1, haste:true,
+        text:"瞬発。根性。", fx:{ form:true, formStats:{ atk:6, hp:8 }, guts:true } },
+      { id:"sus8", owner:"susan", name:"痛みはご褒美", lv:3, type:"覚醒", count:1,
+        text:"覚醒：ダメージを受けたとき、そのダメージ分（最大3）、攻撃が上がる。", fx:{ awaken:{ atk:1, hp:3 } } },
       /* モリガンの能力で得られる生成カード */
       { id:"kar1", owner:"morrigan", name:"鴉羽", lv:1, type:"法術", count:0, portraitArt:true, cropPos:"50% 60%", token:true, img:GAME_ART[37],
         text:"モリガンに永続的に攻撃+1/体力+1。", fx:{ permSelf:{ atk:1, hp:1 }, isKarasuha:true } },
@@ -3327,7 +3348,7 @@
         shiki: (key==="player" ? (playerOverride ? playerOverride.team.slice() : activeDeckTeam()) : (foeTeamIds || [])).map(function(id){ return SHIKI_MAP[id]; }).map(function(d){
           return { id:d.id, lv:0, cur:d.hp, bonus:0, maxBonus:0, permAtk:0, permHp:0,
                    shield:0, dazed:false, downed:false, stun:0,
-                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, formTimer:0, formNightmareCount:0 };
+                   form:null, awakened:false, guts:false, atkDebuff:0, debuffTurns:0, kiraraAtkDebuff:0, kiraraHpDebuff:0, nightmareDebuff:0, madoromiDebuff:0, tempAtk:0, kobiAtk:0, sortieBuff:null, dash:false, formTimer:0, formNightmareCount:0, susanFloor:false };
         })
       };
     }
@@ -4134,7 +4155,7 @@
                bonus:s.bonus||0, tempAtk:s.tempAtk||0, atkDebuff:s.atkDebuff||0,
                kiraraAtkDebuff:s.kiraraAtkDebuff||0, kiraraHpDebuff:s.kiraraHpDebuff||0,
                nightmareDebuff:s.nightmareDebuff||0, madoromiDebuff:s.madoromiDebuff||0,
-               dazed:!!s.dazed, dash:!!s.dash, guts:!!s.guts, formTimer:s.formTimer||0 };
+               dazed:!!s.dazed, dash:!!s.dash, guts:!!s.guts, susanFloor:!!s.susanFloor, formTimer:s.formTimer||0 };
     }
     function snapshotDispPlayer(side){
       return { hp:side.hp, maxHp:side.maxHp, shield:side.playerShield||0 };
@@ -5977,6 +5998,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     }
     function startTurn(key, isFirst, alreadyReturned){
       S.currentKey = key;
+      /* スーザン「ありがとうございますぅ！」の体力下限は「このターン」限定。
+         どちらのターンが始まっても切れる（自ターン使用分は相手ターン開始で、
+         相手ターン中の誘発使用分は自ターン開始で解除）。ターン開始時効果より前に解除する */
+      [S.player, S.enemy].forEach(function(sd){ if(sd) sd.shiki.forEach(function(u){ u.susanFloor = false; }); });
       var side = S[key];
       side.turns++;
       if(key===S.firstKey) S.turn = side.turns; // 表示上の「第Nターン」は先手のターン数に合わせる
@@ -6049,6 +6074,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }});
       entries.push({ sideKey:key, order:40, label:"ドロー", run:function(){
         if(!isFirst) drawCards(side, 1, true);
+      }});
+      entries.push({ sideKey:key, order:45, label:"お仕置きをください！", run:function(){
+        var susF = getShiki(side, "susan");
+        if(susF && susF.lv>=1 && !susF.downed && susF.form==="sus3" && !S.winner){
+          log("お仕置きをください！：自ターン開始時、スーザンに1ダメージ。", "dmg", "sus3");
+          damageShiki(key, side, susF, 1, {});
+        }
       }});
       entries.push({ sideKey:key, order:50, label:"大図書館の主", run:function(){
         var libForm = getShiki(side, "libra");
@@ -6181,7 +6213,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       target.atkDebuff = 0; target.debuffTurns = 0;
       target.kiraraAtkDebuff = 0; target.kiraraHpDebuff = 0;
       target.nightmareDebuff = 0; target.madoromiDebuff = 0;
-      target.dash = false; target.guts = false; target.formTimer = 0; target.formNightmareCount = 0;
+      target.dash = false; target.guts = false; target.formTimer = 0; target.formNightmareCount = 0; target.susanFloor = false;
       if(target.form){ log(defOf(target).name+"の形態が解除された。"); target.form = null; }
       if(targetSide.battle === target.id) targetSide.battle = null;
       log(defOf(target).name+"は気絶した！"+(stunPlus ? "（お墓参りコーデ：時限+1）" : ""), "dmg");
@@ -6353,14 +6385,43 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         log("覚醒したミノリは戦闘ダメージ以外のダメージを受けない。", "good");
         return 0;
       }
+      /* スーザン誘発「ありがとうございますぅ！」：致死ダメージを受けるとき、
+         手札にあり、スーザンがLv2以上で気絶・封印しておらず、余ったソウルがあれば
+         自動使用してソウルを1個消費し、このターンの体力下限を得る（文面通り、
+         自分のターン・自分のカードの自傷でも発動する）。
+         既に下限がある場合、根性で生き残る場合、必殺（下限では防げない）は発動しない */
+      if(target.id==="susan" && !opts.instantKill && !target.susanFloor && target.lv>=2
+         && !isSealedUnit(targetSide, target) && targetSide.onibi>=1){
+        var susRest = amount - Math.min(target.shield, amount);
+        var susGutsSaves = susRest >= target.cur && target.cur>1 && target.guts;
+        if(susRest >= target.cur && !susGutsSaves){
+          var susIdx = -1;
+          targetSide.hand.forEach(function(c, i){ if(c.def.id==="sus5" && susIdx<0) susIdx = i; });
+          if(susIdx>=0){
+            var susInst = targetSide.hand.splice(susIdx, 1)[0];
+            targetSide.onibi--;
+            target.susanFloor = true;
+            log("誘発："+sideName(targetSide.key)+"の『ありがとうございますぅ！』が自動で使用された！", "t", "sus5");
+            if(targetSide.key==="enemy"){ lastFoeCard = { def:susInst.def, turn:S.turn }; showFoeToast(susInst.def); }
+            showCardCutin(susInst.def, target, targetSide.key, "誘発：このターン、体力は1未満にならない");
+          }
+        }
+      }
       var beforeShield = target.shield, formBefore = target.form, curBefore = target.cur;
       var absorbed = Math.min(target.shield, amount);
       if(absorbed>0){ target.shield -= absorbed; if(!opts.bulk) log(defOf(target).name+"のシールドが"+absorbed+"ダメージを防いだ。"); }
       var rest = amount - absorbed;
       if(rest>0){
+        /* スーザン「ありがとうございますぅ！」：このターン、体力は1未満にならない。
+           根性より先に判定し、根性は消費しない。必殺はアヴァロンと同じく防げない
+           （ダメージ自体は受けるため必殺が発動する） */
+        if(target.susanFloor && !opts.instantKill && rest >= target.cur){
+          rest = Math.max(0, target.cur - 1);
+          target.cur = 1;
+          log(defOf(target).name+"の体力は1未満にならない（ありがとうございますぅ！）。", "good");
         /* 根性：HPが1より多いとき、致命ダメージでもHP1で生き残る（発動後消滅）。
            必殺（ダメージを与えたとき気絶）は根性をすり抜ける（2026-12-23裁定） */
-        if(rest >= target.cur && !opts.instantKill && target.cur>1 && target.guts){
+        } else if(rest >= target.cur && !opts.instantKill && target.cur>1 && target.guts){
           target.guts = false;
           rest = target.cur - 1;
           target.cur = 1;
@@ -6374,6 +6435,19 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       }
       if(target.cur<=0 && !target.downed){
         finalizeStun(attKey, targetSide, target, stunSourceOwner);
+      }
+      /* スーザン基本／覚醒能力：ダメージを受けたとき攻撃が上がる（気絶するまで）。
+         盾で防いだ分は「受けた」にならない。体力下限・根性で止めた分は変換する。
+         基本は1回のダメージで+1、覚醒後は受けた分（1回あたり最大3）。
+         戦闘では反撃威力が被弾前に確定しているため、その戦闘には乗らず戦闘後に乗る。
+         気絶したダメージでは残らない（finalizeStun で bonus が消える） */
+      if(target.id==="susan" && !target.downed && aliveUnit(target)){
+        var susReceived = amount - absorbed;
+        if(susReceived>0){
+          var susGain = target.awakened ? Math.min(3, susReceived) : 1;
+          target.bonus = (target.bonus||0) + susGain;
+          log("スーザンの能力：ダメージを受けたので攻撃+"+susGain+"（現在 攻"+effAtk(target)+"）。", "good");
+        }
       }
       if(amount>0 || target.downed) noteFx(targetSide.key, target.id, amount, target.downed,
         { noMerge:!!opts.combat, combatFx:opts.combatFx||null });
@@ -6438,7 +6512,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     function reviveShiki(side, r, reviveAtk){
       if(!r || !existsUnit(r) || !r.downed) return;
       r.downed=false; r.stun=0; r.bonus=0; r.maxBonus=0; r.shield=0; r.dazed=false;
-      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.formTimer=0; r.formNightmareCount=0; r.dash=false;
+      r.tempAtk=0; r.kobiAtk=0; r.sortieBuff=null; r.atkDebuff=0; r.debuffTurns=0; r.kiraraAtkDebuff=0; r.kiraraHpDebuff=0; r.nightmareDebuff=0; r.madoromiDebuff=0; r.form=null; r.formTimer=0; r.formNightmareCount=0; r.dash=false; r.susanFloor=false;
       applyAwakenedMorriganRevive(r);
       r.cur=effMaxHp(r);
       log(defOf(r).name+"が復活した！", "good");
@@ -6935,6 +7009,27 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       /* Ver.22h：羽扱いの戦闘カード「焔の羽ばたき」は、形態「陽炎の踊り子」の
          誘発（ランダムな相手ユニットに2ダメージ×2回）を攻撃前に解決する。
          順序は「2点ばらまき→攻撃」。炎の羽トークンは従来どおり本体の後に誘発 */
+      /* スーザン：自傷（まだ足りない！／もっと強く！）。攻撃前に受け、増えた攻撃がその攻撃に乗る。
+         体力1で受ければ気絶し、戦闘カードの攻撃は起きない（ドローはそのまま解決する） */
+      if(fx.selfDamage && owner && aliveUnit(owner)){
+        log(card.name+"：スーザンに"+fx.selfDamage+"ダメージ。", "dmg", card.id);
+        damageShiki(key, side, owner, fx.selfDamage, {});
+      }
+      /* スーザン：ありがとうございますぅ！の通常使用（このターンの体力下限） */
+      if(fx.susanFloor && owner && aliveUnit(owner)){
+        owner.susanFloor = true;
+        log("ありがとうございますぅ！：このターン、スーザンの体力は1未満にならない。", "good", card.id);
+      }
+      /* スーザン：いっしょに痛みを！（相手ユニット全体→スーザンの順、各ユニットの体力-1。
+         盾で軽減される。気絶中・レベルなしの相手は対象外。体力1のユニットへのダメージは0） */
+      if(fx.susanPainShare && owner){
+        var painTargets = foe.shiki.filter(function(es){ return aliveUnit(es); })
+          .map(function(es){ return { u:es, dmg:Math.max(0, es.cur - 1) }; });
+        var painSelf = Math.max(0, owner.cur - 1);
+        log("いっしょに痛みを！：スーザンと相手ユニット全体に、そのユニットの体力-1のダメージ！", "dmg", card.id);
+        painTargets.forEach(function(pt){ if(!S.winner && aliveUnit(pt.u) && pt.dmg>0) damageShiki(key, foe, pt.u, pt.dmg, { bulk:true }); });
+        if(!S.winner && aliveUnit(owner) && painSelf>0) damageShiki(key, side, owner, painSelf, { bulk:true });
+      }
       if(fx.isHane && fx.battleBuff) triggerHaneForm(key, side, owner, foe);
       if(fx.battleBuff){
         var bbAtk = (fx.battleBuff.atk||0) + (fx.battleBuff.atkPerHane ? side.haneUsedTotal : 0);
@@ -6969,6 +7064,13 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         if(fx.formNightmareStats) log("ゆめうつつ：入場時の悪夢"+owner.formNightmareCount+"枚分、攻撃/体力+"+owner.formNightmareCount+"。", "good", card.id);
         showAuraCutin(card, owner);
         log(defOf(owner).name+"は「"+card.name+"」になった。", "good", card.id);
+        /* スーザン「もう止まらない！」：形態で根性を得る（張り直しでも得直す） */
+        if(fx.guts && !owner.guts){ owner.guts = true; log(defOf(owner).name+"は根性を得た。", "good", card.id); }
+        /* スーザン「お仕置きをください！」：形態で全快した後、入場時に1ダメージ */
+        if(fx.formSelfDamage && !S.winner){
+          log(card.name+"：入場時、スーザンに"+fx.formSelfDamage+"ダメージ。", "dmg", card.id);
+          damageShiki(key, side, owner, fx.formSelfDamage, {});
+        }
         /* ハーゼルの形態は入場時（形態カード使用時）にも回復が発動する */
         if(fx.formHeal) hazelFormHeal(side);
         /* 秋波を送る：入場時にも相手に悪夢カードを引かせる */
@@ -7422,6 +7524,16 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       else if(fx.eiraPeace) score = eiraConversionActive(side) ? 78 : (side.hp<=14 ? 56 : 40);
       else if(fx.eiraSecret) score = side.hp<=10 ? 72 : (side.hp<=16 ? 52 : 26);
       else if(fx.eiraRevive) score = side.shiki.some(function(s){ return s.id!=="eira" && existsUnit(s) && s.downed; }) ? 76 : 8;
+      else if(fx.susanPainShare){
+        var painTotal = 0;
+        foe.shiki.forEach(function(es){ if(aliveUnit(es)) painTotal += Math.max(0, es.cur - 1 - es.shield); });
+        score = painTotal<=1 ? 6 : 22 + painTotal*4 + (owner.awakened ? 12 : 5);
+        if(owner.cur<=2) score -= 10;
+      }
+      else if(fx.susanFloor) score = owner.cur<=2 ? 30 : 0; /* 基本は誘発用に温存する */
+      else if(fx.selfDamage && fx.draw) score = (owner.cur<=1 && !owner.guts && !owner.susanFloor) ? 2 : 44;
+      else if(fx.formSelfDamage) score = owner.form ? 30 : 52;
+      else if(fx.guts && fx.form) score = owner.form ? 34 : 58;
       else if(fx.lilianMadoromi) score = 54;
       else if(fx.lilianYumemita) score = side.hp<=16 ? 52 : 42;
       else if(fx.stunAny) score = 88;
@@ -7471,6 +7583,10 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         // 守備側を倒しきれず反撃で所有式神が落ちるだけの交換は避ける。
         var fbA = battleShiki(foe);
         var pw = fx.dmgEnemy || (effAtk(owner) + (fx.battleBuff ? (fx.battleBuff.atk||0) : 0));
+        if(fx.selfDamage && owner.id==="susan"){
+          pw += 1; /* 自傷で増えた攻撃がその攻撃に乗る */
+          if(owner.cur<=1 && !owner.guts && !owner.susanFloor) score = Math.min(score, 4); /* 攻撃前に気絶する */
+        }
         if(fbA && owner.cur <= effAtk(fbA) && pw < fbA.cur + fbA.shield) score = Math.min(score, 8);
         if(!fbA) score = Math.max(score, 44); // 本体へ直接攻撃（反撃なし）は基本的に得
       }
@@ -7550,8 +7666,8 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       var score = aiCardScore(inst);
       var cost = cardCostInfo(side, card).cost;
       /* 誘発温存：誘発カードを持ち、使い切ると温存できない場合は割り引く */
-      var hasTrigger = side.hand.some(function(c){ return c.def.fx && c.def.fx.tradeTrigger; });
-      if(hasTrigger && !(fx.tradeTrigger) && side.onibi - cost < 1) score -= 14;
+      var hasTrigger = side.hand.some(function(c){ return c.def.fx && (c.def.fx.tradeTrigger || c.def.fx.susanFloor); });
+      if(hasTrigger && !(fx.tradeTrigger) && !(fx.susanFloor) && side.onibi - cost < 1) score -= 14;
       /* 夢郷管理：5枚あるとき最古（アヴァロンなら特に）を消す代償、アヴァロンは後ろに置きたい */
       if(isYumegouCard(card) && side.yumegou && side.yumegou.length >= YUMEGOU_LIMIT){
         var oldest = side.yumegou[0];
@@ -7687,7 +7803,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       cands.sort(function(a,b){ return b.score - a.score; });
       var best = cands[0];
       /* 温存判断：誘発カードを持ち、残りソウル1で、行動の価値が低いなら温存する */
-      var hasTrigger = side.hand.some(function(c){ return c.def.fx && c.def.fx.tradeTrigger; });
+      var hasTrigger = side.hand.some(function(c){ return c.def.fx && (c.def.fx.tradeTrigger || c.def.fx.susanFloor); });
       if(!lethal && hasTrigger && side.onibi<=1 && best.score < 55) return null;
       if(!lethal && best.kind==="sortie" && best.score < 12 && battleShiki(side)) return null;
       if(!lethal && best.kind==="card" && best.score <= 0) return null;
@@ -7823,7 +7939,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
         var c = {};
         Object.keys(s).forEach(function(k){ c[k] = s[k]; });
         ["bonus","tempAtk","atkDebuff","kiraraAtkDebuff","kiraraHpDebuff",
-         "nightmareDebuff","madoromiDebuff","dazed","dash","guts"].forEach(function(k){ c[k] = disp[k]; });
+         "nightmareDebuff","madoromiDebuff","dazed","dash","guts","susanFloor"].forEach(function(k){ c[k] = disp[k]; });
         c.form = disp.form; c.downed = disp.downed;
         s = c;
       }
@@ -7842,6 +7958,7 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
       if(s.awakened) h += '<span class="chip" style="background:var(--gold)">覚醒</span>';
       if(s.dash && !s.downed) h += '<span class="chip bf">疾走</span>';
       if(s.guts && !s.downed) h += '<span class="chip" style="background:#2e7d6b">根性</span>';
+      if(s.susanFloor && !s.downed) h += '<span class="chip" style="background:#b01e3c" title="このターン、体力は1未満にならない">体力下限</span>';
       return h;
     }
     /* 盾バッジ：盾マークに数字を重ねてHP表示の真上に出す（チップ表示は判別しにくいため廃止） */
