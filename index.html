@@ -2912,7 +2912,8 @@
        相手AIは10体からランダムに4体（Ver.27aで固定編成を撤廃）。 */
     var DECK_SLOT_COUNT = 5;
     var DECK_TEAM_SIZE = 4;
-    var DECK_STORAGE_KEY = "hyakkiDeckSlotsV1";
+    var DECK_STORAGE_KEY = "soulQuartetDeckSlotsV1";
+    var DECK_STORAGE_KEY_OLD = "hyakkiDeckSlotsV1"; // 旧名からの移行用（2027-01-02改名）
     function playerBuildableCards(){
       var owners = {}; SHIKI_DEF.player.forEach(function(s){ owners[s.id]=true; });
       return CARD_DEFS.filter(function(c){ return owners[c.owner] && !c.token; });
@@ -2979,7 +2980,7 @@
     }
     function loadDeckSlots(){
       var data = null;
-      try{ data = JSON.parse(localStorage.getItem(DECK_STORAGE_KEY) || "null"); }catch(e){ data = null; }
+      try{ data = JSON.parse(localStorage.getItem(DECK_STORAGE_KEY) || localStorage.getItem(DECK_STORAGE_KEY_OLD) || "null"); }catch(e){ data = null; }
       var slots = [];
       for(var i=0;i<DECK_SLOT_COUNT;i++){
         var raw = (data && data.slots && data.slots[i]) || null;
@@ -7252,11 +7253,11 @@ function banner(msg){ if(typeof aiSimulating!=="undefined" && aiSimulating) retu
     /* AI難易度：弱=従来の固定順、中=勝ち筋確認＋行動順の自由化ほか、強=結果評価を追加。
        相手（プレイヤー）の手札はのぞかない。公開情報と自分の手札・山札の構成だけを使う。 */
     var aiDifficulty = "mid";
-    try{ var savedDiff = localStorage.getItem("hyakkiAiDifficulty"); if(savedDiff==="weak"||savedDiff==="mid"||savedDiff==="strong") aiDifficulty = savedDiff; }catch(e){}
+    try{ var savedDiff = (localStorage.getItem("soulQuartetAiDifficulty") || localStorage.getItem("hyakkiAiDifficulty")); if(savedDiff==="weak"||savedDiff==="mid"||savedDiff==="strong") aiDifficulty = savedDiff; }catch(e){}
     var aiSimulating = false;
     function setAiDifficulty(d){
       aiDifficulty = d;
-      try{ localStorage.setItem("hyakkiAiDifficulty", d); }catch(e){}
+      try{ localStorage.setItem("soulQuartetAiDifficulty", d); }catch(e){}
       [["aiDiffWeak","weak"],["aiDiffMid","mid"],["aiDiffStrong","strong"]].forEach(function(pair){
         var b = document.getElementById(pair[0]);
         if(b) b.classList.toggle("foe-on", pair[1]===d);
